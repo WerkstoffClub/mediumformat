@@ -141,7 +141,7 @@ iTunes and Bandcamp need no auth.
 
 Till sales from the back-office POS are recorded in the **MF database only** (`PosSale`, `PosSaleLine`, `PosPayment`; module `apps/api/src/pos`). Nothing is written to DealPOS.
 
-- `POST /api/v1/pos/sales` (staff): the server re-prices the cart from `Release`, applies the voucher (wins over a manual discount) or the manual discount, adds PPN 11 %, and takes the stock. Numbers look like `POS-YYMMDD-XXXXX` (WIB date).
+- `POST /api/v1/pos/sales` (staff): the server re-prices the cart from `Release`, applies the voucher (wins over a manual discount) or the manual discount, and takes the stock. No PPN is added: mediumformat.info runs under KLN, a non-PKP company, so shelf prices are final (`POS_TAX_RATE` and the register's `TAX_RATE` are both 0). Numbers look like `POS-YYMMDD-XXXXX` (WIB date).
 - **Cash / EDC / DealPOS method** → `PAID` at once. EDC has no terminal integration: the cashier copies the approval code (required), RRN, card last 4 and type from the slip.
 - **Xendit** → `PENDING`. The API creates a Xendit **Invoice** (one hosted page for QRIS, VA, e-wallet and card); the register shows it as a QR and polls `GET /pos/sales/:id`. The invoice webhook moves the sale to `PAID`, or `EXPIRED` (stock returned). `POST /pos/sales/:id/void` cancels a sale and returns stock; a sale already paid via Xendit must be refunded in Xendit first.
 - Stock caveat: the DealPOS inventory sync overwrites `Release.stock` with DealPOS OnHand, so a POS decrement only lasts until the next sync.
