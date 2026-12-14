@@ -273,6 +273,35 @@ export interface PlacedOrder {
   voucherCode: string | null;
   createdAt: string;
   lines: Array<{ releaseId: string; artist: string; title: string; format: string; unitPriceIdr: number; qty: number }>;
+  /** Present when the order is paid online: send the shopper here to pay. */
+  paymentUrl?: string;
+  paymentExpiresAt?: string;
+}
+
+export interface CheckoutOptions {
+  /** True when placing an order sends the shopper to Xendit. */
+  onlinePayment: boolean;
+  /** Minutes the items are held while the shopper pays. */
+  paymentWindowMin: number;
+}
+
+/** Where an order's payment stands. REVIEW = money arrived after the order was closed. */
+export type PaymentState = 'MANUAL' | 'AWAITING' | 'PAID' | 'EXPIRED' | 'REVIEW';
+
+/** What the order page may show: no name, phone, email or address. */
+export interface OrderStatusView {
+  number: string;
+  status: string;
+  fulfilment: 'PICKUP' | 'DELIVERY';
+  subtotalIdr: number;
+  discountIdr: number;
+  totalIdr: number;
+  voucherCode: string | null;
+  createdAt: string;
+  paymentExpiresAt: string | null;
+  paymentState: PaymentState;
+  paymentUrl?: string;
+  lines: PlacedOrder['lines'];
 }
 
 /** Turns an API error into one sentence a shopper can act on. */
@@ -283,7 +312,8 @@ export function checkoutErrorMessage(err: unknown): string {
     const status = err.response?.status;
     const msg = (err.response?.data as { message?: string | string[] } | undefined)?.message;
     if (status === 400 && Array.isArray(msg)) return 'Check your details: ' + msg.join('; ') + '.';
-    if ((status === 400 || status === 409) && typeof msg === 'string') return msg;
+    // 502 is the payment provider being down; the API words that one for shoppers too.
+    if ((status === 400 || status === 409 || status === 502) && typeof msg === 'string') return msg;
     if (!err.response) return 'Could not reach the shop. Check your connection and try again.';
   }
   return 'Something went wrong placing your order. Please try again.';
@@ -292,6 +322,26 @@ export function checkoutErrorMessage(err: unknown): string {
 export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
   const res = await api.post<PlacedOrder>('/storefront/orders', input);
   return res.data;
+}
+
+/** Falls back to manual payment (no "Pay now") when the shop cannot say. */
+export async function getCheckoutOptions(): Promise<CheckoutOptions> {
+  try {
+    const res = await api.get<CheckoutOptions>('/storefront/orders/options');
+    return res.data;
+  } catch {
+    return { onlinePayment: false, paymentWindowMin: 60 };
+  }
+}
+
+/** null when the order is unknown or the shop cannot be reached. */
+export async function getOrderStatus(number: string): Promise<OrderStatusView | null> {
+  try {
+    const res = await api.get<OrderStatusView>(`/storefront/orders/${encodeURIComponent(number)}`);
+    return res.data;
+  } catch {
+    return null;
+  }
 }
 
 export async function checkVoucher(code: string, subtotalIdr: number) {

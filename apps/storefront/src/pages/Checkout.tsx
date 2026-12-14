@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { checkVoucher, checkoutErrorMessage, placeOrder, type PlaceOrderInput } from '../api/storefront';
+import { checkVoucher, checkoutErrorMessage, getCheckoutOptions, placeOrder, type CheckoutOptions, type PlaceOrderInput } from '../api/storefront';
 import { useCart } from '../hooks/useCart';
 import { useCurrency } from '../hooks/useCurrency';
 import { CartThumb } from '../components/CartThumb';
@@ -27,6 +27,10 @@ export default function Checkout() {
   const [voucherMsg, setVoucherMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [options, setOptions] = useState<CheckoutOptions | null>(null);
+
+  useEffect(() => { void getCheckoutOptions().then(setOptions); }, []);
+  const online = options?.onlinePayment === true;
 
   if (lines.length === 0) return <Navigate to="/cart" replace />;
 
@@ -66,6 +70,11 @@ export default function Checkout() {
       });
       try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order)); } catch { /* private mode */ }
       clear();
+      if (order.paymentUrl) {
+        // Off to Xendit's page; it sends the shopper back to /order/:number. Keep the button locked meanwhile.
+        window.location.assign(order.paymentUrl);
+        return;
+      }
       navigate(`/order/${order.number}`, { replace: true });
     } catch (err) {
       setError(checkoutErrorMessage(err));
@@ -123,7 +132,11 @@ export default function Checkout() {
 
           <fieldset className="co-section">
             <legend>Payment</legend>
-            <p className="co-pay">After you place the order we send payment details (bank transfer or QRIS) to your WhatsApp and email. Your records are held for you while we wait for payment.</p>
+            {online ? (
+              <p className="co-pay">You pay on Xendit&rsquo;s secure page right after this: QRIS, bank transfer (virtual account) or e-wallet. Your records are held for {options?.paymentWindowMin} minutes while you pay.</p>
+            ) : (
+              <p className="co-pay">After you place the order we send payment details (bank transfer or QRIS) to your WhatsApp and email. Your records are held for you while we wait for payment.</p>
+            )}
           </fieldset>
         </div>
 
@@ -148,9 +161,11 @@ export default function Checkout() {
           <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(subtotalIdr - discountIdr)}</span></div>
           {error && <p className="co-error" role="alert">{error}</p>}
           <button type="submit" className="btn-primary w-full" disabled={submitting}>
-            {submitting ? 'Placing order…' : 'Place order'}
+            {submitting ? (online ? 'Taking you to payment…' : 'Placing order…') : online ? 'Pay now' : 'Place order'}
           </button>
-          <p className="sum-fine">You pay nothing now. Prices and stock are checked again when you place the order.</p>
+          <p className="sum-fine">{online
+            ? 'Prices and stock are checked again when you pay. Nothing is charged until you complete payment.'
+            : 'You pay nothing now. Prices and stock are checked again when you place the order.'}</p>
         </aside>
       </form>
     </div>

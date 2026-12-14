@@ -9,6 +9,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { ConsignmentReportDto, CreatePosSaleDto, PosSaleFilterDto } from './dto/create-pos-sale.dto';
+import { WebOrdersService } from '../web-orders/web-orders.service';
 import { PosSalesService } from './pos-sales.service';
 import { XenditClient, callbackTokenValid, parseInvoiceEvent } from './xendit.client';
 
@@ -53,10 +54,11 @@ export class PosSalesController {
   }
 }
 
-/** Xendit invoice callback. Set its URL to /api/v1/webhooks/xendit/invoice in the Xendit dashboard. */
+/** Xendit invoice callback. Set its URL to /api/v1/webhooks/xendit/invoice in the Xendit dashboard.
+ *  One URL serves both: a POS sale's invoice is settled by POS, anything else is offered to web orders. */
 @Controller('webhooks/xendit')
 export class XenditWebhookController {
-  constructor(private svc: PosSalesService, private xendit: XenditClient) {}
+  constructor(private svc: PosSalesService, private webOrders: WebOrdersService, private xendit: XenditClient) {}
 
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @Post('invoice')
@@ -66,6 +68,7 @@ export class XenditWebhookController {
     if (!callbackTokenValid(token, this.xendit.callbackToken)) throw new UnauthorizedException();
     const ev = parseInvoiceEvent(body);
     if (!ev) return { handled: false };
-    return this.svc.handleInvoiceEvent(ev);
+    const pos = await this.svc.handleInvoiceEvent(ev);
+    return pos.handled ? pos : this.webOrders.handleInvoiceEvent(ev);
   }
 }

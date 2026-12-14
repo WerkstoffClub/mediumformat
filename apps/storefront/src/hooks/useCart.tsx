@@ -64,7 +64,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLines(prev => prev.map(l => (l.releaseId === id ? { ...l, qty: clampQty(qty, l.stock) } : l)));
   }, []);
   const remove = useCallback((id: string) => setLines(prev => prev.filter(l => l.releaseId !== id)), []);
-  const clear = useCallback(() => setLines([]), []);
+  // Wipe storage right away: checkout can leave for the payment page before the effect above would run.
+  const clear = useCallback(() => {
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* private mode */ }
+    setLines([]);
+  }, []);
 
   const value = useMemo<CartValue>(() => ({
     lines,

@@ -157,6 +157,17 @@ Until both keys are set, Xendit endpoints answer 501 and the register shows "Xen
 
 Put the keys in the API stack's `api.env` on the VPS, never in the repo. Test with a `xnd_development_…` key first.
 
+### Web checkout paid through Xendit
+
+Storefront orders (`POST /api/v1/storefront/orders`, module `apps/api/src/web-orders`) can be paid on Xendit's hosted page. Off by default.
+
+- `XENDIT_WEB_CHECKOUT=on` (with the two Xendit keys above) turns it on. Off, or Xendit not configured, the order stays `PENDING` and staff confirm payment by hand, as before.
+- Order created → stock reserved → invoice for the order total (QRIS, VA, e-wallet; no card) → reply carries `paymentUrl` and `paymentExpiresAt`; the storefront sends the shopper there and Xendit sends them back to `/order/:number`.
+- Same callback URL as the POS. `XenditWebhookController` offers the event to the POS first, then to web orders. `PAID` → `PAID` (underpaid amounts are left pending); `EXPIRED` → `CANCELLED` with stock and voucher use returned; money arriving after a cancel keeps the order `CANCELLED`, sets `paidAt` and shows "Paid after cancel" in the back-office (refund in Xendit). In the Xendit dashboard tick "also notify when an invoice has expired" on **Invoices paid**, or `EXPIRED` never arrives.
+- Xendit failing at checkout cancels the order and returns the stock (502, the cart is kept). Staff moving an unpaid order to `PAID` or `CANCELLED` closes its invoice.
+- `GET /storefront/orders/:number` is the public status (no personal data); `GET /storefront/orders/options` tells checkout whether to show "Pay now".
+- Optional: `WEB_PAYMENT_WINDOW_MIN` (default 60, 5 to 1440) = how long items are held; `STOREFRONT_URL` (default `CORS_ORIGIN`) = where Xendit sends the shopper back.
+
 ## Stock by location, transfers & location reports (2026-11-28)
 
 Module `apps/api/src/locations` (migration `20261128100000_location_stock`); back-office Inventory → Locations & Events and `/inventory/locations/:id`.

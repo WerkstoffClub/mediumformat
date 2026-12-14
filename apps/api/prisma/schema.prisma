@@ -928,6 +928,13 @@ model WebOrder {
   subtotalIdr  Int
   discountIdr  Int            @default(0)
   totalIdr     Int
+  /// Xendit invoice for a storefront order paid online. All null when the order is paid by hand.
+  xenditExternalId String?    @unique
+  xenditInvoiceId  String?    @unique
+  xenditInvoiceUrl String?
+  xenditPaidMethod String? // what the customer used, from the callback
+  paymentExpiresAt DateTime?
+  paidAt           DateTime?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 

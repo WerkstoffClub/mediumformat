@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { PlacedOrder } from '../api/storefront';
+import { getOrderStatus, type OrderStatusView, type PlacedOrder } from '../api/storefront';
 import { useCurrency } from '../hooks/useCurrency';
+import { formatIDR } from '../lib/idr';
 import { LAST_ORDER_KEY } from './Checkout';
 
 function readLastOrder(number: string | undefined): PlacedOrder | null {
@@ -12,19 +14,66 @@ function readLastOrder(number: string | undefined): PlacedOrder | null {
   }
 }
 
+/** Xendit sends the shopper back before its callback always arrives, so keep asking for a while. */
+const POLL_EVERY_MS = 4000;
+const POLL_FOR_MS = 90_000;
+
+const clock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+const clockTime = (iso: string) => clock.format(new Date(iso)).replace('.', ':');
+
 export default function OrderPlaced() {
   const { number } = useParams();
-  const order = readLastOrder(number);
+  const remembered = readLastOrder(number);
   const { formatPrice } = useCurrency();
+  const [view, setView] = useState<OrderStatusView | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    if (!number) return;
+    let stop = false;
+    const startedAt = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function load() {
+      const v = await getOrderStatus(number as string);
+      if (stop) return;
+      setView(v);
+      setChecked(true);
+      if (v?.paymentState === 'AWAITING' && Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(load, POLL_EVERY_MS);
+    }
+    void load();
+    return () => { stop = true; if (timer) clearTimeout(timer); };
+  }, [number]);
+
+  const order = view ?? remembered;
+  const state = view?.paymentState ?? 'MANUAL';
+  const first = remembered ? `, ${remembered.customerName.split(' ')[0]}` : '';
+  const pickup = order?.fulfilment === 'PICKUP';
+
+  let title = 'Order received';
+  let lede = `Thank you${first}. We will send payment details to your WhatsApp and email shortly. Keep this order number for reference.`;
+  if (state === 'AWAITING') {
+    title = 'Waiting for payment';
+    lede = `Thank you${first}. Pay${view?.paymentExpiresAt ? ` before ${clockTime(view.paymentExpiresAt)} WIB` : ' soon'} to keep your records. This page updates by itself once the payment goes through.`;
+  } else if (state === 'PAID') {
+    title = 'Payment received';
+    lede = `Thank you${first}. ${pickup ? 'We will message you when your order is ready to collect.' : 'We will pack your order and message you when it ships.'} Keep this order number for reference.`;
+  } else if (state === 'EXPIRED') {
+    title = 'Payment window closed';
+    lede = 'Nothing was charged and your items went back on the shelf. If they are still there you can order again.';
+  } else if (state === 'REVIEW') {
+    title = 'We received your payment';
+    lede = 'It reached us after the payment window closed, so the items were released. We will message you on WhatsApp to sort it out. Keep this order number.';
+  }
 
   return (
     <div className="co-wrap co-done">
-      <h1 className="co-h1">Order received</h1>
+      <h1 className="co-h1">{title}</h1>
       <p className="co-done-num">Order number <strong className="mono">{number}</strong></p>
-      <p className="co-done-lede">
-        Thank you{order ? `, ${order.customerName.split(' ')[0]}` : ''}. We will send payment details to your
-        WhatsApp and email shortly. Keep this order number for reference.
-      </p>
+      <p className="co-done-lede">{lede}</p>
+      {state === 'AWAITING' && view?.paymentUrl && (
+        <a className="btn-primary" href={view.paymentUrl}>Pay now · {formatIDR(view.totalIdr)}</a>
+      )}
+      {!checked && !remembered && <p className="sum-fine" role="status">Checking your order…</p>}
       {order && (
         <div className="co-summary co-done-sum">
           <ul className="sum-lines">
@@ -37,7 +86,7 @@ export default function OrderPlaced() {
           </ul>
           {order.discountIdr > 0 && <div className="sum-row"><span>Voucher {order.voucherCode}</span><span className="mono">−{formatPrice(order.discountIdr)}</span></div>}
           <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(order.totalIdr)}</span></div>
-          <div className="sum-row sum-note"><span>{order.fulfilment === 'PICKUP' ? 'Pick up in store' : 'Delivery'}</span><span>{order.fulfilment === 'PICKUP' ? 'Free' : 'Cost confirmed with payment details'}</span></div>
+          <div className="sum-row sum-note"><span>{pickup ? 'Pick up in store' : 'Delivery'}</span><span>{pickup ? 'Free' : 'Cost confirmed with payment details'}</span></div>
         </div>
       )}
       <Link to="/catalog" className="btn-secondary">Back to the shop</Link>
