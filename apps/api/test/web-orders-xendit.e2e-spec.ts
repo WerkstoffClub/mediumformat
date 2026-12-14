@@ -266,12 +266,12 @@ describe('Web checkout with Xendit (e2e)', () => {
   });
 
   it('tells the storefront whether orders are paid online and for how long items are held', async () => {
-    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: true, paymentWindowMin: 60 });
+    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: true, shippingQuotes: false, paymentWindowMin: 60 });
     process.env.XENDIT_WEB_CHECKOUT = 'off';
-    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: false, paymentWindowMin: 60 });
+    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: false, shippingQuotes: false, paymentWindowMin: 60 });
     process.env.XENDIT_WEB_CHECKOUT = 'on';
     delete process.env.XENDIT_SECRET_KEY;
-    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: false, paymentWindowMin: 60 });
+    await api().get('/api/v1/storefront/orders/options').expect(200).expect({ onlinePayment: false, shippingQuotes: false, paymentWindowMin: 60 });
   });
 
   it('answers 404 for an unknown or malformed order number', async () => {

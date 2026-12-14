@@ -23,6 +23,12 @@ export interface WebOrder {
   voucherCode: string | null;
   subtotalIdr: number;
   discountIdr: number;
+  /** Delivery fee the shopper was quoted at checkout (inside totalIdr). 0 for pickup and orders entered by hand. */
+  shippingIdr: number;
+  shippingProvider: string | null;
+  shippingCode: string | null;
+  /** Courier the shopper picked, e.g. "JNE Reguler". Null when delivery was not priced online. */
+  shippingLabel: string | null;
   totalIdr: number;
   /** Xendit invoice, set when the shopper paid (or was meant to pay) online. All null for orders paid by hand. */
   xenditExternalId: string | null;
@@ -51,6 +57,13 @@ export function paymentSummary(o: WebOrder): PaymentSummary | null {
   }
   const until = o.paymentExpiresAt ? `, expires ${jakartaClock.format(new Date(o.paymentExpiresAt)).replace('.', ':')} WIB` : '';
   return { tone: 'warn', text: `Awaiting payment on Xendit${until}. It marks itself paid.` };
+}
+
+/** The delivery row for the order detail; null for pickup. */
+export function shippingLine(o: WebOrder): { label: string; amount: string } | null {
+  if (o.fulfilment !== 'DELIVERY') return null;
+  if (!o.shippingLabel) return { label: 'Delivery', amount: 'Confirm with customer' };
+  return { label: `Delivery · ${o.shippingLabel}`, amount: fmtIdr(o.shippingIdr) };
 }
 
 export const WEB_ORDER_STATUS_LABEL: Record<WebOrderStatus, string> = {

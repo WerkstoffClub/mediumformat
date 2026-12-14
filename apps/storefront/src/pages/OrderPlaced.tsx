@@ -85,8 +85,13 @@ export default function OrderPlaced() {
             ))}
           </ul>
           {order.discountIdr > 0 && <div className="sum-row"><span>Voucher {order.voucherCode}</span><span className="mono">−{formatPrice(order.discountIdr)}</span></div>}
+          {order.shippingLabel && (
+            <div className="sum-row"><span>Delivery · {order.shippingLabel}</span><span className="mono">{formatPrice(order.shippingIdr)}</span></div>
+          )}
           <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(order.totalIdr)}</span></div>
-          <div className="sum-row sum-note"><span>{pickup ? 'Pick up in store' : 'Delivery'}</span><span>{pickup ? 'Free' : 'Cost confirmed with payment details'}</span></div>
+          {!order.shippingLabel && (
+            <div className="sum-row sum-note"><span>{pickup ? 'Pick up in store' : 'Delivery'}</span><span>{pickup ? 'Free' : 'Cost confirmed with payment details'}</span></div>
+          )}
         </div>
       )}
       <Link to="/catalog" className="btn-secondary">Back to the shop</Link>

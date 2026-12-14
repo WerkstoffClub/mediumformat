@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { fmtDate, fmtIdr } from '../../api/ops';
-import { getWebOrders, paymentSummary, setWebOrderStatus, WEB_ORDER_STATUS_LABEL, type WebOrder, type WebOrderStatus } from '../../api/webOrders';
+import { getWebOrders, paymentSummary, setWebOrderStatus, shippingLine, WEB_ORDER_STATUS_LABEL, type WebOrder, type WebOrderStatus } from '../../api/webOrders';
 import { EmptyRow, PageHeader, Paginator, SearchBox, StatusPill, tdCls, thCls } from '../../components/ui/Page';
 
 const LIMIT = 25;
@@ -136,6 +136,7 @@ const SUMMARY_TONE: Record<NonNullable<ReturnType<typeof paymentSummary>>['tone'
 function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boolean; onMove: (s: WebOrderStatus) => void }) {
   const wa = o.phone?.replace(/[^0-9]/g, '').replace(/^0/, '62');
   const pay = paymentSummary(o);
+  const ship = shippingLine(o);
   return (
     <tr className="border-b border-[var(--border-sub)] bg-[var(--bg-base)]">
       <td colSpan={7} className="px-3.5 py-4">
@@ -162,6 +163,7 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
               </div>
             ))}
             {o.discountIdr > 0 && <div className="flex justify-between text-[var(--text-muted)]"><span>Voucher {o.voucherCode}</span><span className="font-mono">−{fmtIdr(o.discountIdr)}</span></div>}
+            {ship && <div className="flex justify-between text-[var(--text-muted)]"><span>{ship.label}</span><span className="font-mono">{ship.amount}</span></div>}
             <div className="flex justify-between border-t border-[var(--border-sub)] pt-1.5 font-semibold text-[var(--text-primary)]"><span>Total</span><span className="font-mono">{fmtIdr(o.totalIdr)}</span></div>
           </div>
         </div>

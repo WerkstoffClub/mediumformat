@@ -31,6 +31,7 @@ const release = (overrides: Partial<Release> = {}): Release => ({
   costIdr: null,
   country: null,
   compareAtIdr: null,
+  weightG: null,
   mediaGrade: null,
   sleeveGrade: null,
   tracks: null,

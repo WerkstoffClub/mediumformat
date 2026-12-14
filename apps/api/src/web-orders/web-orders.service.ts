@@ -2,6 +2,8 @@ import { BadGatewayException, BadRequestException, ConflictException, Injectable
 import { Prisma, WebOrderStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { XenditClient, XenditInvoice, XenditInvoiceEvent } from '../pos/xendit.client';
+import { ShippingService } from '../shipping/shipping.service';
+import { ShippingOption } from '../shipping/shipping.types';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 import { CreateBackofficeOrderDto, CreateWebOrderDto, WebOrderFilterDto } from './dto/create-web-order.dto';
 import { orderNumber, priceLines } from './web-order.pricing';
@@ -11,7 +13,7 @@ import {
 
 const PUBLIC_FIELDS = {
   number: true, status: true, customerName: true, fulfilment: true,
-  subtotalIdr: true, discountIdr: true, totalIdr: true, voucherCode: true, createdAt: true,
+  subtotalIdr: true, discountIdr: true, shippingIdr: true, shippingLabel: true, totalIdr: true, voucherCode: true, createdAt: true,
   lines: { select: { releaseId: true, artist: true, title: true, format: true, unitPriceIdr: true, qty: true } },
 } satisfies Prisma.WebOrderSelect;
 
@@ -20,7 +22,7 @@ type PlacedOrder = Prisma.WebOrderGetPayload<{ select: typeof PUBLIC_FIELDS }>;
 /** What the storefront order page may see: no name, phone, email or address. */
 const STATUS_FIELDS = {
   number: true, status: true, fulfilment: true,
-  subtotalIdr: true, discountIdr: true, totalIdr: true, voucherCode: true, createdAt: true,
+  subtotalIdr: true, discountIdr: true, shippingIdr: true, shippingLabel: true, totalIdr: true, voucherCode: true, createdAt: true,
   paidAt: true, paymentExpiresAt: true, xenditExternalId: true, xenditInvoiceUrl: true,
   lines: PUBLIC_FIELDS.lines,
 } satisfies Prisma.WebOrderSelect;
@@ -31,14 +33,27 @@ const ORDER_NUMBER = /^MF-\d{6}-[A-Z2-9]{5}$/;
 export class WebOrdersService {
   private readonly logger = new Logger(WebOrdersService.name);
 
-  constructor(private prisma: PrismaService, private xendit: XenditClient) {}
+  constructor(private prisma: PrismaService, private xendit: XenditClient, private shipping: ShippingService) {}
 
-  /** Public: place an order. Prices, stock and voucher are all resolved server-side.
+  /** Public: place an order. Prices, stock, voucher and the delivery fee are all resolved server-side.
    *  With Xendit on, the order also gets an invoice and the reply carries `paymentUrl`. */
   async create(dto: CreateWebOrderDto) {
-    const order = await this.place({ ...dto, channel: 'Website', status: 'PENDING' });
+    const { shippingCode, ...rest } = dto;
+    const shipping = await this.resolveShipping(dto);
+    const order = await this.place({ ...rest, channel: 'Website', status: 'PENDING', shipping });
     if (!webCheckoutEnabled() || !this.xendit.configured || order.totalIdr <= 0) return order;
+    // Delivery is paid online only once its price is known; until shipping is set up staff confirm it by hand, as before.
+    if (dto.fulfilment === 'DELIVERY' && !shipping) return order;
     return this.startPayment(order, { name: dto.customerName, email: dto.email, phone: invoicePhone(dto.phone) });
+  }
+
+  /** The courier the shopper picked, priced again here. Null for pickup and while shipping is not set up. */
+  private async resolveShipping(dto: CreateWebOrderDto): Promise<{ providerId: string; option: ShippingOption } | null> {
+    if (dto.fulfilment !== 'DELIVERY' || !this.shipping.enabled) return null;
+    const postalCode = dto.postalCode?.trim() ?? '';
+    if (!/^\d{5}$/.test(postalCode)) throw new BadRequestException('Enter a 5-digit postal code for delivery.');
+    if (!dto.shippingCode) throw new BadRequestException('Choose a courier for delivery.');
+    return this.shipping.resolve(dto.shippingCode, postalCode, dto.lines);
   }
 
   /** Ask Xendit for an invoice. If that fails the order is cancelled (stock back) so nothing is left without a way to pay. */
@@ -74,6 +89,8 @@ export class WebOrdersService {
   checkoutOptions() {
     return {
       onlinePayment: webCheckoutEnabled() && this.xendit.configured,
+      /** Delivery is priced and paid at checkout. Off = delivery fee is confirmed by staff. */
+      shippingQuotes: this.shipping.enabled,
       paymentWindowMin: paymentWindowSec() / 60,
     };
   }
@@ -149,13 +166,16 @@ export class WebOrdersService {
       email: dto.email || undefined,
       phone: dto.phone || undefined,
       status: dto.paid ? 'PAID' : 'PENDING',
+      shipping: null,
     });
     return this.prisma.webOrder.findUniqueOrThrow({ where: { number: order.number }, include: { lines: true } });
   }
 
-  private async place(dto: Omit<CreateWebOrderDto, 'email' | 'phone'> & {
+  private async place(dto: Omit<CreateWebOrderDto, 'email' | 'phone' | 'shippingCode'> & {
     email?: string; phone?: string; channel: string; status: WebOrderStatus;
+    shipping: { providerId: string; option: ShippingOption } | null;
   }) {
+    const shippingIdr = dto.shipping?.option.priceIdr ?? 0;
     const ids = [...new Set(dto.lines.map(l => l.releaseId))];
     return this.prisma.$transaction(async tx => {
       const releases = await tx.release.findMany({
@@ -203,7 +223,11 @@ export class WebOrdersService {
           voucherCode,
           subtotalIdr: priced.subtotalIdr,
           discountIdr,
-          totalIdr: priced.subtotalIdr - discountIdr,
+          shippingIdr,
+          shippingProvider: dto.shipping?.providerId ?? null,
+          shippingCode: dto.shipping?.option.code ?? null,
+          shippingLabel: dto.shipping?.option.label ?? null,
+          totalIdr: priced.subtotalIdr - discountIdr + shippingIdr,
           lines: {
             create: priced.lines.map(l => ({
               releaseId: l.id, artist: l.artist, title: l.title,

@@ -168,6 +168,17 @@ Storefront orders (`POST /api/v1/storefront/orders`, module `apps/api/src/web-or
 - `GET /storefront/orders/:number` is the public status (no personal data); `GET /storefront/orders/options` tells checkout whether to show "Pay now".
 - Optional: `WEB_PAYMENT_WINDOW_MIN` (default 60, 5 to 1440) = how long items are held; `STOREFRONT_URL` (default `CORS_ORIGIN`) = where Xendit sends the shopper back.
 
+### Delivery priced at checkout (shipping)
+
+Module `apps/api/src/shipping`. The provider is a swappable adapter (`ShippingProvider`); Biteship (rates by postal code) is the first. Off by default: with no provider, delivery orders are confirmed by staff and not paid online, as before. Pickup is always paid online when Xendit is on.
+
+- `SHIPPING_PROVIDER=biteship` plus `BITESHIP_API_KEY`, `BITESHIP_ORIGIN_POSTAL` (pickup postal code of the store) and `BITESHIP_COURIERS` (comma list, e.g. `jne,sicepat`). Half configured = off. Optional `BITESHIP_INSURANCE=on` (insured price, goods value as the insured amount); `BITESHIP_API_URL` points at a stand-in for tests and the sandbox. A new provider is one adapter plus one case in `shipping.provider.ts`.
+- Weight: `Release.weightG` (back-office release form, "Packed weight") wins, else `SHIPPING_WEIGHT_G` = JSON grams per format, e.g. `{"LP":300,"CD":120}`, plus `SHIPPING_PACKAGING_G` once per parcel. There are no default weights: a format without one stops the quote (503, logged). Merch needs its own weight on the release.
+- `POST /storefront/shipping/quotes` `{postalCode, lines}` → `{options}`, cached about 10 minutes per route and weight. Checkout sends only the chosen `shippingCode`; the server quotes again, uses its own price and answers 409 "options changed" if the courier is gone. `WebOrder.shippingIdr/shippingProvider/shippingCode/shippingLabel` keep what was chosen; the Xendit amount is the order total including shipping; a voucher discounts the items only.
+- Delivery is always paid by the shopper on the storefront: the courier price is charged as quoted, in Jakarta and for big orders too. Free delivery happens only when admin or staff set it from the POS (not built yet). Storefront copy that promises free delivery has to be kept in step with this.
+- Booking the courier pickup and printing labels is not built: staff do it in the Biteship dashboard.
+- Stand-in for the sandbox: `fake-biteship.cjs` (prices are made up; postal `99xxx` = no courier, `98xxx` = provider failure).
+
 ## Stock by location, transfers & location reports (2026-11-28)
 
 Module `apps/api/src/locations` (migration `20261128100000_location_stock`); back-office Inventory → Locations & Events and `/inventory/locations/:id`.

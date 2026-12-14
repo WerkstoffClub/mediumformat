@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { paymentSummary, type WebOrder } from './webOrders';
+import { paymentSummary, shippingLine, type WebOrder } from './webOrders';
 
 const base: WebOrder = {
   id: 'o1', number: 'MF-261214-ABCDE', status: 'PENDING', channel: 'Website', customerName: 'Rina', email: null, phone: null,
   fulfilment: 'PICKUP', address: null, city: null, postalCode: null, notes: null, voucherCode: null,
-  subtotalIdr: 485_000, discountIdr: 0, totalIdr: 485_000, createdAt: '2026-12-14T12:00:00Z', lines: [],
+  subtotalIdr: 485_000, discountIdr: 0, shippingIdr: 0, shippingProvider: null, shippingCode: null, shippingLabel: null, totalIdr: 485_000, createdAt: '2026-12-14T12:00:00Z', lines: [],
   xenditExternalId: 'MF-261214-ABCDE', xenditInvoiceUrl: 'https://checkout.xendit.test/x', xenditPaidMethod: null,
   paymentExpiresAt: '2026-12-14T13:27:00Z', paidAt: null,
 };
@@ -29,5 +29,21 @@ describe('paymentSummary', () => {
     expect(s?.tone).toBe('danger');
     expect(s?.text).toMatch(/Paid .*485\.000.* after the order was cancelled/);
     expect(s?.text).toMatch(/Refund in Xendit/);
+  });
+});
+
+describe('shippingLine', () => {
+  const delivery: WebOrder = { ...base, fulfilment: 'DELIVERY', address: 'Jl. Dago 10', city: 'Bandung', postalCode: '40111' };
+
+  it('is empty for pickup', () => {
+    expect(shippingLine(base)).toBeNull();
+  });
+  it('names the courier the shopper picked and what they paid for it', () => {
+    const line = shippingLine({ ...delivery, shippingIdr: 18_000, shippingLabel: 'JNE Reguler', shippingProvider: 'biteship', shippingCode: 'jne:reg', totalIdr: 503_000 });
+    expect(line?.label).toBe('Delivery · JNE Reguler');
+    expect(line?.amount.replace(/\s/g, ' ')).toBe('Rp 18.000'); // Intl puts a non-breaking space after Rp
+  });
+  it('tells staff to confirm the fee when delivery was not priced online', () => {
+    expect(shippingLine(delivery)).toEqual({ label: 'Delivery', amount: 'Confirm with customer' });
   });
 });
