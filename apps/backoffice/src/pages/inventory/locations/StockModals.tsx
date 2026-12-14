@@ -193,7 +193,7 @@ export function RecordSalesModal({ location, onClose, onDone }: {
   return (
     <ModalShell
       title={`Record sales · ${location.name}`}
-      subtitle="Items sold there come off this location's stock. Retail price, no PPN added."
+      subtitle="Items sold there come off this location's stock. Sold at retail price."
       onClose={onClose}
       widthClass="max-w-[640px]"
       footer={

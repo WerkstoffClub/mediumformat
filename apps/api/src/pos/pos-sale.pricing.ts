@@ -1,6 +1,11 @@
 /** Pure totals for a POS sale. Prices come from the DB, never the client. */
 
-export const POS_TAX_RATE = 0.11; // PPN, matches the register ("PPN 11%")
+/**
+ * Tax added to a POS sale. 0: mediumformat.info runs under KLN, a non-PKP company,
+ * so no PPN is charged and shelf prices are final. Keep in step with TAX_RATE in
+ * apps/backoffice/src/api/pos.ts (the register shows what this decides).
+ */
+export const POS_TAX_RATE = 0;
 
 export type ManualDiscount = { kind: 'PERCENT' | 'FIXED_IDR'; value: number } | null | undefined;
 
@@ -13,7 +18,7 @@ export interface SaleTotals {
 
 /**
  * A validated voucher wins over a manual discount (the register replaces the
- * discount with the voucher's amount). PPN is charged on the discounted subtotal.
+ * discount with the voucher's amount). Any tax is charged on the discounted subtotal.
  */
 export function saleTotals(subtotalIdr: number, discount: ManualDiscount, voucherDiscountIdr?: number | null): SaleTotals {
   let raw = 0;

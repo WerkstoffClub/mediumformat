@@ -83,12 +83,10 @@ function LifecycleStepper({ order }: { order: Order }) {
   );
 }
 
-/** Map an order onto the shared receipt shape. Storefront/POS prices are
- *  tax-inclusive, so PPN is broken out under the total, not added to it. */
+/** Map an order onto the shared receipt shape. KLN is non-PKP: no PPN is added or broken out. */
 function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
   const subtotal = order.lines.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0);
   const discount = order.lines.reduce((sum, l) => sum + Number(l.discountAmount ?? 0), 0);
-  const ppn = Math.round(Number(order.amount) - Number(order.amount) / 1.11);
 
   const summary: ReceiptData['summary'] = [{ label: 'Subtotal', value: subtotal }];
   if (discount > 0) summary.push({ label: 'Discount', value: discount, kind: 'discount' });
@@ -110,7 +108,6 @@ function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
     })),
     summary,
     total: Number(order.amount),
-    totalNote: `Incl. PPN 11% · ${fmtIdr(ppn)}`,
     payment,
     footer: ['Terima kasih — thank you', 'Goods sold are not returnable · Keep this receipt'],
   };

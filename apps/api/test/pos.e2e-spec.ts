@@ -81,9 +81,9 @@ describe('POS sales (e2e)', () => {
   it('records a cash sale with server-side totals and takes the stock', async () => {
     const before = await stockOf('lp');
     const res = await sale({ method: 'CASH', tenderedIdr: 600_000 }, { discount: { kind: 'FIXED_IDR', value: 85_000 } }).expect(201);
-    expect(res.body).toMatchObject({ status: 'PAID', subtotalIdr: 485_000, discountIdr: 85_000, taxIdr: 44_000, totalIdr: 444_000 });
+    expect(res.body).toMatchObject({ status: 'PAID', subtotalIdr: 485_000, discountIdr: 85_000, taxIdr: 0, totalIdr: 400_000 });
     expect(res.body.number).toMatch(/^POS-\d{6}-[A-Z2-9]{5}$/);
-    expect(res.body.payments[0]).toMatchObject({ method: 'CASH', status: 'PAID', tenderedIdr: 600_000, changeIdr: 156_000 });
+    expect(res.body.payments[0]).toMatchObject({ method: 'CASH', status: 'PAID', tenderedIdr: 600_000, changeIdr: 200_000 });
     expect(res.body.lines[0]).toMatchObject({ releaseId: releaseIds.lp, unitPriceIdr: 485_000, qty: 1 });
     expect(await stockOf('lp')).toBe(before - 1);
   });

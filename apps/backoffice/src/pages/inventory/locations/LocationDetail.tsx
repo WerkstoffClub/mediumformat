@@ -115,7 +115,7 @@ export function LocationDetail() {
       </div>
 
       <div className="grid grid-cols-4 gap-3 mb-4 max-lg:grid-cols-2">
-        <Stat label="Sales · excl. PPN" value={s ? fmtRpShort(s.revenue) : '—'}>
+        <Stat label="Sales" value={s ? fmtRpShort(s.revenue) : '—'}>
           {s ? <Trend pct={s.changePct} days={days} /> : 'Loading…'}
         </Stat>
         {consignment ? (

@@ -14,7 +14,7 @@ export function Pricing({ value, onChange }: SectionProps) {
   const margin = price && cost ? `${(((price - cost) / price) * 100).toFixed(1)}%` : '—';
 
   return (
-    <PanelHeader number={3} title="Pricing" note="IDR · incl. PPN 11%">
+    <PanelHeader number={3} title="Pricing" note="IDR · final price, no PPN">
       <div className="grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
         {PRICE_ROWS.map(([label, field, required]) => (
           <Field key={field} label={label} required={required} htmlFor={field}>

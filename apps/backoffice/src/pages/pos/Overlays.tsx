@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { fmtIdr } from '../../api/ops';
-import { formatLabel } from '../../api/pos';
+import { formatLabel, TAX_LABEL } from '../../api/pos';
 import { getPosSale, saleErrorMessage, voidPosSale, type PosSale } from '../../api/posSales';
 import { ReceiptModal, type ReceiptData } from '../../components/ui/Receipt';
 import { STORE_ADDRESS } from '../../lib/store';
@@ -229,7 +229,7 @@ export interface SaleSummary {
 export function SuccessModal({ sale, onNewSale }: { sale: SaleSummary; onNewSale: () => void }) {
   const summary: ReceiptData['summary'] = [{ label: 'Subtotal', value: sale.subtotal }];
   if (sale.discount > 0) summary.push({ label: 'Discount', value: sale.discount, kind: 'discount' });
-  summary.push({ label: 'PPN 11%', value: sale.tax });
+  if (sale.tax > 0) summary.push({ label: TAX_LABEL, value: sale.tax });
 
   const payment: ReceiptData['payment'] = [{ label: 'Payment', value: sale.method }];
   if (sale.change != null && sale.change > 0) payment.push({ label: 'Change', value: fmtIdr(sale.change), mono: true });
