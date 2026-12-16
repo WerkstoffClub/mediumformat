@@ -29,8 +29,8 @@ export default async function LabelPage({
 
   const origin = {
     name: process.env.BITESHIP_ORIGIN_NAME ?? "Medium Format",
-    address: process.env.BITESHIP_ORIGIN_ADDRESS ?? "Jl. Kemang Raya No. 15, Jakarta Selatan",
-    postal: process.env.BITESHIP_ORIGIN_POSTAL ?? "12730",
+    address: process.env.BITESHIP_ORIGIN_ADDRESS ?? "Jl. Prof. Joko Sutono SH No.21, Petogogan, Kec. Kby. Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12160",
+    postal: process.env.BITESHIP_ORIGIN_POSTAL ?? "12160",
     phone: process.env.BITESHIP_ORIGIN_PHONE ?? "",
   };
 
