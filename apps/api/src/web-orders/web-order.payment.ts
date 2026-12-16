@@ -30,7 +30,7 @@ export function orderReturnUrl(env: Env, number: string): string | undefined {
   }
 }
 
-export type InvoiceAction = 'PAY' | 'EXPIRE' | 'PAID_AFTER_CANCEL' | 'UNDERPAID' | 'IGNORE';
+export type InvoiceAction = 'PAY' | 'EXPIRE' | 'PAID_AFTER_CANCEL' | 'PAID_TWICE' | 'UNDERPAID' | 'IGNORE';
 
 /** What an invoice callback means for an order. Repeats and out-of-order events are IGNOREd. */
 export function decideInvoiceAction(
@@ -39,7 +39,8 @@ export function decideInvoiceAction(
 ): InvoiceAction {
   if (ev.status === 'PAID') {
     if (order.status === 'CANCELLED') return order.paidAt ? 'IGNORE' : 'PAID_AFTER_CANCEL';
-    if (order.status !== 'PENDING') return 'IGNORE';
+    // No paidAt on a paid order means staff marked it paid by hand, so this is a second payment.
+    if (order.status !== 'PENDING') return order.paidAt ? 'IGNORE' : 'PAID_TWICE';
     if (ev.paidAmount !== null && ev.paidAmount < order.totalIdr) return 'UNDERPAID';
     return 'PAY';
   }
@@ -47,9 +48,10 @@ export function decideInvoiceAction(
   return 'IGNORE';
 }
 
-export type PublicPaymentState = 'MANUAL' | 'AWAITING' | 'PAID' | 'EXPIRED' | 'REVIEW';
+export type PublicPaymentState = 'MANUAL' | 'AWAITING' | 'CHECKING' | 'PAID' | 'EXPIRED' | 'REVIEW';
 
-/** What the storefront order page shows. REVIEW = money arrived after the order was closed. */
+/** What the storefront order page shows. CHECKING = the window has passed but Xendit has not said paid or expired yet.
+ *  REVIEW = money arrived after the order was closed. */
 export function publicPaymentState(
   order: { status: string; xenditExternalId: string | null; paidAt: Date | null; paymentExpiresAt: Date | null },
   now: Date,
@@ -57,7 +59,7 @@ export function publicPaymentState(
   if (!order.xenditExternalId) return 'MANUAL';
   if (order.status === 'CANCELLED') return order.paidAt ? 'REVIEW' : 'EXPIRED';
   if (order.status !== 'PENDING') return 'PAID';
-  if (order.paymentExpiresAt && order.paymentExpiresAt <= now) return 'EXPIRED';
+  if (order.paymentExpiresAt && order.paymentExpiresAt <= now) return 'CHECKING';
   return 'AWAITING';
 }
 

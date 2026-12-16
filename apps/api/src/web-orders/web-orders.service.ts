@@ -1,4 +1,6 @@
-import { BadGatewayException, BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException, BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnApplicationBootstrap, OnModuleDestroy,
+} from '@nestjs/common';
 import { Prisma, WebOrderStatus } from '@prisma/client';
 import { rememberCustomer } from '../ops/remember-customer';
 import { PrismaService } from '../prisma/prisma.service';
@@ -30,11 +32,56 @@ const STATUS_FIELDS = {
 
 const ORDER_NUMBER = /^MF-\d{6}-[A-Z2-9]{5}$/;
 
+const RECONCILE_EVERY_MS = 2 * 60_000;
+/** Give the callback this long after the window closes before asking Xendit ourselves. */
+const CALLBACK_GRACE_MS = 60_000;
+
 @Injectable()
-export class WebOrdersService {
+export class WebOrdersService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(WebOrdersService.name);
+  private reconcileTimer?: NodeJS.Timeout;
+  private reconciling = false;
 
   constructor(private prisma: PrismaService, private xendit: XenditClient, private shipping: ShippingService) {}
+
+  onApplicationBootstrap() {
+    this.reconcileTimer = setInterval(() => {
+      this.reconcileOverdue().catch(err => this.logger.error(`Checking overdue orders failed: ${err instanceof Error ? err.message : err}`));
+    }, RECONCILE_EVERY_MS);
+    this.reconcileTimer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.reconcileTimer);
+  }
+
+  /** Orders past their payment window whose callback never came: ask Xendit and apply its answer.
+   *  An order Xendit cannot answer for keeps its stock and is asked about again next time. */
+  async reconcileOverdue() {
+    if (this.reconciling || !this.xendit.configured) return;
+    this.reconciling = true;
+    try {
+      const overdue = await this.prisma.webOrder.findMany({
+        where: { status: 'PENDING', xenditInvoiceId: { not: null }, paymentExpiresAt: { lt: new Date(Date.now() - CALLBACK_GRACE_MS) } },
+        select: { number: true, xenditInvoiceId: true },
+        orderBy: { paymentExpiresAt: 'asc' },
+      });
+      for (const o of overdue) {
+        try {
+          await this.applyInvoiceState(o.xenditInvoiceId as string);
+        } catch (err) {
+          this.logger.error(`Checking overdue order ${o.number} failed: ${err instanceof Error ? err.message : err}`);
+        }
+      }
+    } finally {
+      this.reconciling = false;
+    }
+  }
+
+  private async applyInvoiceState(invoiceId: string) {
+    const ev = await this.xendit.getInvoice(invoiceId);
+    if (ev) await this.handleInvoiceEvent(ev);
+  }
 
   /** Public: place an order. Prices, stock, voucher and the delivery fee are all resolved server-side.
    *  With Xendit on, the order also gets an invoice and the reply carries `paymentUrl`. */
@@ -106,41 +153,49 @@ export class WebOrdersService {
     return { ...rest, paymentState, ...(paymentState === 'AWAITING' && xenditInvoiceUrl ? { paymentUrl: xenditInvoiceUrl } : {}) };
   }
 
-  /** Xendit invoice callback for a web order. Idempotent; invoices that are not ours are ignored. */
+  /** A Xendit invoice event for a web order, from the callback or from asking Xendit. Idempotent; invoices that are not ours are ignored. */
   async handleInvoiceEvent(ev: XenditInvoiceEvent) {
-    const order = await this.prisma.webOrder.findFirst({
+    const found = await this.prisma.webOrder.findFirst({
       where: { OR: [{ xenditExternalId: ev.externalId }, { xenditInvoiceId: ev.invoiceId }, { number: ev.externalId }] },
+      select: { id: true },
     });
-    if (!order) return { handled: false };
+    if (!found) return { handled: false };
 
-    switch (decideInvoiceAction(order, ev)) {
-      case 'PAY':
-        await this.prisma.webOrder.updateMany({
-          where: { id: order.id, status: 'PENDING' },
-          data: { status: 'PAID', paidAt: ev.paidAt ?? new Date(), xenditInvoiceId: ev.invoiceId, xenditPaidMethod: ev.paidMethod },
-        });
-        break;
-      case 'EXPIRE':
-        await this.expire({ id: order.id });
-        break;
-      case 'PAID_AFTER_CANCEL':
-        await this.prisma.webOrder.update({
-          where: { id: order.id },
-          data: { paidAt: ev.paidAt ?? new Date(), xenditInvoiceId: ev.invoiceId, xenditPaidMethod: ev.paidMethod },
-        });
-        this.logger.warn(`Xendit paid ${order.number} after it was cancelled: stock was returned. Refund in Xendit or re-sell by hand.`);
-        break;
-      case 'UNDERPAID':
-        this.logger.warn(`Xendit paid ${ev.paidAmount} on ${order.number} but the total is ${order.totalIdr}; order left pending.`);
-        break;
-      case 'IGNORE':
-        break;
-    }
+    await this.prisma.$transaction(async tx => {
+      // Decide on the locked row, so a staff change at the same moment cannot hide a payment.
+      await tx.$queryRaw`SELECT id FROM "WebOrder" WHERE id = ${found.id} FOR UPDATE`;
+      const order = await tx.webOrder.findUniqueOrThrow({ where: { id: found.id }, include: { lines: true } });
+      const payment = { paidAt: ev.paidAt ?? new Date(), xenditInvoiceId: ev.invoiceId, xenditPaidMethod: ev.paidMethod };
+      const save = (data: Prisma.WebOrderUpdateInput) => tx.webOrder.update({ where: { id: order.id }, data });
+
+      switch (decideInvoiceAction(order, ev)) {
+        case 'PAY':
+          await save({ ...payment, status: 'PAID' });
+          break;
+        case 'EXPIRE':
+          await save({ status: 'CANCELLED' });
+          await this.returnReservation(tx, order);
+          break;
+        case 'PAID_AFTER_CANCEL':
+          await save(payment);
+          this.logger.warn(`Xendit paid ${order.number} after it was cancelled: stock was returned. Refund in Xendit or re-sell by hand.`);
+          break;
+        case 'PAID_TWICE':
+          await save({ ...payment, paidTwice: true });
+          this.logger.warn(`Xendit paid ${order.number} and staff also marked it paid by hand. Check whether the customer paid twice.`);
+          break;
+        case 'UNDERPAID':
+          this.logger.warn(`Xendit paid ${ev.paidAmount} on ${order.number} but the total is ${order.totalIdr}; order left pending.`);
+          break;
+        case 'IGNORE':
+          break;
+      }
+    });
     return { handled: true };
   }
 
   /** Cancel a still-pending order and give back its stock and voucher use. Does nothing if it already moved on. */
-  private async expire(where: { id: string } | { number: string }) {
+  private async expire(where: { number: string }) {
     await this.prisma.$transaction(async tx => {
       const order = await tx.webOrder.findUnique({ where, include: { lines: true } });
       if (!order) return;
@@ -283,7 +338,10 @@ export class WebOrdersService {
       const unpaidInvoice = order.status === 'PENDING' && !order.paidAt ? order.xenditInvoiceId : null;
       return { updated, closeInvoice: unpaidInvoice };
     });
-    if (closeInvoice && this.xendit.configured) await this.xendit.expireInvoice(closeInvoice);
-    return updated;
+    if (!closeInvoice || !this.xendit.configured) return updated;
+    await this.xendit.expireInvoice(closeInvoice);
+    // The shopper may have paid already with the callback lost, and nothing asks about this order again.
+    await this.applyInvoiceState(closeInvoice);
+    return this.prisma.webOrder.findUniqueOrThrow({ where: { id }, include: { lines: true } });
   }
 }
