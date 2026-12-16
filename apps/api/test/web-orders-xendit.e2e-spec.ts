@@ -7,6 +7,7 @@ import { AddressInfo } from 'node:net';
 import * as bcrypt from 'bcrypt';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { WebOrdersService } from '../src/web-orders/web-orders.service';
 
 /** Web checkout paid through Xendit, against a real database and a local stand-in for the Xendit API. */
 describe('Web checkout with Xendit (e2e)', () => {
@@ -15,6 +16,8 @@ describe('Web checkout with Xendit (e2e)', () => {
   let xendit: http.Server;
   let xenditCalls: Array<{ url: string; auth?: string; body: Record<string, unknown> }> = [];
   let xenditFails = false;
+  /** What the stand-in answers when asked for an invoice; an invoice not listed here is a 404. */
+  let invoices: Record<string, Record<string, unknown>> = {};
   let ip = 0;
   let staffToken: string;
   const CALLBACK = 'cb-token-for-tests';
@@ -48,6 +51,12 @@ describe('Web checkout with Xendit (e2e)', () => {
         const body = raw ? JSON.parse(raw) : {};
         xenditCalls.push({ url: req.url ?? '', auth: req.headers.authorization, body });
         if (xenditFails) { res.writeHead(500); res.end('{}'); return; }
+        if (req.method === 'GET') {
+          const found = invoices[decodeURIComponent((req.url ?? '').split('/').pop() ?? '')];
+          res.writeHead(found ? 200 : 404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(found ?? { error_code: 'INVOICE_NOT_FOUND_ERROR' }));
+          return;
+        }
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           id: `inv_${body.external_id ?? 'x'}`, external_id: body.external_id, status: 'PENDING',
@@ -97,7 +106,7 @@ describe('Web checkout with Xendit (e2e)', () => {
   });
 
   beforeEach(() => {
-    xenditCalls = []; xenditFails = false;
+    xenditCalls = []; xenditFails = false; invoices = {};
     process.env.XENDIT_WEB_CHECKOUT = 'on';
     process.env.XENDIT_SECRET_KEY = 'xnd_development_test';
   });
@@ -254,8 +263,95 @@ describe('Web checkout with Xendit (e2e)', () => {
     expect((await staffMove(res.body.number, 'PAID')).status).toBe(200);
     expect(expireCalls()).toEqual([`/invoices/inv_${res.body.number}/expire!`]);
     expect((await orderRow(res.body.number)).status).toBe('PAID');
-    await callback(paidEvent(res)).expect(200); // a late callback changes nothing
-    expect((await orderRow(res.body.number)).status).toBe('PAID');
+  });
+
+  it('records and flags Xendit money on an order staff had already marked paid by hand', async () => {
+    const res = await placeLp().expect(201);
+    await staffMove(res.body.number, 'PAID');
+    expect((await orderRow(res.body.number)).paidTwice).toBe(false);
+    await callback(paidEvent(res)).expect(200);
+    await callback(paidEvent(res)).expect(200);
+    expect(await orderRow(res.body.number)).toMatchObject({
+      status: 'PAID', paidTwice: true, paidAt: new Date('2026-12-14T10:00:00.000Z'), xenditPaidMethod: 'QR_CODE · QRIS',
+    });
+  });
+
+  it('finds a payment whose callback was lost when staff mark the order paid or cancel it', async () => {
+    for (const [status, paidTwice] of [['PAID', true], ['CANCELLED', false]] as const) {
+      const res = await placeLp().expect(201);
+      invoices[`inv_${res.body.number}`] = paidEvent(res);
+      const moved = await staffMove(res.body.number, status);
+      expect(moved.body).toMatchObject({ status, paidTwice, paidAt: '2026-12-14T10:00:00.000Z' });
+    }
+  });
+
+  it('never loses a payment when staff cancel at the same moment', async () => {
+    for (let i = 0; i < 15; i++) {
+      const res = await placeLp().expect(201);
+      const before = await stockOf('lp');
+      await Promise.all([staffMove(res.body.number, 'CANCELLED'), callback(paidEvent(res))]);
+      const row = await orderRow(res.body.number);
+      expect(row.status).toBe('CANCELLED');
+      expect(row.paidAt).not.toBeNull();
+      expect(await stockOf('lp')).toBe(before + 1);
+    }
+  });
+
+  describe('orders past their payment window with no callback', () => {
+    const reconcile = () => app.get(WebOrdersService).reconcileOverdue();
+    const overdue = async (minutes = 10) => {
+      const res = await placeLp().expect(201);
+      await prisma.webOrder.update({ where: { number: res.body.number }, data: { paymentExpiresAt: new Date(Date.now() - minutes * 60_000) } });
+      return res;
+    };
+    const view = async (number: string) => (await api().get(`/api/v1/storefront/orders/${number}`).expect(200)).body.paymentState;
+
+    it('cancels the order and returns the stock once Xendit says the invoice expired', async () => {
+      const before = await stockOf('lp');
+      const res = await overdue();
+      expect(await view(res.body.number)).toBe('CHECKING');
+      invoices[`inv_${res.body.number}`] = { id: `inv_${res.body.number}`, external_id: res.body.number, status: 'EXPIRED' };
+      await reconcile();
+      await reconcile();
+      expect((await orderRow(res.body.number)).status).toBe('CANCELLED');
+      expect(await stockOf('lp')).toBe(before);
+      expect(await view(res.body.number)).toBe('EXPIRED');
+    });
+
+    it('marks the order paid when the paid callback never arrived', async () => {
+      const res = await overdue();
+      const held = await stockOf('lp');
+      invoices[`inv_${res.body.number}`] = paidEvent(res, { status: 'SETTLED' });
+      await reconcile();
+      expect(await orderRow(res.body.number)).toMatchObject({ status: 'PAID', paidTwice: false, xenditPaidMethod: 'QR_CODE · QRIS' });
+      expect(await stockOf('lp')).toBe(held);
+    });
+
+    it('keeps holding the stock while Xendit cannot say, and one bad invoice does not stop the rest', async () => {
+      const lost = await overdue(30); // 404 at Xendit
+      const open = await overdue(20);
+      const gone = await overdue(10);
+      invoices[`inv_${open.body.number}`] = { id: `inv_${open.body.number}`, external_id: open.body.number, status: 'PENDING' };
+      invoices[`inv_${gone.body.number}`] = { id: `inv_${gone.body.number}`, external_id: gone.body.number, status: 'EXPIRED' };
+      xenditFails = true;
+      await reconcile();
+      for (const r of [lost, open, gone]) expect((await orderRow(r.body.number)).status).toBe('PENDING');
+      xenditFails = false;
+      await reconcile();
+      expect((await orderRow(lost.body.number)).status).toBe('PENDING');
+      expect((await orderRow(open.body.number)).status).toBe('PENDING');
+      expect((await orderRow(gone.body.number)).status).toBe('CANCELLED');
+    });
+
+    it('does not ask about orders still inside their window or paid by hand', async () => {
+      await prisma.webOrder.deleteMany({ where: { lines: { some: { artist: ARTIST } } } });
+      await placeLp().expect(201);
+      process.env.XENDIT_WEB_CHECKOUT = 'off';
+      await placeLp().expect(201);
+      xenditCalls = [];
+      await reconcile();
+      expect(xenditCalls).toHaveLength(0);
+    });
   });
 
   it('leaves Xendit alone when staff move an order that was already paid there', async () => {

@@ -122,6 +122,17 @@ export class XenditClient {
     };
   }
 
+  /** Where an invoice stands now, in the same shape as its callback. Null when Xendit cannot say. */
+  async getInvoice(invoiceId: string): Promise<XenditInvoiceEvent | null> {
+    try {
+      const res = await axios.get(`${this.base}/v2/invoices/${encodeURIComponent(invoiceId)}`, { auth: this.auth(), timeout: 15_000 });
+      return parseInvoiceEvent(res.data);
+    } catch (err) {
+      this.logger.warn(`Could not read Xendit invoice ${invoiceId}: ${err instanceof Error ? err.message : err}`);
+      return null;
+    }
+  }
+
   /** Best effort: stop a pending invoice from being paid (sale voided at the till). */
   async expireInvoice(invoiceId: string): Promise<void> {
     try {

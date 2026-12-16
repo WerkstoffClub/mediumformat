@@ -36,6 +36,8 @@ export interface WebOrder {
   xenditPaidMethod: string | null;
   paymentExpiresAt: string | null;
   paidAt: string | null;
+  /** Xendit money arrived after staff had already marked the order paid by hand. */
+  paidTwice: boolean;
   createdAt: string;
   lines: WebOrderLine[];
 }
@@ -47,6 +49,9 @@ const jakartaClock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute:
 /** One line on where an online payment stands; null when the order never had a Xendit invoice. */
 export function paymentSummary(o: WebOrder): PaymentSummary | null {
   if (!o.xenditExternalId) return null;
+  if (o.paidTwice) {
+    return { tone: 'danger', text: 'Paid on Xendit and also marked paid by hand. Check whether the customer paid twice; if so, refund one payment.' };
+  }
   if (o.status === 'CANCELLED') {
     return o.paidAt
       ? { tone: 'danger', text: `Paid ${fmtIdr(o.totalIdr)} on Xendit after the order was cancelled. The stock was returned. Refund in Xendit or re-sell.` }

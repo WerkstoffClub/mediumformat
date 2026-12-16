@@ -112,7 +112,8 @@ export function WebOrders() {
                   <td className={tdCls}>{o.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'}</td>
                   <td className={tdCls}>
                     <StatusPill value={WEB_ORDER_STATUS_LABEL[o.status]} />
-                    {o.status === 'CANCELLED' && o.paidAt && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid after cancel</span>}
+                    {o.paidTwice && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid twice?</span>}
+                    {o.status === 'CANCELLED' && o.paidAt && !o.paidTwice && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid after cancel</span>}
                   </td>
                 </tr>
                 {open === o.id && <OrderDetailRow order={o} busy={busy === o.id} onMove={s => move(o, s)} />}

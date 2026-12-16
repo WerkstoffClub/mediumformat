@@ -61,7 +61,11 @@ describe('decideInvoiceAction', () => {
   it('ignores a repeated paid callback', () => {
     expect(decideInvoiceAction({ status: 'PAID', totalIdr: 485_000, paidAt: new Date() }, paid.event)).toBe('IGNORE');
     expect(decideInvoiceAction({ status: 'SHIPPED', totalIdr: 485_000, paidAt: new Date() }, paid.event)).toBe('IGNORE');
-    expect(decideInvoiceAction({ status: 'COMPLETED', totalIdr: 485_000, paidAt: null }, paid.event)).toBe('IGNORE');
+  });
+  it('flags Xendit money on an order staff had already marked paid by hand, once', () => {
+    for (const status of ['PAID', 'SHIPPED', 'COMPLETED']) {
+      expect(decideInvoiceAction({ status, totalIdr: 485_000, paidAt: null }, paid.event)).toBe('PAID_TWICE');
+    }
   });
   it('flags money that arrives after the order was cancelled, once', () => {
     expect(decideInvoiceAction({ status: 'CANCELLED', totalIdr: 485_000, paidAt: null }, paid.event)).toBe('PAID_AFTER_CANCEL');
@@ -89,8 +93,8 @@ describe('publicPaymentState', () => {
   it('is AWAITING while the invoice is open', () => {
     expect(publicPaymentState(base, now)).toBe('AWAITING');
   });
-  it('is EXPIRED once the window has passed, even before the callback arrives', () => {
-    expect(publicPaymentState({ ...base, paymentExpiresAt: earlier }, now)).toBe('EXPIRED');
+  it('is CHECKING once the window has passed, until Xendit says paid or expired', () => {
+    expect(publicPaymentState({ ...base, paymentExpiresAt: earlier }, now)).toBe('CHECKING');
   });
   it('is PAID for paid, shipped and completed orders', () => {
     for (const status of ['PAID', 'SHIPPED', 'COMPLETED'] as const) expect(publicPaymentState({ ...base, status, paidAt: now }, now)).toBe('PAID');

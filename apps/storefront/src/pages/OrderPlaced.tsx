@@ -38,7 +38,7 @@ export default function OrderPlaced() {
       if (stop) return;
       setView(v);
       setChecked(true);
-      if (v?.paymentState === 'AWAITING' && Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(load, POLL_EVERY_MS);
+      if ((v?.paymentState === 'AWAITING' || v?.paymentState === 'CHECKING') && Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(load, POLL_EVERY_MS);
     }
     void load();
     return () => { stop = true; if (timer) clearTimeout(timer); };
@@ -57,6 +57,9 @@ export default function OrderPlaced() {
   } else if (state === 'PAID') {
     title = 'Payment received';
     lede = `Thank you${first}. ${pickup ? 'We will message you when your order is ready to collect.' : 'We will pack your order and message you when it ships.'} Keep this order number for reference.`;
+  } else if (state === 'CHECKING') {
+    title = 'Checking your payment';
+    lede = 'The time to pay has passed and we are checking whether a payment came through. If you already paid, do not pay again. Come back to this page in a few minutes.';
   } else if (state === 'EXPIRED') {
     title = 'Payment window closed';
     lede = 'Nothing was charged and your items went back on the shelf. If they are still there you can order again.';

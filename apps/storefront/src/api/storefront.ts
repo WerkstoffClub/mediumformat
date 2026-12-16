@@ -302,7 +302,7 @@ export interface ShippingOption {
 }
 
 /** Where an order's payment stands. REVIEW = money arrived after the order was closed. */
-export type PaymentState = 'MANUAL' | 'AWAITING' | 'PAID' | 'EXPIRED' | 'REVIEW';
+export type PaymentState = 'MANUAL' | 'AWAITING' | 'CHECKING' | 'PAID' | 'EXPIRED' | 'REVIEW';
 
 /** What the order page may show: no name, phone, email or address. */
 export interface OrderStatusView {

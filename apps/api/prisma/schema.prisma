@@ -942,6 +942,8 @@ model WebOrder {
   xenditPaidMethod String? // what the customer used, from the callback
   paymentExpiresAt DateTime?
   paidAt           DateTime?
+  /// Xendit money arrived after staff had already marked the order paid by hand: staff check whether one needs a refund.
+  paidTwice        Boolean    @default(false)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 

@@ -6,7 +6,7 @@ const base: WebOrder = {
   fulfilment: 'PICKUP', address: null, city: null, postalCode: null, notes: null, voucherCode: null,
   subtotalIdr: 485_000, discountIdr: 0, shippingIdr: 0, shippingProvider: null, shippingCode: null, shippingLabel: null, totalIdr: 485_000, createdAt: '2026-12-14T12:00:00Z', lines: [],
   xenditExternalId: 'MF-261214-ABCDE', xenditInvoiceUrl: 'https://checkout.xendit.test/x', xenditPaidMethod: null,
-  paymentExpiresAt: '2026-12-14T13:27:00Z', paidAt: null,
+  paymentExpiresAt: '2026-12-14T13:27:00Z', paidAt: null, paidTwice: false,
 };
 
 describe('paymentSummary', () => {
@@ -20,6 +20,12 @@ describe('paymentSummary', () => {
     expect(paymentSummary({ ...base, status: 'PAID', paidAt: '2026-12-14T12:30:00Z', xenditPaidMethod: 'QR_CODE · QRIS' }))
       .toEqual({ tone: 'ok', text: 'Paid on Xendit · QR_CODE · QRIS' });
     expect(paymentSummary({ ...base, status: 'SHIPPED', paidAt: '2026-12-14T12:30:00Z' })).toEqual({ tone: 'ok', text: 'Paid on Xendit' });
+  });
+  it('warns when Xendit money arrived on an order staff had marked paid by hand', () => {
+    const s = paymentSummary({ ...base, status: 'PAID', paidAt: '2026-12-14T12:30:00Z', paidTwice: true });
+    expect(s?.tone).toBe('danger');
+    expect(s?.text).toMatch(/marked paid by hand/);
+    expect(s?.text).toMatch(/refund/i);
   });
   it('says a cancelled unpaid order is closed', () => {
     expect(paymentSummary({ ...base, status: 'CANCELLED' })).toEqual({ tone: 'muted', text: 'Not paid. The invoice is closed.' });
