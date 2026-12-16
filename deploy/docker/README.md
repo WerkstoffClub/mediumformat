@@ -54,6 +54,16 @@ overwritten; invoices alone keep arriving for 14 days, then nothing. Set
    delivery through a purchase order (receiving it adds stock and sets the cost).
 4. After 15 January remove the `sync:dealpos` line from `/etc/cron.d/mf-dealpos-sync`; keep the dashboard rebuild.
 
+**Google sign-in for staff** (back-office login page, "Sign in with Google"):
+
+1. Google Cloud console → the OAuth client (Web application) → Authorized redirect URIs, add
+   `https://office.mediumformat.info/api/v1/auth/google/callback` (and the same path on
+   `pos.mediumformat.info` and `mediumformat.info` if staff sign in there).
+2. In `/opt/mediumformat/api.env`: `GOOGLE_CLIENT_ID=…` and `GOOGLE_CLIENT_SECRET=…`, then
+   `docker compose up -d api` to recreate the container.
+3. Only existing, active users with a staff role (not CUSTOMER) can sign in, matched by email
+   (case-insensitive). Google never creates accounts: add the person in the back-office first.
+
 **office. and pos.mediumformat.info** (one time, after this version is deployed):
 
 1. Tunnel: in `/etc/cloudflared/mediumformat.yml` add `office.mediumformat.info` and change
