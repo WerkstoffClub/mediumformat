@@ -105,9 +105,17 @@ describe('releaseToFeedRow', () => {
     expect(row.availability).toBe('out of stock');
   });
 
-  test('prefers storefront URL when configured', () => {
-    const row = releaseToFeedRow(release(), settings({ storefrontUrlBase: 'https://mediumformat.info/shop/' }));
-    expect(row.link).toBe('https://mediumformat.info/shop/rel-1');
+  test('links to the storefront product page by slug when configured', () => {
+    const row = releaseToFeedRow(
+      release({ slug: 'duster-stratosphere-lp' }),
+      settings({ storefrontUrlBase: 'https://mediumformat.info/releases/' }),
+    );
+    expect(row.link).toBe('https://mediumformat.info/releases/duster-stratosphere-lp');
+  });
+
+  test('falls back to WhatsApp when the release has no slug', () => {
+    const row = releaseToFeedRow(release(), settings({ storefrontUrlBase: 'https://mediumformat.info/releases' }));
+    expect(row.link).toContain('https://wa.me/6281234567890?text=');
   });
 
   test('empty link when neither storefront nor phone set', () => {
