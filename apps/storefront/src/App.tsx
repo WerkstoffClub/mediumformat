@@ -22,7 +22,8 @@ export default function App() {
     <AdminEditProvider>
       <CurrencyProvider>
         <CartProvider>
-          <BrowserRouter>
+          {/* Without useTransitions={false}, v7 shows the emptied cart instead of the order page after checkout. */}
+          <BrowserRouter useTransitions={false}>
             <Routes>
               <Route element={<Shell />}>
                 <Route path="/" element={<Home />} />

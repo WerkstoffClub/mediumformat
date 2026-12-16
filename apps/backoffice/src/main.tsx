@@ -7,7 +7,8 @@ import './theme/tokens.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+    {/* Without useTransitions={false}, v7 moves the caret to the end when editing a search box bound to the URL (Inventory). */}
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")} useTransitions={false}>
       <App />
     </BrowserRouter>
   </React.StrictMode>,
