@@ -29,23 +29,27 @@ export default function OrderPlaced() {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
+    setView(null);
+    setChecked(false);
     if (!number) return;
+    const ownOrder = readLastOrder(number) !== null;
     let stop = false;
     const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     async function load() {
       const v = await getOrderStatus(number as string);
       if (stop) return;
-      setView(v);
+      if (v) setView(v); // a failed check keeps the last known state
       setChecked(true);
-      if ((v?.paymentState === 'AWAITING' || v?.paymentState === 'CHECKING') && Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(load, POLL_EVERY_MS);
+      const again = v ? v.paymentState === 'AWAITING' || v.paymentState === 'CHECKING' : ownOrder;
+      if (again && Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(load, POLL_EVERY_MS);
     }
     void load();
     return () => { stop = true; if (timer) clearTimeout(timer); };
   }, [number]);
 
   const order = view ?? remembered;
-  const state = view?.paymentState ?? 'MANUAL';
+  const state = view?.paymentState ?? (remembered?.paymentUrl ? 'AWAITING' : 'MANUAL');
   const first = remembered ? `, ${remembered.customerName.split(' ')[0]}` : '';
   const pickup = order?.fulfilment === 'PICKUP';
 
@@ -73,8 +77,8 @@ export default function OrderPlaced() {
       <h1 className="co-h1">{title}</h1>
       <p className="co-done-num">Order number <strong className="mono">{number}</strong></p>
       <p className="co-done-lede">{lede}</p>
-      {state === 'AWAITING' && view?.paymentUrl && (
-        <a className="btn-primary" href={view.paymentUrl}>Pay now · {formatIDR(view.totalIdr)}</a>
+      {state === 'AWAITING' && order?.paymentUrl && (
+        <a className="btn-primary" href={order.paymentUrl}>Pay now · {formatIDR(order.totalIdr)}</a>
       )}
       {!checked && !remembered && <p className="sum-fine" role="status">Checking your order…</p>}
       {order && (
