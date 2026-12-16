@@ -1,5 +1,5 @@
 import { fmtIdr } from '../../api/ops';
-import type { CartLine } from '../../api/pos';
+import { TAX_LABEL, type CartLine } from '../../api/pos';
 import { ProductCover } from './Cover';
 
 export interface CartTotals {
@@ -122,7 +122,7 @@ export function Cart({
         <div className="px-3.5 pb-3.5 space-y-1">
           <TotalRow label="Subtotal" value={fmtIdr(totals.subtotal)} />
           {totals.discount > 0 && <TotalRow label="Discount" value={`− ${fmtIdr(totals.discount)}`} muted />}
-          <TotalRow label="PPN 11%" value={fmtIdr(totals.tax)} muted />
+          {totals.tax > 0 && <TotalRow label={TAX_LABEL} value={fmtIdr(totals.tax)} muted />}
           <div className="flex items-center justify-between pt-2 mt-1 border-t border-[var(--border-sub)]">
             <span className="text-[14px] font-semibold text-[var(--text-primary)]">Total</span>
             <span className="font-mono text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.01em]">{fmtIdr(totals.total)}</span>

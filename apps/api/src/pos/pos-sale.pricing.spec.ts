@@ -1,12 +1,13 @@
 import { posSaleNumber, saleTotals } from './pos-sale.pricing';
 
 describe('saleTotals', () => {
-  it('adds PPN 11% on the subtotal when there is no discount', () => {
-    expect(saleTotals(485_000, null)).toEqual({ subtotalIdr: 485_000, discountIdr: 0, taxIdr: 53_350, totalIdr: 538_350 });
+  it('adds no PPN: the total is the shelf price (KLN is non-PKP)', () => {
+    expect(saleTotals(485_000, null)).toEqual({ subtotalIdr: 485_000, discountIdr: 0, taxIdr: 0, totalIdr: 485_000 });
+    expect(saleTotals(10_000, null)).toEqual({ subtotalIdr: 10_000, discountIdr: 0, taxIdr: 0, totalIdr: 10_000 });
   });
 
-  it('charges PPN on the discounted subtotal (fixed and percent)', () => {
-    expect(saleTotals(500_000, { kind: 'FIXED_IDR', value: 50_000 })).toEqual({ subtotalIdr: 500_000, discountIdr: 50_000, taxIdr: 49_500, totalIdr: 499_500 });
+  it('takes the discount off the subtotal, still with no PPN (fixed and percent)', () => {
+    expect(saleTotals(500_000, { kind: 'FIXED_IDR', value: 50_000 })).toEqual({ subtotalIdr: 500_000, discountIdr: 50_000, taxIdr: 0, totalIdr: 450_000 });
     expect(saleTotals(500_000, { kind: 'PERCENT', value: 10 }).discountIdr).toBe(50_000);
   });
 

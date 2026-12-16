@@ -23,8 +23,15 @@ export interface CartLine {
   qty: number;
 }
 
-/** PPN — Indonesian VAT, matches the register mockup ("PPN 11%"). */
-export const TAX_RATE = 0.11;
+/**
+ * Tax added at the register. 0: mediumformat.info runs under KLN, a non-PKP company,
+ * so no PPN is charged and shelf prices are final. The API decides the real total;
+ * keep in step with POS_TAX_RATE in apps/api/src/pos/pos-sale.pricing.ts.
+ */
+export const TAX_RATE = 0;
+
+/** Label for the tax row, shown only when a sale carries tax (e.g. "PPN 11%"). */
+export const TAX_LABEL = `PPN ${Math.round(TAX_RATE * 100)}%`;
 
 /** Map a Release format code to the register's coarse category. */
 // The API sends Prisma enum names (TWO_LP, TWELVE_INCH…); older shared types use 2xLP/12_INCH.

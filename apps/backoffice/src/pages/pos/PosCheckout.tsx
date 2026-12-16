@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fmtIdr, getChannels } from '../../api/ops';
+import { TAX_LABEL } from '../../api/pos';
 import { validateVoucher } from '../../api/vouchers';
 import { PaymentPanel, type EdcBank, type ImportedMethod, type PaymentSelection } from './PaymentPanel';
 import { EdcOverlay, SuccessModal, XenditOverlay, summaryFromSale, type EdcResult, type SaleSummary } from './Overlays';
@@ -267,7 +268,7 @@ function OrderSummaryPanel() {
       <dl className="px-3.5 py-3 border-t border-[var(--border-sub)] space-y-1">
         <Row label="Subtotal" value={fmtIdr(subtotalIdr)} />
         {discountIdr > 0 && <Row label="Discount" value={`− ${fmtIdr(discountIdr)}`} muted />}
-        <Row label="PPN 11%" value={fmtIdr(taxIdr)} muted />
+        {taxIdr > 0 && <Row label={TAX_LABEL} value={fmtIdr(taxIdr)} muted />}
         <div className="flex items-center justify-between pt-2 mt-1 border-t border-[var(--border-sub)]">
           <span className="text-[14px] font-semibold text-[var(--text-primary)]">Total</span>
           <span className="font-mono text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.01em]">{fmtIdr(totalIdr)}</span>
