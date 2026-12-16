@@ -63,8 +63,11 @@ overwritten; invoices alone keep arriving for 14 days, then nothing. Set
 1. Google Cloud console → the OAuth client (Web application) → Authorized redirect URIs, add
    `https://office.mediumformat.info/api/v1/auth/google/callback` (and the same path on
    `pos.mediumformat.info` and `mediumformat.info` if staff sign in there).
-2. In `/opt/mediumformat/api.env`: `GOOGLE_CLIENT_ID=…` and `GOOGLE_CLIENT_SECRET=…`, then
-   `docker compose up -d api` to recreate the container.
+2. GitHub → this repo → Settings → Secrets and variables → Actions → repository secrets
+   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then run the deploy workflow: it writes both
+   into `/opt/mediumformat/api.env` (replacing old values) and recreates the api container.
+   To rotate the client, update the two secrets and deploy again. (By hand instead: edit
+   `api.env` and `docker compose up -d api`.)
 3. Only existing, active users with a staff role (not CUSTOMER) can sign in, matched by email
    (case-insensitive). Google never creates accounts: add the person in the back-office first.
 

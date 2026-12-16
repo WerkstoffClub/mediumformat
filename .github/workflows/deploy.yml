@@ -122,6 +122,11 @@ jobs:
             || { echo "::error title=SSH key not authorised::$SSH_HOST refused DEPLOY_SSH_KEY (fingerprint above). Add its public key to /root/.ssh/authorized_keys on the host — deploy/docker/README.md, step 4."; exit 1; }
 
       - name: Deploy
+        env:
+          # Optional: Google sign-in for staff. When both are set, the deploy writes them into
+          # /opt/mediumformat/api.env (replacing old values). Empty = api.env left as is.
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
           printf 'SSH_HOST=%s\nSSH_USER=%s\nSSH_PORT=22\nSTACK_DIR=/opt/mediumformat\n' "$SSH_HOST" "$SSH_USER" > deploy/docker/stack.env
           ./deploy/docker/deploy-app.sh
