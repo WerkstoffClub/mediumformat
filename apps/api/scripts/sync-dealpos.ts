@@ -2,20 +2,10 @@
  * CLI entrypoint for the DealPOS clone: `pnpm --filter @mf/api sync:dealpos [entity]`
  * Loads .env (symlinked to the repo root), runs the sync, prints a summary table.
  */
-import * as fs from 'fs';
-import * as path from 'path';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { DealposClient } from '../src/dealpos/dealpos.client';
 import { DealposSyncService, SYNC_ENTITIES, SyncEntity } from '../src/dealpos/dealpos-sync.service';
-
-function loadEnv() {
-  const envPath = path.resolve(__dirname, '../.env');
-  if (!fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?([^"#]*)"?\s*(?:#.*)?$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim();
-  }
-}
+import { loadEnv } from './load-env';
 
 async function main() {
   loadEnv();

@@ -8,7 +8,8 @@
     "test": "jest",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "lint": "tsc --noEmit",
-    "sync:dealpos": "ts-node scripts/sync-dealpos.ts"
+    "sync:dealpos": "ts-node scripts/sync-dealpos.ts",
+    "channels": "ts-node scripts/check-channels.ts"
   },
   "dependencies": {
     "@mf/shared": "workspace:*",
