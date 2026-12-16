@@ -259,6 +259,8 @@ export interface PlaceOrderInput {
   postalCode?: string;
   notes?: string;
   voucherCode?: string;
+  /** Courier service picked from the quotes. Only the code is sent; the server prices it again. */
+  shippingCode?: string;
   lines: Array<{ releaseId: string; qty: number }>;
 }
 
@@ -269,10 +271,55 @@ export interface PlacedOrder {
   fulfilment: 'PICKUP' | 'DELIVERY';
   subtotalIdr: number;
   discountIdr: number;
+  /** Delivery fee already inside totalIdr. 0 for pickup, or for delivery confirmed by staff. */
+  shippingIdr: number;
+  /** Courier the shopper picked, e.g. "JNE Reguler". Null for pickup and for delivery confirmed by staff. */
+  shippingLabel: string | null;
   totalIdr: number;
   voucherCode: string | null;
   createdAt: string;
   lines: Array<{ releaseId: string; artist: string; title: string; format: string; unitPriceIdr: number; qty: number }>;
+  /** Present when the order is paid online: send the shopper here to pay. */
+  paymentUrl?: string;
+  paymentExpiresAt?: string;
+}
+
+export interface CheckoutOptions {
+  /** True when placing an order sends the shopper to Xendit. */
+  onlinePayment: boolean;
+  /** Minutes the items are held while the shopper pays. */
+  paymentWindowMin: number;
+  /** True when delivery is priced at checkout (and so paid online). False = staff confirm the delivery fee. */
+  shippingQuotes: boolean;
+}
+
+export interface ShippingOption {
+  code: string;
+  label: string;
+  /** e.g. "2 - 3 days". Can be empty. */
+  etaText: string;
+  priceIdr: number;
+}
+
+/** Where an order's payment stands. REVIEW = money arrived after the order was closed. */
+export type PaymentState = 'MANUAL' | 'AWAITING' | 'PAID' | 'EXPIRED' | 'REVIEW';
+
+/** What the order page may show: no name, phone, email or address. */
+export interface OrderStatusView {
+  number: string;
+  status: string;
+  fulfilment: 'PICKUP' | 'DELIVERY';
+  subtotalIdr: number;
+  discountIdr: number;
+  shippingIdr: number;
+  shippingLabel: string | null;
+  totalIdr: number;
+  voucherCode: string | null;
+  createdAt: string;
+  paymentExpiresAt: string | null;
+  paymentState: PaymentState;
+  paymentUrl?: string;
+  lines: PlacedOrder['lines'];
 }
 
 /** Turns an API error into one sentence a shopper can act on. */
@@ -283,7 +330,8 @@ export function checkoutErrorMessage(err: unknown): string {
     const status = err.response?.status;
     const msg = (err.response?.data as { message?: string | string[] } | undefined)?.message;
     if (status === 400 && Array.isArray(msg)) return 'Check your details: ' + msg.join('; ') + '.';
-    if ((status === 400 || status === 409) && typeof msg === 'string') return msg;
+    // 502/503 are the payment or courier provider being unavailable; the API words those for shoppers too.
+    if ((status === 400 || status === 409 || status === 502 || status === 503) && typeof msg === 'string') return msg;
     if (!err.response) return 'Could not reach the shop. Check your connection and try again.';
   }
   return 'Something went wrong placing your order. Please try again.';
@@ -292,6 +340,43 @@ export function checkoutErrorMessage(err: unknown): string {
 export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
   const res = await api.post<PlacedOrder>('/storefront/orders', input);
   return res.data;
+}
+
+/** Falls back to manual payment (no "Pay now") when the shop cannot say. */
+export async function getCheckoutOptions(): Promise<CheckoutOptions> {
+  try {
+    const res = await api.get<CheckoutOptions>('/storefront/orders/options');
+    return res.data;
+  } catch {
+    return { onlinePayment: false, paymentWindowMin: 60, shippingQuotes: false };
+  }
+}
+
+/** One sentence for when courier prices cannot be shown. */
+export function quoteErrorMessage(err: unknown): string {
+  if (err instanceof AxiosError) {
+    if (err.response?.status === 429) return 'Too many tries. Wait a minute, then check delivery prices again.';
+    const msg = (err.response?.data as { message?: unknown } | undefined)?.message;
+    if ((err.response?.status === 502 || err.response?.status === 503 || err.response?.status === 409) && typeof msg === 'string') return msg;
+    if (!err.response) return 'Could not reach the shop. Check your connection and try again.';
+  }
+  return 'Could not load delivery prices. Try again, or choose pick up in store.';
+}
+
+/** Courier prices for this cart. An empty list means no courier serves that postal code. */
+export async function getShippingQuotes(postalCode: string, lines: Array<{ releaseId: string; qty: number }>): Promise<ShippingOption[]> {
+  const res = await api.post<{ options: ShippingOption[] }>('/storefront/shipping/quotes', { postalCode, lines });
+  return [...res.data.options].sort((a, b) => a.priceIdr - b.priceIdr);
+}
+
+/** null when the order is unknown or the shop cannot be reached. */
+export async function getOrderStatus(number: string): Promise<OrderStatusView | null> {
+  try {
+    const res = await api.get<OrderStatusView>(`/storefront/orders/${encodeURIComponent(number)}`);
+    return res.data;
+  } catch {
+    return null;
+  }
 }
 
 export async function checkVoucher(code: string, subtotalIdr: number) {

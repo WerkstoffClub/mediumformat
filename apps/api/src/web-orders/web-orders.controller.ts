@@ -17,6 +17,19 @@ export class StorefrontOrdersController {
   create(@Body() body: CreateWebOrderDto) {
     return this.svc.create(body);
   }
+
+  /** Declared before `:number` so "options" is not read as an order number. */
+  @Get('options')
+  options() {
+    return this.svc.checkoutOptions();
+  }
+
+  /** Status page after paying: state, totals, lines and the payment link while unpaid. No personal data. */
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get(':number')
+  status(@Param('number') number: string) {
+    return this.svc.findPublic(number);
+  }
 }
 
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -1,6 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { checkVoucher, checkoutErrorMessage, placeOrder, type PlaceOrderInput } from '../api/storefront';
+import {
+  checkVoucher, checkoutErrorMessage, getCheckoutOptions, getShippingQuotes, placeOrder, quoteErrorMessage,
+  type CheckoutOptions, type PlaceOrderInput, type ShippingOption,
+} from '../api/storefront';
 import { useCart } from '../hooks/useCart';
 import { useCurrency } from '../hooks/useCurrency';
 import { CartThumb } from '../components/CartThumb';
@@ -27,10 +30,39 @@ export default function Checkout() {
   const [voucherMsg, setVoucherMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [options, setOptions] = useState<CheckoutOptions | null>(null);
+  const [postal, setPostal] = useState('');
+  const [quotes, setQuotes] = useState<{ state: 'idle' | 'loading' | 'ready' | 'error'; options: ShippingOption[]; message?: string }>({ state: 'idle', options: [] });
+  const [shippingCode, setShippingCode] = useState<string | null>(null);
+  const [requote, setRequote] = useState(0);
+
+  useEffect(() => { void getCheckoutOptions().then(setOptions); }, []);
+  // Delivery is priced here when the shop has couriers set up; otherwise staff confirm it, as before.
+  const priced = options?.shippingQuotes === true && fulfilment === 'DELIVERY';
+  const online = options?.onlinePayment === true && (fulfilment === 'PICKUP' || options.shippingQuotes);
+  const linesKey = lines.map(l => `${l.releaseId}x${l.qty}`).join(',');
+
+  useEffect(() => {
+    setShippingCode(null);
+    if (!priced || !/^\d{5}$/.test(postal)) { setQuotes({ state: 'idle', options: [] }); return; }
+    let stale = false;
+    setQuotes({ state: 'loading', options: [] });
+    getShippingQuotes(postal, lines.map(l => ({ releaseId: l.releaseId, qty: l.qty })))
+      .then(opts => {
+        if (stale) return;
+        setQuotes({ state: 'ready', options: opts });
+        setShippingCode(opts[0]?.code ?? null); // cheapest first; the shopper can change it
+      })
+      .catch(err => { if (!stale) setQuotes({ state: 'error', options: [], message: quoteErrorMessage(err) }); });
+    return () => { stale = true; };
+  }, [priced, postal, linesKey, requote]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (lines.length === 0) return <Navigate to="/cart" replace />;
 
   const discountIdr = discount && discount.code === voucher.trim().toUpperCase() ? discount.idr : 0;
+  const picked = priced ? quotes.options.find(o => o.code === shippingCode) ?? null : null;
+  const shippingIdr = picked?.priceIdr ?? 0;
+  const totalIdr = subtotalIdr - discountIdr + shippingIdr;
 
   async function applyVoucher() {
     const code = voucher.trim().toUpperCase();
@@ -59,17 +91,24 @@ export default function Checkout() {
         fulfilment,
         address: fulfilment === 'DELIVERY' ? get('address') : undefined,
         city: fulfilment === 'DELIVERY' ? get('city') : undefined,
-        postalCode: fulfilment === 'DELIVERY' ? get('postalCode') : undefined,
+        postalCode: fulfilment === 'DELIVERY' ? postal.trim() || undefined : undefined,
+        shippingCode: picked?.code,
         notes: get('notes'),
         voucherCode: discountIdr ? discount?.code : undefined,
         lines: lines.map(l => ({ releaseId: l.releaseId, qty: l.qty })),
       });
       try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order)); } catch { /* private mode */ }
       clear();
+      if (order.paymentUrl) {
+        // Off to Xendit's page; it sends the shopper back to /order/:number. Keep the button locked meanwhile.
+        window.location.assign(order.paymentUrl);
+        return;
+      }
       navigate(`/order/${order.number}`, { replace: true });
     } catch (err) {
       setError(checkoutErrorMessage(err));
       setSubmitting(false);
+      if (priced) setRequote(n => n + 1); // the courier list may have changed: show the current one
     }
   }
 
@@ -96,7 +135,7 @@ export default function Checkout() {
           <fieldset className="co-section">
             <legend>How do you want it?</legend>
             <div className="co-tiles" role="radiogroup">
-              {([['DELIVERY', 'Delivery', 'Courier to your address. Cost confirmed with payment details.'],
+              {([['DELIVERY', 'Delivery', options?.shippingQuotes ? 'Courier to your address. Price shown once you enter your postal code.' : 'Courier to your address. Cost confirmed with payment details.'],
                  ['PICKUP', 'Pick up in store', 'Collect at Medium Format, Jakarta, once paid.']] as const).map(([v, name, meta]) => (
                 <label key={v} className={fulfilment === v ? 'co-tile on' : 'co-tile'}>
                   <input type="radio" name="fulfilment" value={v} checked={fulfilment === v} onChange={() => setFulfilment(v)} />
@@ -113,8 +152,34 @@ export default function Checkout() {
                   <label className="co-field"><span>City</span>
                     <input className="fld" name="city" required minLength={2} maxLength={80} autoComplete="address-level2" /></label>
                   <label className="co-field"><span>Postal code</span>
-                    <input className="fld" name="postalCode" inputMode="numeric" maxLength={10} autoComplete="postal-code" /></label>
+                    <input className="fld" name="postalCode" inputMode="numeric" value={postal} autoComplete="postal-code"
+                      maxLength={priced ? 5 : 10} required={priced} pattern={priced ? '[0-9]{5}' : undefined}
+                      onChange={e => setPostal(priced ? e.target.value.replace(/\D/g, '') : e.target.value)} /></label>
                 </div>
+                {priced && (
+                  <div className="co-ship" aria-live="polite">
+                    {quotes.state === 'idle' && <p className="sum-fine">Enter your postal code to see delivery prices.</p>}
+                    {quotes.state === 'loading' && <p className="sum-fine" role="status">Getting delivery prices…</p>}
+                    {quotes.state === 'error' && (
+                      <p className="co-error" role="alert">{quotes.message}{' '}
+                        <button type="button" className="cta-link" onClick={() => setRequote(n => n + 1)}>Try again</button></p>
+                    )}
+                    {quotes.state === 'ready' && quotes.options.length === 0 && (
+                      <p className="co-error" role="alert">No courier delivers to that postal code. Check it, or choose pick up in store.</p>
+                    )}
+                    {quotes.state === 'ready' && quotes.options.length > 0 && (
+                      <div className="co-tiles" role="radiogroup" aria-label="Courier">
+                        {quotes.options.map(o => (
+                          <label key={o.code} className={shippingCode === o.code ? 'co-tile on' : 'co-tile'}>
+                            <input type="radio" name="shipping" value={o.code} checked={shippingCode === o.code} onChange={() => setShippingCode(o.code)} />
+                            <span className="co-tile-name">{o.label}</span>
+                            <span className="co-tile-meta">{[o.etaText, formatPrice(o.priceIdr)].filter(Boolean).join(' · ')}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </>
             )}
             <label className="co-field"><span>Notes <em>optional</em></span>
@@ -123,7 +188,11 @@ export default function Checkout() {
 
           <fieldset className="co-section">
             <legend>Payment</legend>
-            <p className="co-pay">After you place the order we send payment details (bank transfer or QRIS) to your WhatsApp and email. Your records are held for you while we wait for payment.</p>
+            {online ? (
+              <p className="co-pay">You pay on Xendit&rsquo;s secure page right after this: QRIS, bank transfer (virtual account) or e-wallet. Your records are held for {options?.paymentWindowMin} minutes while you pay.</p>
+            ) : (
+              <p className="co-pay">After you place the order we send payment details (bank transfer or QRIS) to your WhatsApp and email. Your records are held for you while we wait for payment.</p>
+            )}
           </fieldset>
         </div>
 
@@ -144,13 +213,20 @@ export default function Checkout() {
           {voucherMsg && <p className="sum-fine" role="status">{voucherMsg}</p>}
           <div className="sum-row"><span>Subtotal</span><span className="mono">{formatPrice(subtotalIdr)}</span></div>
           {discountIdr > 0 && <div className="sum-row"><span>Voucher {discount?.code}</span><span className="mono">−{formatPrice(discountIdr)}</span></div>}
-          <div className="sum-row sum-note"><span>Delivery</span><span>{fulfilment === 'PICKUP' ? 'Free (pickup)' : 'Confirmed with payment details'}</span></div>
-          <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(subtotalIdr - discountIdr)}</span></div>
+          {priced ? (
+            <div className="sum-row"><span>Delivery{picked ? ` · ${picked.label}` : ''}</span>
+              {picked ? <span className="mono">{formatPrice(picked.priceIdr)}</span> : <span className="sum-fine">Enter postal code</span>}</div>
+          ) : (
+            <div className="sum-row sum-note"><span>Delivery</span><span>{fulfilment === 'PICKUP' ? 'Free (pickup)' : 'Confirmed with payment details'}</span></div>
+          )}
+          <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(totalIdr)}</span></div>
           {error && <p className="co-error" role="alert">{error}</p>}
-          <button type="submit" className="btn-primary w-full" disabled={submitting}>
-            {submitting ? 'Placing order…' : 'Place order'}
+          <button type="submit" className="btn-primary w-full" disabled={submitting || (priced && !picked)}>
+            {submitting ? (online ? 'Taking you to payment…' : 'Placing order…') : online ? 'Pay now' : 'Place order'}
           </button>
-          <p className="sum-fine">You pay nothing now. Prices and stock are checked again when you place the order.</p>
+          <p className="sum-fine">{online
+            ? 'Prices and stock are checked again when you pay. Nothing is charged until you complete payment.'
+            : 'You pay nothing now. Prices and stock are checked again when you place the order.'}</p>
         </aside>
       </form>
     </div>

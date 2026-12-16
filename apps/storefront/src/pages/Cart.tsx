@@ -54,7 +54,7 @@ export default function Cart() {
           <div className="sum-row sum-total"><span>Total</span><span className="mono">{formatPrice(subtotalIdr)}</span></div>
           <Link to="/checkout" className="btn-primary w-full">Checkout</Link>
           <Link to="/catalog" className="btn-secondary w-full">Keep shopping</Link>
-          <p className="sum-fine">Free delivery within Jakarta on orders over Rp 500.000. Prices are checked again when you place the order.</p>
+          <p className="sum-fine">Delivery is priced at checkout from your postal code. Prices are checked again when you place the order.</p>
         </aside>
       </div>
     </div>

@@ -9,7 +9,8 @@ import { timingSafeEqual } from 'node:crypto';
  * XENDIT_SECRET_KEY and XENDIT_CALLBACK_TOKEN are set.
  */
 
-export type XenditChannel = 'QRIS' | 'VA' | 'EWALLET' | 'CARD';
+/** ANY = what an online shopper may choose on the hosted page: QRIS, every VA bank, every e-wallet (no card). */
+export type XenditChannel = 'QRIS' | 'VA' | 'EWALLET' | 'CARD' | 'ANY';
 
 const VA_BANKS = ['BCA', 'BNI', 'BRI', 'MANDIRI', 'PERMATA', 'BSI', 'CIMB'];
 const EWALLETS = ['OVO', 'DANA', 'SHOPEEPAY', 'LINKAJA'];
@@ -20,6 +21,7 @@ export function invoicePaymentMethods(channel: XenditChannel, ewallet?: string):
     case 'QRIS': return ['QRIS'];
     case 'VA': return VA_BANKS;
     case 'CARD': return ['CREDIT_CARD'];
+    case 'ANY': return ['QRIS', ...VA_BANKS, ...EWALLETS];
     case 'EWALLET': {
       const code = ewallet?.trim().toUpperCase().replace(/\s+/g, '');
       // GoPay is not an Xendit e-wallet; it (and any other app) can pay the QRIS.
@@ -91,6 +93,8 @@ export class XenditClient {
   async createInvoice(input: {
     externalId: string; amountIdr: number; description: string;
     channel: XenditChannel; ewallet?: string; durationSec?: number;
+    /** Where the hosted page sends the customer after paying / giving up (web orders). */
+    successUrl?: string; failureUrl?: string;
     customer?: { name?: string | null; email?: string | null; phone?: string | null };
   }): Promise<XenditInvoice> {
     const customer: Record<string, string> = {};
@@ -105,6 +109,8 @@ export class XenditClient {
       invoice_duration: input.durationSec ?? 15 * 60,
       payment_methods: invoicePaymentMethods(input.channel, input.ewallet),
       ...(Object.keys(customer).length ? { customer } : {}),
+      ...(input.successUrl ? { success_redirect_url: input.successUrl } : {}),
+      ...(input.failureUrl ? { failure_redirect_url: input.failureUrl } : {}),
     }, { auth: this.auth(), timeout: 20_000 });
     const d = res.data as Record<string, unknown>;
     return {

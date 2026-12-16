@@ -23,6 +23,8 @@ export class CreateWebOrderDto {
   @IsOptional() @IsString() @MaxLength(10) postalCode?: string;
   @IsOptional() @IsString() @MaxLength(600) notes?: string;
   @IsOptional() @IsString() @MaxLength(40) voucherCode?: string;
+  /** Courier service picked from the quotes (e.g. `jne:reg`). The price is looked up again on the server, never sent. */
+  @IsOptional() @IsString() @MaxLength(60) shippingCode?: string;
 
   @ArrayMinSize(1) @ArrayMaxSize(MAX_LINES)
   @ValidateNested({ each: true }) @Type(() => WebOrderLineDto)
