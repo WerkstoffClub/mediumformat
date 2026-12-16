@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import { homePath } from './lib/home';
 import { AppShell } from './layouts/AppShell';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -100,9 +101,9 @@ export default function App() {
           <Route path="/category-pages"              element={<Navigate to="/cms?tab=pages" replace />} />
           <Route path="/category-pages/new"          element={<CategoryPageForm />} />
           <Route path="/category-pages/:id/edit"     element={<CategoryPageForm />} />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Navigate to={homePath()} replace />} />
         </Route>
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to={homePath()} replace />} />
       </Routes>
     </AuthProvider>
   );

@@ -29,8 +29,8 @@ export interface OrderRow {
   marketplace?: boolean;
   customerEmail?: string | null;
   customerMobile?: string | null;
-  /** dealpos = DealPOS invoice; mf = website or back-office order. */
-  source?: 'dealpos' | 'mf';
+  /** dealpos = DealPOS invoice; mf = website or back-office order; pos = register sale. */
+  source?: 'dealpos' | 'mf' | 'pos';
   courier?: string | null;
   trackingNo?: string | null;
 }
@@ -83,7 +83,9 @@ export interface OrderDetail extends OrderRow {
   lines: OrderLine[];
   payments: OrderPayment[];
   tracking: OrderTracking | null;
-  /** MF orders only */
+  /** Discount on the whole order (register sales and MF orders). */
+  discountTotal?: string | number | null;
+  /** MF orders and register sales */
   email?: string | null;
   phone?: string | null;
   webStatus?: 'PENDING' | 'PAID' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED';
@@ -245,7 +247,7 @@ export async function createCustomer(input: CustomerInput & { name: string }): P
   return res.data;
 }
 
-/** Wholesale flag / notes on any customer; contact details on back-office customers only. */
+/** Wholesale flag / notes on any customer; contact details on back-office customers, and on DealPOS ones once DealPOS is retired. */
 export async function updateCustomer(id: string, input: CustomerInput): Promise<CustomerDetail> {
   const res = await api.patch<CustomerDetail>(`/customers/${id}`, input);
   return res.data;

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { getSyncStatus } from '../../api/finance';
 import { fmtIdr, fmtIdrCompact } from '../../api/ops';
 import {
   getPoSummary, listPos, syncPosFromDealpos,
@@ -83,6 +84,8 @@ export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [retired, setRetired] = useState(false);
+  useEffect(() => { getSyncStatus().then(s => setRetired(s.retired)).catch(() => undefined); }, []);
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [selected, setSelected] = useState<string | 'new' | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -147,12 +150,12 @@ export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
         sub="Restock from suppliers & distributors — inbound stock & costs"
         actions={
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            <button onClick={onSync} disabled={syncing} className={btnSec}>
+            {!retired && <button onClick={onSync} disabled={syncing} className={btnSec}>
               <svg viewBox="0 0 24 24" className={`w-[15px] h-[15px] ${syncing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
                 <path d="M21 2v6h-6M3 22v-6h6" /><path d="M21 8a9 9 0 00-15-3.5L3 8M3 16a9 9 0 0015 3.5l3-3.5" />
               </svg>
               {syncing ? 'Syncing…' : 'Sync DealPOS'}
-            </button>
+            </button>}
             <button onClick={() => exportCsv(rows)} disabled={rows.length === 0} className={btnSec}>
               <svg viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth={1.6}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
               Export

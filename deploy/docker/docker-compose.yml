@@ -4,7 +4,7 @@
 #
 # dd-vps has NO public 80/443: traffic arrives through a Cloudflare Tunnel
 # (`mediumformat-dd-vps`, systemd unit `cloudflared-mediumformat`) that points
-# mediumformat.info, www, dealers., peers. at http://127.0.0.1:3300. Caddy is a plain HTTP
+# mediumformat.info, www, dealers., peers., office., pos. at http://127.0.0.1:3300. Caddy is a plain HTTP
 # server on :80; TLS lives at Cloudflare. www→apex and http→https redirects
 # are done in the Caddyfile.
 #

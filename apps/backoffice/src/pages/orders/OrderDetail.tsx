@@ -83,10 +83,16 @@ function LifecycleStepper({ order }: { order: Order }) {
   );
 }
 
+/** DealPOS discounts each line; register sales and MF orders discount the whole order. */
+const orderDiscount = (order: Order) =>
+  order.source === 'mf' || order.source === 'pos'
+    ? Number(order.discountTotal ?? 0)
+    : order.lines.reduce((sum, l) => sum + Number(l.discountAmount ?? 0), 0);
+
 /** Map an order onto the shared receipt shape. KLN is non-PKP: no PPN is added or broken out. */
 function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
   const subtotal = order.lines.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0);
-  const discount = order.lines.reduce((sum, l) => sum + Number(l.discountAmount ?? 0), 0);
+  const discount = orderDiscount(order);
 
   const summary: ReceiptData['summary'] = [{ label: 'Subtotal', value: subtotal }];
   if (discount > 0) summary.push({ label: 'Discount', value: discount, kind: 'discount' });
@@ -94,7 +100,7 @@ function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
   const payment: ReceiptData['payment'] = order.payments.length
     ? order.payments.map(p => ({ label: 'Payment', value: p.method }))
     : [{ label: 'Payment', value: order.paymentStatus === 'Unpaid' ? 'Awaiting settlement' : 'Paid' }];
-  payment.push({ label: 'Channel', value: channelLabel(order.tag) || 'POS' });
+  payment.push({ label: 'Channel', value: order.channel ?? (channelLabel(order.tag) || 'POS') });
 
   return {
     address: [STORE_ADDRESS[0], `${STORE_ADDRESS[1]} · ${order.outlet ?? 'MF Store'}`],
@@ -205,12 +211,13 @@ export function OrderDetail() {
   if (!order) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
 
   const mf = order.source === 'mf';
-  const isWalkIn = !mf && (!order.tag || /normal|offline|pos|store/i.test(order.tag));
+  const pos = order.source === 'pos';
+  const isWalkIn = pos || !mf && (!order.tag || /normal|offline|pos|store/i.test(order.tag));
   const reload = () => { if (id) getOrder(id).then(setOrder).catch(() => {}); };
   const trackable = !isWalkIn || Boolean(order.tracking);
   const closed = order.status === 'returned' || order.status === 'cancelled' || (mf && order.webStatus === 'PENDING');
   const subtotal = order.lines.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0);
-  const discount = order.lines.reduce((sum, l) => sum + Number(l.discountAmount ?? 0), 0);
+  const discount = orderDiscount(order);
   const cogs = order.lines.reduce((sum, l) => sum + Number(l.cost ?? 0) * Number(l.quantity), 0);
   const margin = Number(order.amount) - cogs;
   const paid = order.payments.reduce((sum, p) => sum + Number(p.amount), 0);
@@ -232,6 +239,8 @@ export function OrderDetail() {
     ...(order.paymentStatus === 'Unpaid'
       ? [mf
           ? { title: 'Awaiting payment', meta: 'mark it paid in Web orders once the transfer lands', ok: false }
+          : pos
+          ? { title: 'Awaiting payment', meta: 'the customer has not paid at the register yet', ok: false }
           : { title: 'Awaiting settlement', meta: 'marketplace pays out on its own schedule', ok: false }]
       : []),
     ...(order.tracking?.packedAt ? [{ title: 'Packed', meta: fmtTime(order.tracking.packedAt), ok: true }] : []),
@@ -336,7 +345,7 @@ export function OrderDetail() {
               <tbody>
                 {order.payments.length === 0 && (
                   <tr><td colSpan={3} className={`${tdCls} text-[var(--text-faint)]`}>
-                    No payment recorded — {mf ? 'mark it paid in Web orders' : isWalkIn ? 'check the register in DealPOS' : 'settles via the marketplace'}.
+                    No payment recorded — {mf ? 'mark it paid in Web orders' : pos ? 'the sale was not paid' : isWalkIn ? 'check the register in DealPOS' : 'settles via the marketplace'}.
                   </td></tr>
                 )}
                 {order.payments.map(p => (
@@ -360,7 +369,7 @@ export function OrderDetail() {
           <Panel title="Customer">
             <div className="p-3.5">
               <p className="text-[14px] font-medium text-[var(--text-primary)]">{customerLabel(order.customerName) || 'Walk-in customer'}</p>
-              {mf && (order.email || order.phone || order.address) && (
+              {(mf || pos) && (order.email || order.phone || order.address) && (
                 <div className="mt-2 space-y-0.5 text-[12px] text-[var(--text-secondary)]">
                   {order.email && <p>{order.email}</p>}
                   {order.phone && <p className="[font-variant-numeric:tabular-nums]">{order.phone}</p>}

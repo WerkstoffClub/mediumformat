@@ -13,14 +13,42 @@ file-server container serves the 52-page site.
 > Layout since 2026-11-13: React storefront at `/` (`deploy-app.sh`), back-office
 > at `/backoffice/`, static prototype at `/prototype/` (`site/prototype/`).
 >
-> Section subdomains: `dealers.mediumformat.info` → `mockup-dealers.html`,
-> `peers.mediumformat.info` → `mockup-peers.html`. Caddy rewrites `/` to the
-> mockup and serves every path on those hosts from `/srv/prototype`. Adding one =
+> Subdomains: `office.mediumformat.info` and `pos.mediumformat.info` → the back-office
+> SPA at `/` (`site/office/`; the pos host opens the register), `peers.mediumformat.info`
+> → `sites/peers/`, `dealers.mediumformat.info` → `mockup-dealers.html` from
+> `/srv/prototype`. Adding one =
 > Caddyfile host matcher + tunnel ingress in `/etc/cloudflared/mediumformat.yml`
 > on dd-vps + proxied CNAME to the tunnel.
 
 > **The older host-nginx + rsync kit** lives in `deploy/` (`deploy/README.md`).
 > Use one or the other — this container path is the current one.
+
+## Leaving DealPOS and moving the back-office
+
+**DealPOS cutover: 1 January 2027, 00:00 WIB.** The sync enforces it by itself
+(`apps/api/src/dealpos/cutover.ts`): from then on products, stock and customers are never
+overwritten; invoices alone keep arriving for 14 days, then nothing. Set
+`DEALPOS_CUTOVER_AT` in `api.env` (ISO date with offset) and recreate the api container to move it.
+
+1. 31 December, after the last DealPOS sale and **before midnight**: Sales → *Sync now*.
+2. Count the shop and correct stock in Inventory before opening. Enter what is **free to sell**:
+   the sync does not know about back-office orders, so leave out units set aside for web orders
+   that are still Pending, Paid or Packed.
+3. From 1 January every sale goes through the register or a back-office order, and every
+   delivery through a purchase order (receiving it adds stock and sets the cost).
+4. After 15 January remove the `sync:dealpos` line from `/etc/cron.d/mf-dealpos-sync`; keep the dashboard rebuild.
+
+**office. and pos.mediumformat.info** (one time, after this version is deployed):
+
+1. Tunnel: in `/etc/cloudflared/mediumformat.yml` add `office.mediumformat.info` and change
+   `pos.mediumformat.info`, both to `http://127.0.0.1:3300`, above the catch-all. Then
+   `cloudflared tunnel --config /etc/cloudflared/mediumformat.yml ingress validate` and
+   `systemctl restart cloudflared-mediumformat`.
+2. DNS (Cloudflare, zone mediumformat.info): proxied CNAME `office` → `<tunnel id>.cfargotunnel.com`.
+3. When `https://office.mediumformat.info` loads, uncomment `@oldOffice` in the Caddyfile and
+   deploy: old `/backoffice/…` bookmarks then follow. Staff sign in once more on each new host.
+
+The Xendit webhook stays on `https://mediumformat.info/api/v1/webhooks/xendit/invoice`.
 
 ## Two modes (pick per host)
 
@@ -60,11 +88,11 @@ cp deploy/docker/stack.env.example deploy/docker/stack.env   # fill in SSH detai
 ssh-copy-id root@76.13.16.128                                # key-based SSH (once)
 chmod +x deploy/docker/*.sh
 
-DRY=1 ./deploy/docker/deploy.sh    # preview the file sync
-./deploy/docker/deploy.sh          # sync site+Caddyfile+compose, up the stack, smoke-test HTTPS
+DRY=1 ./deploy/docker/deploy-app.sh    # preview the file sync
+./deploy/docker/deploy-app.sh          # sync site+Caddyfile+compose, up the stack, smoke-test HTTPS
 ```
 
-`deploy.sh` is idempotent — re-run it for every release. It pushes to
+`deploy-app.sh` is idempotent — re-run it for every release. It pushes to
 `/opt/stacks/mediumformat/`, runs `docker compose up -d`, reloads Caddy, and
 curls `https://mediumformat.info/` to confirm a 200. Traefik picks up the
 container's labels automatically and issues/renews the cert.
@@ -90,7 +118,7 @@ Cert issuance shows up in Traefik's logs (`docker logs traefik`), not Caddy's.
 ```
 Static content is served live — no restart. If you changed the **Caddyfile**:
 ```bash
-ssh root@76.13.16.128 'docker exec mediumformat-web caddy reload --config /etc/caddy/Caddyfile'
+ssh root@76.13.16.128 'docker restart mediumformat-web'
 ```
 If you changed **docker-compose.yml** (labels): re-`scp` it, then
 `docker compose up -d` again in the stack folder.
@@ -160,7 +188,7 @@ The job ends with a smoke check of `/`, `/backoffice/` and `/api/v1/storefront/r
 | No cert / TLS error | Confirm DNS still points at the box and Traefik is up (`docker ps traefik`). Watch `docker logs traefik`. |
 | 404 Traefik page | Labels not picked up — container not on `proxy_public`, or `traefik.enable=true` missing. `docker inspect mediumformat-web` → check networks/labels. |
 | 404 from the site on `/mockup-cart` | Content not synced — re-run `sync.sh`, confirm files in `/opt/stacks/mediumformat/site`. |
-| Changed Caddyfile, no effect | `caddy reload` (see Updating) or restart the stack. |
+| Changed Caddyfile, no effect | `docker restart mediumformat-web` (`caddy reload` cannot work: the admin API is off). |
 | Hit Let's Encrypt rate limit while testing | Rare with TLS challenge; if needed, test on the self-hosted variant with its staging `acme_ca` line first. |
 
 ## Files

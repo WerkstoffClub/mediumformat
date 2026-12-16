@@ -1,3 +1,4 @@
+import { wibNow } from '../../lib/wib';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getPayments, type PaymentRow } from '../../api/finance';
@@ -16,8 +17,8 @@ export function SettlementsPanel() {
 
   useEffect(() => {
     getOrders({ payment: 'Unpaid', limit: 100 }).then(r => { setUnpaid(r.data); setUnpaidTotal(r.total); }).catch(() => {});
-    const to = iso(new Date());
-    const from = iso(new Date(Date.now() - 29 * 86400000));
+    const to = iso(wibNow());
+    const from = iso(wibNow(Date.now() - 29 * 86400000));
     getPayments({ from, to })
       .then(rows => setRecentPayments(rows.filter(p => MARKETPLACE.test(p.method))))
       .catch(() => {});
@@ -26,7 +27,7 @@ export function SettlementsPanel() {
   const byChannel = useMemo(() => {
     const groups = new Map<string, { count: number; sum: number }>();
     for (const o of unpaid) {
-      const key = o.tag ?? 'Untagged';
+      const key = o.channel ?? o.tag ?? 'Untagged';
       const g = groups.get(key) ?? { count: 0, sum: 0 };
       groups.set(key, { count: g.count + 1, sum: g.sum + Number(o.amount) });
     }
@@ -85,7 +86,7 @@ export function SettlementsPanel() {
               <tr key={o.id} className="border-b border-[var(--border-sub)] hover:bg-[var(--bg-hover)]">
                 <td className={tdCls}><Link to={`/orders/${o.id}`} className="font-mono text-[var(--text-primary)] hover:underline">{o.number}</Link></td>
                 <td className={`${tdCls} text-[var(--text-muted)] whitespace-nowrap`}>{fmtDate(o.date)}</td>
-                <td className={tdCls}><ChannelPill tag={o.tag} /></td>
+                <td className={tdCls}><ChannelPill tag={o.channel ?? o.tag} /></td>
                 <td className={`${tdCls} font-mono text-right whitespace-nowrap text-[var(--text-primary)]`}>{fmtIdr(o.amount)}</td>
               </tr>
             ))}

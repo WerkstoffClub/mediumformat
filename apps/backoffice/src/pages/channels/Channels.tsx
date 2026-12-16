@@ -52,13 +52,14 @@ const ago = (v: string | null | undefined): string => {
 export function Channels() {
   const [sync, setSync] = useState<SyncEntityState[]>([]);
   const [syncRunning, setSyncRunning] = useState(false);
+  const [retired, setRetired] = useState(false);
   const [social, setSocial] = useState<SocialSettings | null>(null);
   const [tags, setTags] = useState<ChannelSummary['channels']>([]);
   const [totalReleases, setTotalReleases] = useState(0);
   const [feedListings, setFeedListings] = useState(0);
 
   const load = () => {
-    getSyncStatus().then(s => { setSync(s.entities); setSyncRunning(s.running); }).catch(() => {});
+    getSyncStatus().then(s => { setSync(s.entities); setSyncRunning(s.running); setRetired(s.retired); }).catch(() => {});
     getSocialSettings().then(setSocial).catch(() => {});
     getChannels().then(r => setTags(r.channels)).catch(() => {});
     getReleases({ limit: 1 }).then(r => setTotalReleases(r.total)).catch(() => {});
@@ -72,8 +73,9 @@ export function Channels() {
   const syncErrors = sync.filter(e => e.status === 'error');
   const lastSync = sync.map(e => e.lastRunAt).filter(Boolean).sort().pop() ?? null;
   const tag = (pattern: RegExp) => tags.find(t => pattern.test(t.tag));
-  const tiktok = tag(/tiktok/i);
+  const tiktok = tag(/tiktok|tokopedia/i);
   const shopee = tag(/shopee/i);
+  const website = tag(/website/i);
 
   const onSyncNow = async () => {
     setSyncRunning(true);
@@ -86,7 +88,7 @@ export function Channels() {
   };
 
   const cards: Card[] = useMemo(() => [
-    {
+    ...(retired ? [] : [{
       name: 'DealPOS',
       kind: 'POS + store system · source of truth',
       color: '#0EA5E9',
@@ -96,7 +98,7 @@ export function Channels() {
       action: { label: syncRunning ? 'Syncing…' : 'Sync now', onClick: onSyncNow, busy: syncRunning },
       configureTo: '/sales',
       toggle: { checked: true, disabled: true },
-    },
+    } as Card]),
     {
       name: 'Meta catalogue',
       kind: 'Facebook · Instagram · WhatsApp',
@@ -109,7 +111,7 @@ export function Channels() {
     },
     {
       name: 'Tokopedia',
-      kind: 'marketplace · via DealPOS',
+      kind: 'marketplace',
       color: '#22C55E',
       status: tiktok ? 'connected' : 'off',
       icon: ic(<><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></>),
@@ -119,7 +121,7 @@ export function Channels() {
     },
     {
       name: 'Shopee',
-      kind: 'marketplace · via DealPOS',
+      kind: 'marketplace',
       color: '#F97316',
       status: shopee ? 'connected' : 'off',
       icon: ic(<><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></>),
@@ -131,10 +133,10 @@ export function Channels() {
       name: 'Website',
       kind: 'mediumformat.info · storefront',
       color: '#6366F1',
-      status: 'off',
+      status: 'connected',
       icon: ic(<><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></>),
-      metrics: [['Status', 'Prototype live'], ['Checkout', 'Not yet built']],
-      toggle: { checked: false, disabled: true },
+      metrics: [['Orders', website ? String(website.orders) : '—'], ['Last order', website ? ago(website.lastOrderAt) : '—']],
+      toggle: { checked: true, disabled: true },
     },
     {
       name: 'Discogs',
@@ -154,7 +156,7 @@ export function Channels() {
       metrics: [['Last sync', '—'], ['Listings', '—']],
       toggle: { checked: false, disabled: true },
     },
-  ], [syncRunning, syncErrors.length, lastSync, totalReleases, social, feedListings, tiktok, shopee]);
+  ], [retired, syncRunning, syncErrors.length, lastSync, totalReleases, social, feedListings, tiktok, shopee, website]);
 
   const active = cards.filter(c => c.status === 'connected' || c.status === 'syncing').length;
 
@@ -163,7 +165,7 @@ export function Channels() {
       <PageHeader
         title="Sales Channels"
         sub="Connections, sync health & listings across every storefront"
-        actions={
+        actions={retired ? undefined :
           <button
             onClick={onSyncNow}
             disabled={syncRunning}
@@ -252,7 +254,7 @@ export function Channels() {
       </div>
 
       {/* sync activity log */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden">
+      {!retired && <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden">
         <div className="flex items-center justify-between gap-2.5 px-4 py-[13px] bg-[var(--bg-overlay)] border-b border-[var(--border)]">
           <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">Sync activity log</span>
           <span className="text-[11px] text-[var(--text-muted)]">DealPOS entities · latest run</span>
@@ -272,7 +274,7 @@ export function Channels() {
             <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">{ago(entity.lastRunAt)}</span>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

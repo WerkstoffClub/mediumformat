@@ -15,7 +15,7 @@ function makePrismaMock(initial: {
     receivedAt: null as Date | null,
     lines: initial.lines.map(l => ({ ...l })),
   };
-  const prisma = {
+  const prisma: Record<string, unknown> = {
     purchaseOrder: {
       findUnique: jest.fn(async () => ({ ...po, lines: po.lines.map(l => ({ ...l })) })),
       update: jest.fn(async ({ data }: { data: { status?: PoStatus; receivedAt?: Date | null } }) => {
@@ -31,7 +31,8 @@ function makePrismaMock(initial: {
         return line;
       }),
     },
-    $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    $queryRaw: jest.fn(async () => []),
+    $transaction: jest.fn(async (run: (tx: unknown) => Promise<unknown>) => run(prisma)),
   };
   return { prisma, po };
 }

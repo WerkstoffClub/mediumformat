@@ -96,8 +96,8 @@ export function StockLocation({ value, onChange }: SectionProps) {
       </div>
 
       <p className="text-[11px] text-[var(--text-muted)] mt-3">
-        Weight &amp; dimensions guide shipping estimates; persistence coming in a follow-up. Stock
-        refreshes from DealPOS on every sync; per-location allocation arrives with the
+        Weight &amp; dimensions guide shipping estimates; persistence coming in a follow-up. While
+        DealPOS is in use, its sync overwrites stock; per-location allocation arrives with the
         multi-location phase.
       </p>
     </PanelHeader>

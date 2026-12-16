@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, WebOrderStatus } from '@prisma/client';
+import { rememberCustomer } from '../ops/remember-customer';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 import { CreateBackofficeOrderDto, CreateWebOrderDto, WebOrderFilterDto } from './dto/create-web-order.dto';
@@ -40,7 +41,7 @@ export class WebOrdersService {
     return this.prisma.$transaction(async tx => {
       const releases = await tx.release.findMany({
         where: { id: { in: ids } },
-        select: { id: true, artist: true, title: true, format: true, priceIdr: true, stock: true },
+        select: { id: true, artist: true, title: true, format: true, priceIdr: true, costIdr: true, stock: true },
       });
       const priced = priceLines(dto.lines, releases);
       if (!priced.ok) throw new ConflictException(priced.error);
@@ -66,6 +67,7 @@ export class WebOrdersService {
         if (count !== 1) throw new ConflictException(`${l.artist} — ${l.title} just sold out.`);
       }
 
+      await rememberCustomer(tx, { name: dto.customerName, email: dto.email, phone: dto.phone, channel: dto.channel });
       const delivery = dto.fulfilment === 'DELIVERY';
       return tx.webOrder.create({
         data: {
@@ -88,7 +90,7 @@ export class WebOrdersService {
             create: priced.lines.map(l => ({
               releaseId: l.id, artist: l.artist, title: l.title,
               format: l.format as Prisma.WebOrderLineCreateWithoutOrderInput['format'],
-              unitPriceIdr: l.priceIdr, qty: l.qty,
+              unitPriceIdr: l.priceIdr, unitCostIdr: l.costIdr ?? null, qty: l.qty,
             })),
           },
         },
@@ -125,6 +127,8 @@ export class WebOrdersService {
   /** Staff: move an order along. Cancelling returns the reserved stock; it cannot be undone. */
   async setStatus(id: string, status: WebOrderStatus) {
     return this.prisma.$transaction(async tx => {
+      // Cancelling twice at once must not return the stock twice.
+      await tx.$queryRaw`SELECT id FROM "WebOrder" WHERE id = ${id} FOR UPDATE`;
       const order = await tx.webOrder.findUnique({ where: { id }, include: { lines: true } });
       if (!order) throw new NotFoundException('Order not found');
       if (order.status === status) return order;

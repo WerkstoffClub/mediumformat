@@ -87,8 +87,11 @@ export async function getFilterOptions(): Promise<{ outlets: string[]; tags: str
   return res.data;
 }
 
-export async function getSyncStatus(): Promise<{ running: boolean; entities: SyncEntityState[] }> {
-  const res = await api.get<{ running: boolean; entities: SyncEntityState[] }>('/dealpos/sync/status');
+/** `retired` turns true once DealPOS has stopped being the source of stock and sales. */
+export interface SyncStatus { running: boolean; retired: boolean; cutoverAt: string; entities: SyncEntityState[] }
+
+export async function getSyncStatus(): Promise<SyncStatus> {
+  const res = await api.get<SyncStatus>('/dealpos/sync/status');
   return res.data;
 }
 

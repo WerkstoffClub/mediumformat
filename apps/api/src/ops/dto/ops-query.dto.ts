@@ -21,8 +21,8 @@ export class OrdersQueryDto extends PagedQueryDto {
   /** Resolved channel label (placeholder customer → marketplace, else tag). */
   @IsOptional() @IsString() channel?: string;
   @IsOptional() @IsIn([...ORDER_STATUSES]) status?: (typeof ORDER_STATUSES)[number];
-  /** dealpos = DealPOS invoices, mf = orders placed on the website or in the back-office. */
-  @IsOptional() @IsIn(['dealpos', 'mf']) source?: 'dealpos' | 'mf';
+  /** dealpos = DealPOS invoices, mf = website or back-office orders, pos = register sales. */
+  @IsOptional() @IsIn(['dealpos', 'mf', 'pos']) source?: 'dealpos' | 'mf' | 'pos';
 }
 
 export class ChannelsQueryDto {

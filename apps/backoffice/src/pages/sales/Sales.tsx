@@ -37,7 +37,7 @@ export function Sales() {
         title="Sales"
         sub={
           tab === 'overview'
-            ? `Revenue, margins, channels and payments — from the DealPOS mirror${lastSync ? ` · last sync ${lastSync}` : ''}`
+            ? `Revenue, margins, channels and payments${lastSync ? ` · last DealPOS sync ${lastSync}` : ''}`
             : SUBS[tab]
         }
       />

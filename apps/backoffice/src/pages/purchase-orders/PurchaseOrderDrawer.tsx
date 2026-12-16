@@ -5,6 +5,7 @@ import {
   type PoLine, type PoStatus, type PurchaseOrder,
 } from '../../api/purchaseOrders';
 import { StatusPill } from '../../components/ui/Page';
+import { errMsg } from '../../components/ui/Drawer';
 import { LineEditor } from './LineEditor';
 
 const ANIM_MS = 220;
@@ -196,15 +197,15 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast }: Props) 
     }
   };
 
-  const doReceive = async (rows: Array<{ id: string; qtyReceived: number }>) => {
+  const doReceive = async (rows: Array<{ id: string; qtyReceived: number; expectedReceived: number }>) => {
     if (!po) return;
     try {
       await receivePo(po.id, rows);
       onToast('ok', 'Receipt recorded.');
       onSaved();
       close();
-    } catch {
-      onToast('err', 'Receive failed.');
+    } catch (e) {
+      onToast('err', errMsg(e, 'Receive failed.'));
     }
   };
 
@@ -437,7 +438,7 @@ function ReceiveModal({
 }: {
   lines: PoLine[];
   onClose: () => void;
-  onConfirm: (rows: Array<{ id: string; qtyReceived: number }>) => Promise<void> | void;
+  onConfirm: (rows: Array<{ id: string; qtyReceived: number; expectedReceived: number }>) => Promise<void> | void;
 }) {
   const receivable = lines.filter((l): l is PoLine & { id: string } => Boolean(l.id));
   const [values, setValues] = useState<Record<string, number>>(() => {
@@ -448,10 +449,12 @@ function ReceiveModal({
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async () => {
-    const payload = receivable.map(l => ({
+    const payload = receivable.filter(l => (values[l.id] ?? 0) > 0).map(l => ({
       id: l.id,
-      qtyReceived: Math.max(0, (l.qtyReceived || 0) + (values[l.id] ?? 0)),
+      qtyReceived: (l.qtyReceived || 0) + values[l.id],
+      expectedReceived: l.qtyReceived || 0,
     }));
+    if (payload.length === 0) return onClose();
     setSubmitting(true);
     try {
       await onConfirm(payload);
@@ -475,7 +478,7 @@ function ReceiveModal({
         <div className="px-4 py-3 border-b border-[var(--border)]">
           <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Mark received</h3>
           <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-            Enter the qty received on this shipment. Cumulative received qty is shown per line.
+            Enter the qty received on this shipment. It is added to stock, and the unit cost becomes the release's cost.
           </p>
         </div>
         <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
@@ -486,7 +489,10 @@ function ReceiveModal({
             const remaining = Math.max(0, l.qtyOrdered - l.qtyReceived);
             return (
               <div key={l.id} className="flex items-center gap-3 text-[12px]">
-                <span className="flex-1 min-w-0 truncate text-[var(--text-primary)]">{l.description}</span>
+                <span className="flex-1 min-w-0 truncate text-[var(--text-primary)]">
+                  {l.description}
+                  {!l.releaseId && <span className="block text-[10px] text-[var(--warning)]">Not linked to a release: stock will not change</span>}
+                </span>
                 <span className="font-mono text-[10px] text-[var(--text-faint)] whitespace-nowrap">
                   {l.qtyReceived}/{l.qtyOrdered}
                 </span>

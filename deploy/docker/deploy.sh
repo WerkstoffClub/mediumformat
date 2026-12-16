@@ -15,6 +15,11 @@
 # ==========================================================================
 set -euo pipefail
 
+# Retired: this mirrors only the prototype into site/ with --delete, which would
+# remove the live storefront, back-office and Peers page.
+echo "deploy.sh is retired. Use deploy/docker/deploy-app.sh (apps) or sync.sh (prototype)." >&2
+exit 1
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 HERE="deploy/docker"
