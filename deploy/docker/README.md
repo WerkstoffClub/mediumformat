@@ -23,6 +23,22 @@ file-server container serves the 52-page site.
 > **The older host-nginx + rsync kit** lives in `deploy/` (`deploy/README.md`).
 > Use one or the other — this container path is the current one.
 
+## Purchase orders → Trends (doubledeer)
+
+The Trends tab reads the Spotify Indonesia chart and Google Trends from doubledeer's dd-db, which runs
+on the same host. The api container joins the external Docker network `dd-ecosystem`
+(`deploy-app.sh` creates it if missing); dd-db's proxy joins it as `dd-db-api` (doubledeer
+`infra/db/docker-compose.yml`). One time, in `/opt/mediumformat/api.env`:
+
+```
+DOUBLEDEER_API_URL=http://dd-db-api:8000
+DOUBLEDEER_READ_KEY=<SUPABASE_READ_KEY from: /opt/doubledeer/infra/db/db.sh keys>
+```
+
+then recreate the api container (`docker compose up -d api`). The buying assistant also needs
+`OPENROUTER_API_KEY` (optional `OPENROUTER_MODEL`, default `openai/gpt-4o-mini`). Without these the
+tab shows why and the rest of Purchase Orders is unchanged.
+
 ## Leaving DealPOS and moving the back-office
 
 **DealPOS cutover: 1 January 2027, 00:00 WIB.** The sync enforces it by itself
