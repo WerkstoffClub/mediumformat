@@ -2,7 +2,9 @@ import Link from "next/link";
 import { PageShell } from "@/components/admin/PageShell";
 import { prisma } from "@/lib/db";
 import { formatIdr } from "@/lib/format";
+import { getPurchasingTrends } from "@/lib/purchasing/trends";
 import { POCreateForm } from "./POCreateForm";
+import { TrendsPanel } from "./TrendsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,7 @@ function statusPill(status: string): string {
 }
 
 export default async function PurchaseOrdersPage() {
-  const [orders, locations, suppliers] = await Promise.all([
+  const [orders, locations, suppliers, trends] = await Promise.all([
     prisma.purchaseOrder.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
@@ -23,6 +25,7 @@ export default async function PurchaseOrdersPage() {
     }),
     prisma.location.findMany({ orderBy: { isDefault: "desc" }, select: { id: true, name: true } }),
     prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    getPurchasingTrends(),
   ]);
 
   return (
@@ -30,7 +33,12 @@ export default async function PurchaseOrdersPage() {
       title="Purchase Order"
       description="Import a supplier invoice, then receive it to bump stock."
     >
-      <POCreateForm locations={locations} suppliers={suppliers} />
+      <TrendsPanel trends={trends} />
+      <POCreateForm
+        locations={locations}
+        suppliers={suppliers}
+        canSuggest={trends.ok && trends.rows.length > 0 && Boolean(process.env.OPENROUTER_API_KEY)}
+      />
 
       {orders.length === 0 ? (
         <div className="coming">No purchase orders yet.</div>

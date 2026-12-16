@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { formatIdr } from "@/lib/format";
+import type { Suggestion } from "@/lib/purchasing/suggest";
 import { createPurchaseOrder } from "./actions";
+import { suggestFromTrends } from "./assistant";
 
 type Line = { description: string; qty: number; unit: number };
 
@@ -33,12 +35,30 @@ function parse(text: string): Line[] {
 export function POCreateForm({
   locations,
   suppliers,
+  canSuggest = false,
 }: {
   locations: { id: string; name: string }[];
   suppliers: { id: string; name: string }[];
+  canSuggest?: boolean; // trends from doubledeer are available
 }) {
   const [text, setText] = useState("");
   const lines = useMemo(() => parse(text), [text]);
+  const [suggesting, startSuggest] = useTransition();
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+
+  function suggest() {
+    setSuggestError(null);
+    startSuggest(async () => {
+      const res = await suggestFromTrends();
+      if (!res.ok) {
+        setSuggestError(res.error);
+        return;
+      }
+      setSuggestions(res.suggestions);
+      setText((t) => (t.trim() ? `${t.trimEnd()}\n${res.invoice}` : res.invoice));
+    });
+  }
   const subtotal = lines.reduce((s, l) => s + l.qty * l.unit, 0);
   const units = lines.reduce((s, l) => s + l.qty, 0);
 
@@ -91,6 +111,28 @@ export function POCreateForm({
           <div className="field-hint">
             One line per item · columns: description, qty, unit cost (IDR). Commas or tabs.
           </div>
+          {canSuggest && (
+            <div style={{ marginTop: 8 }}>
+              <button type="button" className="btn-sec" onClick={suggest} disabled={suggesting}>
+                {suggesting ? "Asking the buying assistant…" : "Suggest lines from trends"}
+              </button>
+              <div className="field-hint">
+                AI draft from the Indonesia trends above and our stock. Unit cost is left at 0: fill it in from the
+                supplier, and check each line before creating the PO.
+              </div>
+              {suggestError && <div className="field-hint" style={{ color: "var(--danger, #b42318)" }}>{suggestError}</div>}
+              {suggestions.length > 0 && (
+                <ul className="field-hint" style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                  {suggestions.map((s, i) => (
+                    <li key={i}>
+                      <span className="t-ink">{s.description}</span> × {s.qty}
+                      {s.reason ? ` · ${s.reason}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {lines.length > 0 && (
