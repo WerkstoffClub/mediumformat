@@ -133,6 +133,21 @@ if [ -n "$DISCOGS_TOKEN" ]; then
   "${SSH[@]}" "grep -q '^DISCOGS_TOKEN=' '${STACK_DIR}/api.env' || printf 'DISCOGS_TOKEN=%s\n' '$DISCOGS_TOKEN' >> '${STACK_DIR}/api.env'"
 fi
 
+# Google sign-in for staff: GOOGLE_CLIENT_ID/SECRET from the environment (CI: repository
+# secrets) or the local .env. When both are set they replace the lines in api.env. The values go
+# over SSH stdin, so they never show up in a command line or the log.
+GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-$(envval GOOGLE_CLIENT_ID)}
+GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-$(envval GOOGLE_CLIENT_SECRET)}
+if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+  printf 'GOOGLE_CLIENT_ID=%s\nGOOGLE_CLIENT_SECRET=%s\n' "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" \
+    | "${SSH[@]}" "f='${STACK_DIR}/api.env'; t=\$(mktemp); cat > \$t
+        if grep -qxFf \$t \"\$f\" && [ \$(grep -cxFf \$t \"\$f\") = 2 ]; then echo '   Google sign-in: api.env already up to date'
+        else sed -i '/^GOOGLE_CLIENT_ID=/d;/^GOOGLE_CLIENT_SECRET=/d' \"\$f\" && cat \$t >> \"\$f\" && echo '   Google sign-in: client written to api.env'; fi
+        rm -f \$t"
+else
+  echo "   Google sign-in: no GOOGLE_CLIENT_ID/SECRET given, api.env left as is"
+fi
+
 echo ">> [6/6] docker compose up -d --build (first build takes a few minutes)"
 "${SSH[@]}" "cd '${STACK_DIR}' && (docker network inspect dd-ecosystem >/dev/null 2>&1 || docker network create dd-ecosystem >/dev/null) && docker compose up -d --build && docker compose ps --format 'table {{.Name}}\t{{.Status}}'"
 
