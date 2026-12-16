@@ -41,18 +41,22 @@ tab shows why and the rest of Purchase Orders is unchanged.
 
 ## Leaving DealPOS and moving the back-office
 
-**DealPOS cutover: 1 January 2027, 00:00 WIB.** The sync enforces it by itself
+**January 2027: parallel month.** DealPOS stays the official till; the register is tested next to it.
+The sync keeps overwriting stock from DealPOS every 3 hours, so test sales do not change stock for long.
+They do count in Finance and Channels: void each test sale, or a sale rung up in both counts twice.
+
+**DealPOS cutover: 1 February 2027, 00:00 WIB.** The sync enforces it by itself
 (`apps/api/src/dealpos/cutover.ts`): from then on products, stock and customers are never
 overwritten; invoices alone keep arriving for 14 days, then nothing. Set
 `DEALPOS_CUTOVER_AT` in `api.env` (ISO date with offset) and recreate the api container to move it.
 
-1. 31 December, after the last DealPOS sale and **before midnight**: Sales → *Sync now*.
+1. 31 January, after the last DealPOS sale and **before midnight**: Sales → *Sync now*.
 2. Count the shop and correct stock in Inventory before opening. Enter what is **free to sell**:
    the sync does not know about back-office orders, so leave out units set aside for web orders
    that are still Pending, Paid or Packed.
-3. From 1 January every sale goes through the register or a back-office order, and every
+3. From 1 February every sale goes through the register or a back-office order, and every
    delivery through a purchase order (receiving it adds stock and sets the cost).
-4. After 15 January remove the `sync:dealpos` line from `/etc/cron.d/mf-dealpos-sync`; keep the dashboard rebuild.
+4. After 15 February remove the `sync:dealpos` line from `/etc/cron.d/mf-dealpos-sync`; keep the dashboard rebuild.
 
 **Google sign-in for staff** (back-office login page, "Sign in with Google"):
 

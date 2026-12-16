@@ -1,8 +1,8 @@
 import { SYNC_ENTITIES, type SyncEntity } from './sync-entities';
 
-/** Last DealPOS sale is 31 December 2026; from this moment stock, prices and
+/** Last DealPOS sale is 31 January 2027; from this moment stock, prices and
  *  customers belong to the back-office. */
-const DEFAULT_CUTOVER = '2027-01-01T00:00:00+07:00';
+const DEFAULT_CUTOVER = '2027-02-01T00:00:00+07:00';
 /** Invoices rung up in the last hours before the cutover still arrive for this long. */
 const INVOICE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 

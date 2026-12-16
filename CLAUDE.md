@@ -45,8 +45,8 @@ Canonical spec: **`DESIGN.md`**. Tokens: **`design-system/tokens.json`** (W3C DT
 - `deploy/` — nginx + Caddy configs, `deploy.sh`, runbook (target: **mediumformat.info**).
 - `docs/Medium-Format-Complete-Documentation.pdf` — the complete doc (regenerate from
   `docs/complete-documentation.html`).
-- `apps/api` (NestJS) + `apps/backoffice` (React) — the real app. From 1 January 2027 it is the only till
-  (DealPOS is retired): `office.` = back-office, `pos.` = register, `peers.` = `sites/peers/`.
+- `apps/api` (NestJS) + `apps/backoffice` (React) — the real app. From 1 February 2027 it is the only till
+  (DealPOS is retired; January 2027 both run, DealPOS stays the official one): `office.` = back-office, `pos.` = register, `peers.` = `sites/peers/`.
 
 ## Conventions for editing mockups
 
