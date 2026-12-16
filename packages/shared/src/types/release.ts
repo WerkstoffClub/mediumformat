@@ -31,6 +31,8 @@ export interface Release {
   costIdr?: number | null;
   country?: string | null;
   compareAtIdr?: number | null;
+  /** Packed weight of one unit in grams, for courier prices at checkout. Null = use the format's weight from the shop settings. */
+  weightG?: number | null;
   mediaGrade?: string | null;
   sleeveGrade?: string | null;
   tracks?: Array<{ no?: string; title: string; duration?: string; previewUrl?: string; previewSource?: string }> | null;

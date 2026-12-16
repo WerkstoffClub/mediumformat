@@ -22,7 +22,7 @@ const LOW_AT = 2;
    fields (id, dealpos ids, timestamps) that must not be PATCHed back. */
 const EDITABLE: Array<keyof Release> = [
   'artist', 'title', 'label', 'catNumber', 'year', 'country', 'format', 'genre', 'barcode',
-  'condition', 'mediaGrade', 'sleeveGrade', 'priceIdr', 'compareAtIdr', 'costIdr',
+  'condition', 'mediaGrade', 'sleeveGrade', 'priceIdr', 'compareAtIdr', 'costIdr', 'weightG',
   'stock', 'storeLocation', 'shelfLocation', 'lowStockThreshold', 'imageUrl', 'notes',
   'slug', 'seoTitle', 'seoDescription', 'featured', 'preorder', 'preorderEta', 'onSale',
   'discogsId',
@@ -160,6 +160,9 @@ export function ReleaseForm() {
     if ((form.gallery?.length ?? 0) > 0) {
       payload.gallery = form.gallery;
     }
+
+    // The loop above skips empty values, so clearing the weight needs saying out loud.
+    if (isEdit && form.weightG === null) payload.weightG = null;
 
     if (payload.preorderEta) {
       payload.preorderEta = new Date(String(payload.preorderEta)).toISOString();

@@ -32,8 +32,8 @@ export interface SizeRow {
  * `gallery` lives on the Prisma schema but isn't in the shared type yet; it's
  * carried through here and persisted via the DTO (see backend addition).
  *
- * `weightGrams` and `dimensionsMm` are UI-only for now — the Release model does
- * not have columns for them yet, so they are ephemeral.
+ * `dimensionsMm` is UI-only for now — the Release model has no column for it, so
+ * it is ephemeral. Weight is saved as `weightG` (on the shared Release type).
  */
 export interface ReleaseFormState
   extends Omit<Partial<Release>, 'tracks' | 'sizing' | 'channelListings'> {
@@ -41,7 +41,6 @@ export interface ReleaseFormState
   sizing?: SizeRow[];
   channelListings?: string[];
   gallery?: string[];
-  weightGrams?: number | null;
   dimensionsMm?: { l?: string; w?: string; h?: string } | null;
 }
 

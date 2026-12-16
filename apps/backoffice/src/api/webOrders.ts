@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { Paged } from './ops';
+import { fmtIdr, type Paged } from './ops';
 
 export type WebOrderStatus = 'PENDING' | 'PAID' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED';
 
@@ -23,9 +23,47 @@ export interface WebOrder {
   voucherCode: string | null;
   subtotalIdr: number;
   discountIdr: number;
+  /** Delivery fee the shopper was quoted at checkout (inside totalIdr). 0 for pickup and orders entered by hand. */
+  shippingIdr: number;
+  shippingProvider: string | null;
+  shippingCode: string | null;
+  /** Courier the shopper picked, e.g. "JNE Reguler". Null when delivery was not priced online. */
+  shippingLabel: string | null;
   totalIdr: number;
+  /** Xendit invoice, set when the shopper paid (or was meant to pay) online. All null for orders paid by hand. */
+  xenditExternalId: string | null;
+  xenditInvoiceUrl: string | null;
+  xenditPaidMethod: string | null;
+  paymentExpiresAt: string | null;
+  paidAt: string | null;
   createdAt: string;
   lines: WebOrderLine[];
+}
+
+export interface PaymentSummary { tone: 'ok' | 'warn' | 'danger' | 'muted'; text: string }
+
+const jakartaClock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+
+/** One line on where an online payment stands; null when the order never had a Xendit invoice. */
+export function paymentSummary(o: WebOrder): PaymentSummary | null {
+  if (!o.xenditExternalId) return null;
+  if (o.status === 'CANCELLED') {
+    return o.paidAt
+      ? { tone: 'danger', text: `Paid ${fmtIdr(o.totalIdr)} on Xendit after the order was cancelled. The stock was returned. Refund in Xendit or re-sell.` }
+      : { tone: 'muted', text: 'Not paid. The invoice is closed.' };
+  }
+  if (o.paidAt || o.status !== 'PENDING') {
+    return { tone: 'ok', text: `Paid on Xendit${o.xenditPaidMethod ? ` · ${o.xenditPaidMethod}` : ''}` };
+  }
+  const until = o.paymentExpiresAt ? `, expires ${jakartaClock.format(new Date(o.paymentExpiresAt)).replace('.', ':')} WIB` : '';
+  return { tone: 'warn', text: `Awaiting payment on Xendit${until}. It marks itself paid.` };
+}
+
+/** The delivery row for the order detail; null for pickup. */
+export function shippingLine(o: WebOrder): { label: string; amount: string } | null {
+  if (o.fulfilment !== 'DELIVERY') return null;
+  if (!o.shippingLabel) return { label: 'Delivery', amount: 'Confirm with customer' };
+  return { label: `Delivery · ${o.shippingLabel}`, amount: fmtIdr(o.shippingIdr) };
 }
 
 export const WEB_ORDER_STATUS_LABEL: Record<WebOrderStatus, string> = {

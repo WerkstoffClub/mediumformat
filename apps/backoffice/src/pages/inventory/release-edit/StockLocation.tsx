@@ -55,19 +55,19 @@ export function StockLocation({ value, onChange }: SectionProps) {
       </div>
 
       <div className="grid grid-cols-[180px_1fr] gap-3.5 mt-3.5 max-md:grid-cols-1 items-end">
-        <Field label="Weight" htmlFor="weight">
+        <Field label="Packed weight" htmlFor="weight">
           <div className="flex items-center bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] focus-within:border-[var(--accent)]">
             <input
               id="weight"
               type="number"
               min={0}
               className="w-full bg-transparent px-3 py-[9px] text-[13px] font-mono text-[var(--text-primary)] outline-none"
-              value={value.weightGrams ?? ''}
+              value={value.weightG ?? ''}
               onChange={(e) =>
-                onChange({ weightGrams: e.target.value === '' ? null : Number(e.target.value) })
+                onChange({ weightG: e.target.value === '' ? null : Number(e.target.value) })
               }
-              placeholder="e.g. 250"
-              aria-label="Weight in grams"
+              placeholder="format default"
+              aria-label="Packed weight in grams"
             />
             <span className="pr-3 text-[12px] text-[var(--text-muted)]">g</span>
           </div>
@@ -96,9 +96,10 @@ export function StockLocation({ value, onChange }: SectionProps) {
       </div>
 
       <p className="text-[11px] text-[var(--text-muted)] mt-3">
-        Weight &amp; dimensions guide shipping estimates; persistence coming in a follow-up. While
-        DealPOS is in use, its sync overwrites stock; per-location allocation arrives with the
-        multi-location phase.
+        Packed weight (one unit, with its mailer) prices delivery at checkout. Leave it empty to use
+        the format&rsquo;s weight from the shop settings; merch needs its own. Dimensions are not
+        saved yet. While DealPOS is in use, its sync overwrites stock; per-location allocation arrives
+        with the multi-location phase.
       </p>
     </PanelHeader>
   );

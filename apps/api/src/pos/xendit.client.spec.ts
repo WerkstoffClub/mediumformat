@@ -7,6 +7,12 @@ describe('invoicePaymentMethods', () => {
     expect(invoicePaymentMethods('VA')).toContain('BCA');
     expect(invoicePaymentMethods('EWALLET', 'ShopeePay')).toEqual(['SHOPEEPAY']);
   });
+  it('offers QRIS, every VA bank and every e-wallet for an online order, and no card', () => {
+    const methods = invoicePaymentMethods('ANY');
+    expect(methods).toEqual(expect.arrayContaining(['QRIS', 'BCA', 'MANDIRI', 'OVO', 'DANA', 'SHOPEEPAY', 'LINKAJA']));
+    expect(methods).not.toContain('CREDIT_CARD');
+    expect(new Set(methods).size).toBe(methods.length);
+  });
   it('falls back to every e-wallet plus QRIS for GoPay', () => {
     expect(invoicePaymentMethods('EWALLET', 'GoPay')).toEqual(['OVO', 'DANA', 'SHOPEEPAY', 'LINKAJA', 'QRIS']);
   });

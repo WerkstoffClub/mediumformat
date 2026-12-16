@@ -160,6 +160,8 @@ model Release {
   discogsId         String?          @unique
   country           String?
   compareAtIdr      Int?
+  /// Packed weight of one unit in grams, for courier quotes. Empty = use the per-format weight from SHIPPING_WEIGHT_G.
+  weightG           Int?
   mediaGrade        RecordCondition?
   sleeveGrade       RecordCondition?
   tracks            Json?
@@ -928,6 +930,18 @@ model WebOrder {
   subtotalIdr  Int
   discountIdr  Int            @default(0)
   totalIdr     Int
+  /// Delivery fee the shopper was quoted at checkout (already inside totalIdr). 0 for pickup, free delivery and hand-entered orders.
+  shippingIdr      Int        @default(0)
+  shippingProvider String? // e.g. "biteship"
+  shippingCode     String? // courier service the shopper picked, e.g. "jne:reg"
+  shippingLabel    String? // shown to the shopper and staff, e.g. "JNE Reguler"
+  /// Xendit invoice for a storefront order paid online. All null when the order is paid by hand.
+  xenditExternalId String?    @unique
+  xenditInvoiceId  String?    @unique
+  xenditInvoiceUrl String?
+  xenditPaidMethod String? // what the customer used, from the callback
+  paymentExpiresAt DateTime?
+  paidAt           DateTime?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 

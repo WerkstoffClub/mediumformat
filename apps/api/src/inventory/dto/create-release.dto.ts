@@ -25,6 +25,8 @@ export class CreateReleaseDto {
   // Editorial fields (release-edit prototype)
   @IsOptional() @IsString() country?: string;
   @IsOptional() @IsInt() @Min(0) compareAtIdr?: number;
+  /** Packed weight of one unit in grams, for courier prices. Null/absent = the format's weight from SHIPPING_WEIGHT_G. */
+  @IsOptional() @IsInt() @IsPositive() weightG?: number | null;
   @IsOptional() @IsEnum(RecordCondition) mediaGrade?: RecordCondition;
   @IsOptional() @IsEnum(RecordCondition) sleeveGrade?: RecordCondition;
   @IsOptional() @IsArray() tracks?: Array<Record<string, unknown>>;

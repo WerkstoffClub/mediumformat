@@ -66,8 +66,8 @@ export const salesCtes = Prisma.sql`
     FROM "PosPayment" p
     WHERE p."status" = 'PAID'
     UNION ALL
-    -- Web orders do not record how they were paid, only that they were.
-    SELECT w."id", w."channel" || ' order', w."totalIdr"::numeric
+    -- Only orders paid online record how; the rest just record that they were paid.
+    SELECT w."id", COALESCE('Xendit ' || w."xenditPaidMethod", w."channel" || ' order'), w."totalIdr"::numeric
     FROM "WebOrder" w
     WHERE w."status" NOT IN ('PENDING', 'CANCELLED')
   )`;

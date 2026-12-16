@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { fmtDate, fmtIdr } from '../../api/ops';
-import { getWebOrders, setWebOrderStatus, WEB_ORDER_STATUS_LABEL, type WebOrder, type WebOrderStatus } from '../../api/webOrders';
+import { getWebOrders, paymentSummary, setWebOrderStatus, shippingLine, WEB_ORDER_STATUS_LABEL, type WebOrder, type WebOrderStatus } from '../../api/webOrders';
 import { EmptyRow, PageHeader, Paginator, SearchBox, StatusPill, tdCls, thCls } from '../../components/ui/Page';
 
 const LIMIT = 25;
@@ -61,7 +61,7 @@ export function WebOrders() {
 
   return (
     <div>
-      <PageHeader title="Web orders" sub="Placed on the storefront · paid by transfer or QRIS, confirmed here" />
+      <PageHeader title="Web orders" sub="Placed on the storefront · paid online with Xendit, or by transfer or QRIS and confirmed here" />
 
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <div className="flex gap-[2px] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] p-[3px] flex-wrap" role="tablist">
@@ -110,7 +110,10 @@ export function WebOrders() {
                   <td className={`${tdCls} font-mono text-right whitespace-nowrap text-[var(--text-primary)]`}>{fmtIdr(o.totalIdr)}</td>
                   <td className={`${tdCls} text-[var(--text-muted)] whitespace-nowrap`}>{fmtDate(o.createdAt)}</td>
                   <td className={tdCls}>{o.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'}</td>
-                  <td className={tdCls}><StatusPill value={WEB_ORDER_STATUS_LABEL[o.status]} /></td>
+                  <td className={tdCls}>
+                    <StatusPill value={WEB_ORDER_STATUS_LABEL[o.status]} />
+                    {o.status === 'CANCELLED' && o.paidAt && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid after cancel</span>}
+                  </td>
                 </tr>
                 {open === o.id && <OrderDetailRow order={o} busy={busy === o.id} onMove={s => move(o, s)} />}
               </Fragment>
@@ -123,8 +126,17 @@ export function WebOrders() {
   );
 }
 
+const SUMMARY_TONE: Record<NonNullable<ReturnType<typeof paymentSummary>>['tone'], string> = {
+  ok: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+  warn: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+  muted: 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
+  danger: 'bg-[var(--danger-t)] text-[var(--danger)]',
+};
+
 function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boolean; onMove: (s: WebOrderStatus) => void }) {
   const wa = o.phone?.replace(/[^0-9]/g, '').replace(/^0/, '62');
+  const pay = paymentSummary(o);
+  const ship = shippingLine(o);
   return (
     <tr className="border-b border-[var(--border-sub)] bg-[var(--bg-base)]">
       <td colSpan={7} className="px-3.5 py-4">
@@ -151,9 +163,11 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
               </div>
             ))}
             {o.discountIdr > 0 && <div className="flex justify-between text-[var(--text-muted)]"><span>Voucher {o.voucherCode}</span><span className="font-mono">−{fmtIdr(o.discountIdr)}</span></div>}
+            {ship && <div className="flex justify-between text-[var(--text-muted)]"><span>{ship.label}</span><span className="font-mono">{ship.amount}</span></div>}
             <div className="flex justify-between border-t border-[var(--border-sub)] pt-1.5 font-semibold text-[var(--text-primary)]"><span>Total</span><span className="font-mono">{fmtIdr(o.totalIdr)}</span></div>
           </div>
         </div>
+        {pay && <p className={`mt-4 text-[12px] px-3 py-2 rounded-md ${SUMMARY_TONE[pay.tone]}`}>{pay.text}</p>}
         {NEXT[o.status].length > 0 && (
           <div className="flex gap-2 mt-4 justify-end">
             {NEXT[o.status].map(s => (
