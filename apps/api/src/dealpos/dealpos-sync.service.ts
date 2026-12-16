@@ -4,18 +4,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { DealposClient } from './dealpos.client';
 import { DpProduct, mapVariantToRelease } from './dealpos.mapper';
 import { assignMissingReleaseSlugs } from '../inventory/release-slug';
+import { activeEntities, dealposCutover, isAfterCutover } from './cutover';
+import { SYNC_ENTITIES, type SyncEntity } from './sync-entities';
 
-export const SYNC_ENTITIES = [
-  'outlets',
-  'suppliers',
-  'customers',
-  'paymentMethods',
-  'products',
-  'inventory',
-  'invoices',
-  'bills',
-] as const;
-export type SyncEntity = (typeof SYNC_ENTITIES)[number];
+export { SYNC_ENTITIES, type SyncEntity };
 
 export interface SyncResult {
   entity: SyncEntity;
@@ -79,25 +71,32 @@ export class DealposSyncService {
     private client: DealposClient,
   ) {}
 
-  get isRunning() {
-    return this.running;
-  }
-
+  /** Only entities that still sync: an old error must not alarm staff after the cutover. */
   async getStatus() {
-    return this.prisma.syncState.findMany({ orderBy: { entity: 'asc' } });
+    const entities = await this.prisma.syncState.findMany({
+      where: { entity: { in: activeEntities() } }, orderBy: { entity: 'asc' },
+    });
+    return { running: this.running, cutoverAt: dealposCutover(), retired: isAfterCutover(), entities };
   }
 
-  /** Run all (or one) entity syncs; per-entity failures don't abort the run. */
+  /** Run all (or one) entity syncs; per-entity failures don't abort the run.
+   *  The cron job, the CLI and the API all come through here, so the cutover is
+   *  enforced here: after it, products and stock are never overwritten again. */
   async syncAll(only?: SyncEntity): Promise<SyncResult[]> {
+    const entities = activeEntities().filter(e => !only || e === only);
+    if (entities.length === 0) {
+      this.logger.log('DealPOS is retired: nothing left to sync');
+      return [];
+    }
     if (!this.client.isConfigured) {
       throw new Error('DealPOS credentials are not configured (DEALPOS_* env vars)');
     }
     if (this.running) throw new Error('A DealPOS sync is already running');
     this.running = true;
     try {
-      const entities = only ? [only] : [...SYNC_ENTITIES];
       const results: SyncResult[] = [];
       for (const entity of entities) {
+        if (!activeEntities().includes(entity)) break; // the cutover passed during this run
         results.push(await this.runEntity(entity));
       }
       return results;
@@ -133,6 +132,11 @@ export class DealposSyncService {
       });
       return { entity, status: 'error', upserted: 0, skipped: 0, message };
     }
+  }
+
+  /** A run started before midnight must not write stock or customers after it. */
+  private assertBeforeCutover() {
+    if (isAfterCutover()) throw new Error('DealPOS cutover passed during the sync; stopped before writing more');
   }
 
   private async outlets() {
@@ -178,6 +182,7 @@ export class DealposSyncService {
     for await (const page of this.client.paginate<{ ID?: string; Name?: string; Code?: string; Mobile?: string; Email?: string; BirthDate?: string; JoinDate?: string }>(
       '/api/v3/Customer', {}, PAGE_SIZE,
     )) {
+      this.assertBeforeCutover();
       for (const c of page) {
         if (!c.ID || !c.Name) { skipped++; continue; }
         const data = {
@@ -219,12 +224,15 @@ export class DealposSyncService {
       PAGE_SIZE,
       res => ((res as { DataArray?: DpProduct[] }).DataArray ?? (Array.isArray(res) ? (res as DpProduct[]) : [])),
     )) {
+      this.assertBeforeCutover();
       for (const product of page) {
         for (const variant of product.Variants ?? []) {
           if (!variant.ID) { skipped++; continue; }
           try {
             const data = mapVariantToRelease(product, variant);
-            const { dealposVariantId, barcode, ...rest } = data;
+            const { dealposVariantId, barcode, costIdr, ...fields } = data;
+            // DealPOS often sends no cost: keep the one we have instead of blanking it.
+            const rest = costIdr ? { ...fields, costIdr } : fields;
             const existingByBarcode = barcode
               ? await this.prisma.release.findFirst({ where: { barcode, dealposVariantId: null } })
               : null;
@@ -265,6 +273,7 @@ export class DealposSyncService {
     }
     let upserted = 0, skipped = 0;
     for (const [code, onHand] of onHandByCode) {
+      this.assertBeforeCutover();
       const stock = Math.max(0, Math.floor(onHand));
       const { count } = await this.prisma.release.updateMany({
         where: { OR: [{ barcode: code }, { catNumber: code }] },
@@ -306,7 +315,22 @@ export class DealposSyncService {
       }
       if (list.length < PAGE_SIZE) break;
     }
+    await this.fillMissingCosts();
     return { upserted, skipped, cursor: maxCreated || undefined };
+  }
+
+  /** The product feed carries no cost, but invoice lines do. Give releases
+   *  without a cost the one from their latest sale, so margins keep working. */
+  private async fillMissingCosts() {
+    await this.prisma.$executeRaw`
+      UPDATE "Release" r SET "costIdr" = c.cost
+      FROM (
+        SELECT DISTINCT ON (l."variantId") l."variantId", ROUND(l."cost")::int AS cost
+        FROM "DpInvoiceLine" l JOIN "DpInvoice" i ON i."id" = l."invoiceId"
+        WHERE l."cost" > 0 AND l."variantId" IS NOT NULL AND i."isVoid" = false
+        ORDER BY l."variantId", i."created" DESC
+      ) c
+      WHERE r."dealposVariantId" = c."variantId" AND r."costIdr" IS NULL`;
   }
 
   private async upsertInvoice(inv: DpInvoiceRow) {

@@ -4,8 +4,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   ChannelsQueryDto, CreateCustomerDto, CustomersQueryDto, OrdersQueryDto, UpdateCustomerDto, UpdateTrackingDto,
 } from './dto/ops-query.dto';
+import { isAfterCutover } from '../dealpos/cutover';
+import { saleDateFrom, saleDateTo, salesCtes } from '../sales/sales-sql';
 import { fillMonths } from './customer-analytics';
 import { invoiceChannelSql, placeholderChannel, realCustomer, tagChannelSql } from './dealpos-channels';
+import { shapePosOrder } from './pos-order';
 import { ORDER_STATUSES, type OrderStatus, type Segment, customerSegment, trackingTimes } from './order-status';
 
 const num = (v: unknown): number => (v == null ? 0 : Number(v));
@@ -31,7 +34,7 @@ type CustomerAggRow = {
 };
 
 type InboxRow = {
-  id: string; number: string; source: 'dealpos' | 'mf'; outlet: string | null; customerName: string | null;
+  id: string; number: string; source: 'dealpos' | 'mf' | 'pos'; outlet: string | null; customerName: string | null;
   tag: string | null; date: Date; amount: unknown; paymentStatus: string | null; fulfillment: string | null;
   channel: string; status: OrderStatus; lines: number; customerEmail: string | null; customerMobile: string | null;
   courier: string | null; trackingNo: string | null;
@@ -74,12 +77,16 @@ export class OpsService {
       SELECT w."customerName", w."createdAt", w."totalIdr"::numeric, w."channel"
       FROM "WebOrder" w
       WHERE w."status" <> 'CANCELLED'
+      UNION ALL
+      SELECT s."customerName", COALESCE(s."paidAt", s."createdAt"), s."totalIdr"::numeric, 'POS'
+      FROM "PosSale" s
+      WHERE s."status" = 'PAID'
     )`;
 
   private readonly custJoin = Prisma.sql`
     LEFT JOIN ord o ON lower(btrim(o.cname)) = lower(btrim(c."name"))`;
 
-  /** Orders inbox source: DealPOS invoices + MF orders, each with one
+  /** Orders inbox source: DealPOS invoices + MF orders + register sales, each with one
    *  back-office status. Tracking (packed/shipped/delivered) is MF data and
    *  wins over what DealPOS can say; see order-status.ts for the rules. */
   private readonly inboxCte = Prisma.sql`
@@ -101,7 +108,8 @@ export class OpsService {
       WHERE i."isVoid" = false
       UNION ALL
       SELECT w."id", w."number", 'mf', NULL, w."customerName", NULL,
-             w."createdAt", w."totalIdr"::numeric, NULL, NULL,
+             w."createdAt", w."totalIdr"::numeric,
+             CASE w."status" WHEN 'PENDING' THEN 'Unpaid' WHEN 'CANCELLED' THEN NULL ELSE 'Paid' END, NULL,
              w."channel",
              (SELECT COUNT(*) FROM "WebOrderLine" l WHERE l."orderId" = w."id")::int,
              CASE
@@ -115,6 +123,15 @@ export class OpsService {
              t."courier", t."trackingNo"
       FROM "WebOrder" w
       LEFT JOIN "OrderTracking" t ON t."orderId" = w."id"
+      UNION ALL
+      SELECT s."id", s."number", 'pos', loc."name", s."customerName", NULL,
+             COALESCE(s."paidAt", s."createdAt"), s."totalIdr"::numeric,
+             CASE s."status" WHEN 'PENDING' THEN 'Unpaid' WHEN 'PAID' THEN 'Paid' END, NULL,
+             'POS',
+             (SELECT COUNT(*) FROM "PosSaleLine" l WHERE l."saleId" = s."id")::int,
+             CASE s."status" WHEN 'PENDING' THEN 'pending' WHEN 'PAID' THEN 'completed' ELSE 'cancelled' END,
+             s."customerEmail", s."customerPhone", NULL, NULL
+      FROM "PosSale" s LEFT JOIN "Location" loc ON loc."id" = s."locationId"
     )`;
 
   private shapeCustomer(r: CustomerAggRow) {
@@ -156,7 +173,7 @@ export class OpsService {
     return Prisma.join(c, ' AND ');
   }
 
-  /** Orders inbox: DealPOS invoices and back-office/web orders in one queue.
+  /** Orders inbox: DealPOS invoices, back-office/web orders and register sales in one queue.
    *  Marketplace placeholder customers ("TikTok", "Shopee") are remapped to
    *  their channel — such orders carry the channel and no customer. */
   async orders(query: OrdersQueryDto) {
@@ -288,7 +305,7 @@ export class OpsService {
 
   private async mfOrder(id: string) {
     const w = await this.prisma.webOrder.findUnique({ where: { id }, include: { lines: true } });
-    if (!w) throw new NotFoundException('Order not found');
+    if (!w) return this.posOrder(id);
     const releases = await this.prisma.release.findMany({
       where: { id: { in: w.lines.map(l => l.releaseId) } },
       select: { id: true, artist: true, title: true, imageUrl: true, format: true },
@@ -327,7 +344,7 @@ export class OpsService {
         code: null,
         variantId: null,
         quantity: l.qty,
-        cost: null,
+        cost: l.unitCostIdr,
         price: l.unitPriceIdr,
         discountAmount: null,
         sales: l.unitPriceIdr * l.qty,
@@ -336,6 +353,17 @@ export class OpsService {
       payments: paid ? [{ id: `${w.id}-pay`, date: w.createdAt, amount: w.totalIdr, method: w.channel, note: null }] : [],
       tracking: await this.tracking(id),
     };
+  }
+
+  /** A register sale in the order shape (read-only here; voiding is done in POS). */
+  private async posOrder(id: string) {
+    const s = await this.prisma.posSale.findUnique({ where: { id }, include: { lines: true, payments: true, location: true } });
+    if (!s) throw new NotFoundException('Order not found');
+    const releases = await this.prisma.release.findMany({
+      where: { id: { in: s.lines.map(l => l.releaseId) } },
+      select: { id: true, artist: true, title: true, imageUrl: true, format: true },
+    });
+    return shapePosOrder(s, releases);
   }
 
   /** Record packing/shipping progress on any order. Stamps the time of the
@@ -633,8 +661,10 @@ export class OpsService {
     return this.customerDetail(p.id);
   }
 
-  /** Update MF-side facts: wholesale flag and notes on any customer; contact
-   *  details only on back-office customers (DealPOS ones come from DealPOS). */
+  /** Update MF-side facts: wholesale flag and notes on any customer, contact
+   *  details on back-office customers. Customers that came from DealPOS get
+   *  their contact details edited here only once DealPOS is retired; until then
+   *  the next sync would undo it. */
   async updateCustomer(id: string, dto: UpdateCustomerDto) {
     const own = await this.prisma.customerProfile.findFirst({ where: { id, dpCustomerId: null } });
     const segment = dto.wholesale === undefined ? undefined : dto.wholesale ? 'WHOLESALE' : 'RETAIL';
@@ -654,8 +684,22 @@ export class OpsService {
     }
     const dp = await this.prisma.dpCustomer.findUnique({ where: { id } });
     if (!dp || placeholderChannel(dp.name)) throw new NotFoundException('Customer not found');
-    if (dto.name !== undefined || dto.email !== undefined || dto.phone !== undefined) {
+    const contact = dto.name !== undefined || dto.email !== undefined || dto.phone !== undefined;
+    if (contact && !isAfterCutover()) {
       throw new BadRequestException('Contact details of a DealPOS customer are edited in DealPOS.');
+    }
+    // Past orders are linked by customer name, so a rename would detach them.
+    if (dto.name !== undefined && dto.name.trim() !== dp.name) {
+      throw new BadRequestException('This name links the customer to their order history and cannot be changed.');
+    }
+    if (contact) {
+      await this.prisma.dpCustomer.update({
+        where: { id },
+        data: {
+          email: dto.email === undefined ? undefined : dto.email.trim().toLowerCase() || null,
+          mobile: dto.phone === undefined ? undefined : dto.phone.trim() || null,
+        },
+      });
     }
     const notes = dto.notes === undefined ? undefined : dto.notes.trim() || null;
     await this.prisma.customerProfile.upsert({
@@ -684,19 +728,16 @@ export class OpsService {
     };
   }
 
-  /** Per-channel (invoice Tag) totals + configured payment methods. */
+  /** Per-channel totals over every sale + configured payment methods. */
   async channels(query: ChannelsQueryDto) {
-    const clauses = [Prisma.sql`i."isVoid" = false`];
-    if (query.from) clauses.push(Prisma.sql`i."date" >= ${new Date(query.from)}`);
-    if (query.to) clauses.push(Prisma.sql`i."date" <= ${new Date(new Date(query.to).getTime() + 86_399_999)}`);
-    const filter = Prisma.join(clauses, ' AND ');
+    const clauses = [Prisma.sql`TRUE`];
+    if (query.from) clauses.push(saleDateFrom(new Date(query.from)));
+    if (query.to) clauses.push(saleDateTo(new Date(new Date(query.to).getTime() + 86_399_999)));
     const rows = await this.prisma.$queryRaw<Array<{ tag: string; orders: unknown; revenue: unknown; last: Date }>>`
-      SELECT COALESCE(i."tag", 'Untagged') AS tag,
-             COUNT(*)                      AS orders,
-             COALESCE(SUM(i."amount"), 0)  AS revenue,
-             MAX(i."date")                 AS last
-      FROM "DpInvoice" i
-      WHERE ${filter}
+      WITH ${salesCtes}
+      SELECT s."channel" AS tag, COUNT(*) AS orders, COALESCE(SUM(s.amount), 0) AS revenue, MAX(s."date") - interval '7 hours' AS last
+      FROM sale s
+      WHERE ${Prisma.join(clauses, ' AND ')}
       GROUP BY 1
       ORDER BY 3 DESC`;
     const paymentMethods = await this.prisma.dpPaymentMethod.findMany({ orderBy: { name: 'asc' } });

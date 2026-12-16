@@ -5,7 +5,7 @@ import {
   getCustomerDetail, updateCustomer, type CustomerDetail,
 } from '../../api/ops';
 import { OrderStatusPill, SegmentBadge } from '../../components/ui/OrderStatus';
-import { Segmented, errMsg } from '../../components/ui/Drawer';
+import { Segmented, errMsg, inputCls } from '../../components/ui/Drawer';
 
 const ANIM_MS = 220;
 
@@ -28,12 +28,15 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
   const [saving, setSaving] = useState(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
-  async function setWholesale(wholesale: boolean) {
-    if (!detail || detail.wholesale === wholesale) return;
+  const [contact, setContact] = useState<{ email: string; phone: string } | null>(null);
+
+  async function save(input: Parameters<typeof updateCustomer>[1]) {
+    if (!detail) return;
     setSaving(true);
     setSaveErr(null);
     try {
-      setDetail(await updateCustomer(detail.id, { wholesale }));
+      setDetail(await updateCustomer(detail.id, input));
+      setContact(null);
       onChanged?.();
     } catch (e) {
       setSaveErr(errMsg(e, 'Could not save.'));
@@ -41,6 +44,9 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
       setSaving(false);
     }
   }
+  const setWholesale = (wholesale: boolean) => {
+    if (detail && detail.wholesale !== wholesale) void save({ wholesale });
+  };
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -59,6 +65,8 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
   useEffect(() => {
     let active = true;
     setDetail(null);
+    setContact(null);
+    setSaveErr(null);
     setError(false);
     getCustomerDetail(customerId)
       .then(d => { if (active) setDetail(d); })
@@ -130,13 +138,29 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                     <span className={`text-right truncate ${k === 'Email' || k === 'Phone' ? 'font-mono text-[11px]' : ''} text-[var(--text-primary)]`}>{v || '—'}</span>
                   </div>
                 ))}
+                {contact ? (
+                  <form className="pt-2 space-y-2" onSubmit={e => { e.preventDefault(); void save(contact); }}>
+                    <input aria-label="Email" type="email" placeholder="Email" className={inputCls}
+                      value={contact.email} onChange={e => setContact({ ...contact, email: e.target.value })} />
+                    <input aria-label="Phone" type="tel" placeholder="Phone" className={inputCls}
+                      value={contact.phone} onChange={e => setContact({ ...contact, phone: e.target.value })} />
+                    <div className="flex items-center gap-3 text-[12px]">
+                      <button type="submit" disabled={saving} className="px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+                      <button type="button" onClick={() => { setContact(null); setSaveErr(null); }} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
+                    </div>
+                  </form>
+                ) : (
+                  <button type="button" className="text-[12px] text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)]"
+                    onClick={() => setContact({ email: detail.email ?? '', phone: detail.mobile ?? '' })}>Edit contact</button>
+                )}
+                {saveErr && <p role="alert" className="text-[11px] text-[var(--danger)]">{saveErr}</p>}
               </div>
 
               {/* customer type (MF data; DealPOS has no wholesale flag) */}
               <div className="px-5 py-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[12px] text-[var(--text-primary)]">Customer type</p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{saveErr ?? 'Wholesale buyers get their own segment.'}</p>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">Wholesale buyers get their own segment.</p>
                 </div>
                 <div className={saving ? 'opacity-50 pointer-events-none' : ''}>
                   <Segmented

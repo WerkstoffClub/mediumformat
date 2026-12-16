@@ -958,6 +958,8 @@ model WebOrderLine {
   title        String
   format       RecordFormat
   unitPriceIdr Int
+  /// Release cost at the time of sale (null = cost unknown then).
+  unitCostIdr  Int?
   qty          Int
 
   order WebOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -1034,6 +1036,8 @@ model PosSaleLine {
   title        String
   format       RecordFormat
   unitPriceIdr Int
+  /// Release cost at the time of sale (null = cost unknown then).
+  unitCostIdr  Int?
   qty          Int
 
   sale PosSale @relation(fields: [saleId], references: [id], onDelete: Cascade)

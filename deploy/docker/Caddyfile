@@ -11,6 +11,10 @@
 #     /backoffice/*  → back-office SPA (dist under /srv/backoffice/)
 #     /prototype/*   → static design prototype (under /srv/prototype/)
 #     /*             → storefront SPA (dist at /srv/, with SPA fallback)
+# Hosts with their own root:
+#     office.  → back-office SPA (dist under /srv/office/) + /api
+#     pos.     → the same SPA; it opens the register on this host
+#     peers.   → Peers page (/srv/peers/)
 #
 # (For a bare VPS with no proxy, use Caddyfile.selfhosted — it does its own
 # automatic HTTPS. See README.md.)
@@ -44,13 +48,50 @@
 		path /
 	}
 	rewrite @dealersHome /mockup-dealers.html
-	@peersHome {
-		host peers.mediumformat.info
-		path /
-	}
-	rewrite @peersHome /mockup-peers.html
 
-	@section host dealers.mediumformat.info peers.mediumformat.info
+	# ── Back-office and register on their own hosts (built with --base=/) ──
+	# One SPA for both: apps/backoffice/src/lib/home.ts picks the first screen.
+	@staff host office.mediumformat.info pos.mediumformat.info
+	header @staff X-Robots-Tag "noindex, nofollow"
+	# Old bookmarks: /backoffice/orders → /orders
+	@staffOld {
+		host office.mediumformat.info pos.mediumformat.info
+		path_regexp old ^/backoffice(/.*)?$
+	}
+	redir @staffOld https://{host}{re.old.1}
+	handle @staff {
+		handle /api/* {
+			reverse_proxy api:3001
+		}
+		handle {
+			root * /srv/office
+			# A missing asset is a 404, not the app's HTML.
+			@file path /assets/* *.svg *.ico *.png
+			handle @file {
+				file_server
+			}
+			handle {
+				try_files {path} /index.html
+				file_server
+			}
+		}
+	}
+	# When office.mediumformat.info answers publicly, move the old address over:
+	# @oldOffice {
+	# 	host mediumformat.info
+	# 	path_regexp office ^/backoffice(/.*)?$
+	# }
+	# redir @oldOffice https://office.mediumformat.info{re.office.1}
+
+	# ── Peers page ──
+	@peers host peers.mediumformat.info
+	handle @peers {
+		root * /srv/peers
+		try_files {path} {path}/index.html =404
+		file_server
+	}
+
+	@section host dealers.mediumformat.info
 	handle @section {
 		root * /srv/prototype
 		try_files {path} {path}.html {path}/index.html =404

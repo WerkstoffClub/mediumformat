@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Release } from '@mf/shared';
 import { aiAssist, createRelease, getRelease, updateRelease, type AssistKind } from '../../api/inventory';
@@ -93,6 +93,9 @@ export function ReleaseForm() {
     gallery: [],
   });
   const [aiBusy, setAiBusy] = useState<AssistKind | null>(null);
+  // Values as loaded: unchanged ones are not sent back, or saving a typo fix
+  // would undo sales rung up while this page was open.
+  const loaded = useRef<{ stock?: number; costIdr?: number | null }>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -100,6 +103,7 @@ export function ReleaseForm() {
     if (isEdit && id) {
       getRelease(id).then(r => {
         const raw = r as Release & { gallery?: unknown };
+        loaded.current = { stock: r.stock, costIdr: r.costIdr };
         setForm({
           ...r,
           tracks: Array.isArray(raw.tracks) ? raw.tracks.map(normaliseTrack) : [],
@@ -146,6 +150,11 @@ export function ReleaseForm() {
       if (value !== undefined && value !== null && value !== '') {
         (payload as Record<string, unknown>)[key] = value;
       }
+    }
+
+    if (isEdit) {
+      if (payload.stock === loaded.current.stock) delete payload.stock;
+      if (payload.costIdr === loaded.current.costIdr) delete payload.costIdr;
     }
 
     if ((form.gallery?.length ?? 0) > 0) {

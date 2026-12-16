@@ -1,3 +1,4 @@
+import { wibNow } from '../../lib/wib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   downloadExport,
@@ -15,7 +16,7 @@ import {
   type MarginGroup,
   type MarginRow,
   type PaymentRow,
-  type SyncEntityState,
+  type SyncStatus,
   type TimeseriesRow,
 } from '../../api/finance';
 import { channelColor, channelLabel, fmtIdr, getChannels, type ChannelSummary } from '../../api/ops';
@@ -35,7 +36,7 @@ const PRESETS: Array<{ key: PresetKey; label: string }> = [
 ];
 
 function presetRange(key: PresetKey): { from: string; to: string } {
-  const now = new Date();
+  const now = wibNow();
   const to = isoDay(now);
   switch (key) {
     case 'today': return { from: to, to };
@@ -183,7 +184,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [margins, setMargins] = useState<MarginRow[]>([]);
   const [channels, setChannels] = useState<ChannelSummary['channels']>([]);
-  const [sync, setSync] = useState<{ running: boolean; entities: SyncEntityState[] } | null>(null);
+  const [sync, setSync] = useState<SyncStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -204,7 +205,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
       ]);
       setSummary(s); setSeries(t); setPayments(p); setMargins(m);
     } catch {
-      setError('Could not load sales data. Run a DealPOS sync first, or check the API.');
+      setError('Could not load sales data. Check the API.');
     } finally {
       setLoading(false);
     }
@@ -297,14 +298,14 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
         )}
         {loading && <span className="text-[10px] text-[var(--text-faint)] animate-pulse">Loading…</span>}
         <div className="flex-1" />
-        <button
+        {!sync?.retired && <button
           onClick={onSync}
           disabled={sync?.running}
           className="text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors flex items-center gap-1.5"
         >
           <svg viewBox="0 0 24 24" className={`w-3.5 h-3.5 ${sync?.running ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M21 2v6h-6M3 22v-6h6" /><path d="M21 8a9 9 0 00-15-3.5L3 8M3 16a9 9 0 0015 3.5l3-3.5" /></svg>
           {sync?.running ? 'Syncing…' : 'Sync now'}
-        </button>
+        </button>}
       </div>
 
       {error && <div className="text-[11px] text-[var(--danger)] border border-[var(--danger)] rounded-[6px] px-3 py-2 bg-[var(--danger-t)]">{error}</div>}

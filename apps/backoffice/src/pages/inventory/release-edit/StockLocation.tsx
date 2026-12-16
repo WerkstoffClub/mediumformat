@@ -98,8 +98,8 @@ export function StockLocation({ value, onChange }: SectionProps) {
       <p className="text-[11px] text-[var(--text-muted)] mt-3">
         Packed weight (one unit, with its mailer) prices delivery at checkout. Leave it empty to use
         the format&rsquo;s weight from the shop settings; merch needs its own. Dimensions are not
-        saved yet. Stock refreshes from DealPOS on every sync; per-location allocation arrives with
-        the multi-location phase.
+        saved yet. While DealPOS is in use, its sync overwrites stock; per-location allocation arrives
+        with the multi-location phase.
       </p>
     </PanelHeader>
   );

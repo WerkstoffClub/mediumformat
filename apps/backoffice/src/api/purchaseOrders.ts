@@ -56,7 +56,7 @@ export const createPo = (body: {
 export const updatePo = (id: string, body: Partial<PurchaseOrder>) =>
   api.patch<PurchaseOrder>(`/purchase-orders/${id}`, body).then(r => r.data);
 
-export const receivePo = (id: string, lines: Array<{ id: string; qtyReceived: number }>) =>
+export const receivePo = (id: string, lines: Array<{ id: string; qtyReceived: number; expectedReceived: number }>) =>
   api.post<PurchaseOrder>(`/purchase-orders/${id}/receive`, { lines }).then(r => r.data);
 
 export const cancelPo = (id: string) =>

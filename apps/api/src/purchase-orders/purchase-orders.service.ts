@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, PoStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePoDto } from './dto/create-po.dto';
@@ -113,7 +113,15 @@ export class PurchaseOrdersService {
   }
 
   async update(id: string, body: UpdatePoDto) {
-    await this.findOne(id);
+    return this.prisma.$transaction(tx => this.applyUpdate(tx, id, body));
+  }
+
+  private async applyUpdate(tx: Prisma.TransactionClient, id: string, body: UpdatePoDto) {
+    const po = await this.lock(tx, id);
+    if (body.lines && po.lines.some(l => l.qtyReceived > 0)) {
+      // Replacing lines resets what was received, so the same units could be booked into stock twice.
+      throw new BadRequestException('Goods were already received on this PO; its lines can no longer change.');
+    }
     const data: Prisma.PurchaseOrderUpdateInput = {};
     if (body.supplierId !== undefined) data.supplierId = body.supplierId;
     if (body.supplierName !== undefined) data.supplierName = body.supplierName;
@@ -136,57 +144,76 @@ export class PurchaseOrdersService {
       data.taxIdr = taxIdr;
       data.totalIdr = totalIdr;
       // Replace lines atomically with the update.
-      await this.prisma.purchaseOrderLine.deleteMany({ where: { purchaseOrderId: id } });
+      await tx.purchaseOrderLine.deleteMany({ where: { purchaseOrderId: id } });
       data.lines = { create: linesInput };
     }
 
-    return this.prisma.purchaseOrder.update({
+    return tx.purchaseOrder.update({
       where: { id },
       data,
       include: { lines: true },
     });
   }
 
-  /** Update per-line qtyReceived and roll the header status forward:
-   *  none → SENT (or DRAFT untouched), some → PARTIAL, all full → RECEIVED. */
+  /** Update per-line qtyReceived (cumulative) and roll the header status forward:
+   *  none → SENT, some → PARTIAL, all full → RECEIVED.
+   *  Newly received units go into stock and set the release's cost; lowering a
+   *  quantity (a correction) takes them out again. */
   async receive(id: string, body: ReceiveLinesDto) {
-    const po = await this.findOne(id);
-    if (po.status === PoStatus.CANCELLED) {
-      throw new BadRequestException('Purchase order is cancelled');
-    }
-    // Validate every referenced line belongs to this PO before touching data.
-    const lineIds = new Set(po.lines.map(l => l.id));
-    for (const l of body.lines) {
-      if (!lineIds.has(l.id)) {
-        throw new BadRequestException(`Line ${l.id} does not belong to this PO`);
+    return this.prisma.$transaction(async tx => {
+      // Two people confirming the same delivery must not both add it.
+      const po = await this.lock(tx, id);
+      if (po.status === PoStatus.CANCELLED) throw new BadRequestException('Purchase order is cancelled');
+
+      const received = new Map(body.lines.map(l => [l.id, l.qtyReceived]));
+      for (const lineId of received.keys()) {
+        if (!po.lines.some(l => l.id === lineId)) {
+          throw new BadRequestException(`Line ${lineId} does not belong to this PO`);
+        }
       }
-    }
-    if (body.lines.length > 0) {
-      await this.prisma.$transaction(
-        body.lines.map(l =>
-          this.prisma.purchaseOrderLine.update({
-            where: { id: l.id },
-            data: { qtyReceived: l.qtyReceived },
-          }),
-        ),
-      );
-    }
-    const fresh = await this.findOne(id);
-    const anyReceived = fresh.lines.some(l => l.qtyReceived > 0);
-    const allFull = fresh.lines.length > 0 && fresh.lines.every(l => l.qtyReceived >= l.qtyOrdered);
-    const status: PoStatus = allFull
-      ? PoStatus.RECEIVED
-      : anyReceived
-        ? PoStatus.PARTIAL
-        : PoStatus.SENT;
-    return this.prisma.purchaseOrder.update({
-      where: { id },
-      data: {
-        status,
-        receivedAt: status === PoStatus.RECEIVED ? new Date() : null,
-      },
-      include: { lines: true },
+      for (const l of body.lines) {
+        const now = po.lines.find(x => x.id === l.id)?.qtyReceived;
+        if (l.expectedReceived !== undefined && l.expectedReceived !== now) {
+          throw new ConflictException('Someone else received goods on this PO in the meantime. Reopen it and try again.');
+        }
+      }
+
+      const lines = po.lines.map(l => ({ ...l, before: l.qtyReceived, qtyReceived: received.get(l.id) ?? l.qtyReceived }));
+      for (const l of lines) {
+        const delta = l.qtyReceived - l.before;
+        if (delta === 0) continue;
+        await tx.purchaseOrderLine.update({ where: { id: l.id }, data: { qtyReceived: l.qtyReceived } });
+        if (l.releaseId) await this.addStock(tx, l.releaseId, l.description, delta, l.unitCostIdr);
+      }
+
+      const allFull = lines.length > 0 && lines.every(l => l.qtyReceived >= l.qtyOrdered);
+      const anyReceived = lines.some(l => l.qtyReceived > 0);
+      const status: PoStatus = allFull ? PoStatus.RECEIVED : anyReceived ? PoStatus.PARTIAL : PoStatus.SENT;
+      return tx.purchaseOrder.update({
+        where: { id },
+        data: { status, receivedAt: status === PoStatus.RECEIVED ? po.receivedAt ?? new Date() : null },
+        include: { lines: true },
+      });
     });
+  }
+
+  private async lock(tx: Prisma.TransactionClient, id: string) {
+    await tx.$queryRaw`SELECT id FROM "PurchaseOrder" WHERE id = ${id} FOR UPDATE`;
+    const po = await tx.purchaseOrder.findUnique({ where: { id }, include: { lines: true } });
+    if (!po) throw new NotFoundException('Purchase order not found');
+    return po;
+  }
+
+  /** Cost follows the latest delivery, the same rule the import flow uses. */
+  private async addStock(tx: Prisma.TransactionClient, releaseId: string, name: string, delta: number, unitCostIdr: number) {
+    const { count } = await tx.release.updateMany({
+      where: { id: releaseId, ...(delta < 0 ? { stock: { gte: -delta } } : {}) },
+      data: {
+        stock: { increment: delta },
+        ...(delta > 0 && unitCostIdr > 0 ? { costIdr: unitCostIdr } : {}),
+      },
+    });
+    if (count !== 1) throw new ConflictException(`Cannot take back ${-delta} of ${name}: they are no longer in stock.`);
   }
 
   async cancel(id: string) {

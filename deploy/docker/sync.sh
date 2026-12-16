@@ -63,6 +63,6 @@ rsync -avz $DRYFLAG \
   deploy/docker/Caddyfile \
   "${SSH_USER}@${SSH_HOST}:${STACK_DIR}/Caddyfile"
 
-echo ">> Done. If the Caddyfile changed, restart the stack in Portainer"
-echo "   (or: docker exec mediumformat-web caddy reload --config /etc/caddy/Caddyfile)"
+echo ">> Done. If the Caddyfile changed: ssh to the host and run"
+echo "   docker restart mediumformat-web   (caddy reload does not work: the admin API is off)"
 echo ">> https://mediumformat.info/prototype/"

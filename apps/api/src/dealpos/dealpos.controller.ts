@@ -23,6 +23,6 @@ export class DealposController {
   @Roles(Role.ADMIN, Role.MANAGER)
   @Get('sync/status')
   async status() {
-    return { running: this.sync.isRunning, entities: await this.sync.getStatus() };
+    return this.sync.getStatus();
   }
 }

@@ -39,7 +39,7 @@ export function Preferences() {
           <div className="flex justify-between items-center">
             <div>
               <p className="text-[var(--text-primary)]">DealPOS sync</p>
-              <p className="text-[10px] text-[var(--text-muted)]">Products, orders, customers — status on the Finance page</p>
+              <p className="text-[10px] text-[var(--text-muted)]">Products, orders and customers, until the back-office takes over. Status on the Sales page.</p>
             </div>
             <Link to="/sales" className="text-[11px] text-[var(--text-secondary)] underline hover:text-[var(--text-primary)]">Open</Link>
           </div>

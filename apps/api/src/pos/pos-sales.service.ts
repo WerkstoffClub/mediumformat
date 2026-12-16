@@ -3,6 +3,7 @@ import {
   NotFoundException, NotImplementedException,
 } from '@nestjs/common';
 import { Prisma, PosSaleStatus } from '@prisma/client';
+import { rememberCustomer } from '../ops/remember-customer';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 import { priceLines } from '../web-orders/web-order.pricing';
@@ -39,7 +40,7 @@ export class PosSalesService {
       const ids = [...new Set(dto.lines.map(l => l.releaseId))];
       const releases = await tx.release.findMany({
         where: { id: { in: ids } },
-        select: { id: true, artist: true, title: true, format: true, priceIdr: true, stock: true },
+        select: { id: true, artist: true, title: true, format: true, priceIdr: true, costIdr: true, stock: true },
       });
       const priced = priceLines(dto.lines, releases);
       if (!priced.ok) throw new ConflictException(priced.error);
@@ -74,6 +75,7 @@ export class PosSalesService {
         if (count !== 1) throw new ConflictException(`${l.artist} — ${l.title} just sold out.`);
       }
 
+      await rememberCustomer(tx, { ...dto.customer, channel: 'POS' });
       const now = opts.soldAt ?? new Date();
       const paidNow = p.method !== 'XENDIT';
       const number = posSaleNumber(now);
@@ -95,7 +97,7 @@ export class PosSalesService {
             create: priced.lines.map(l => ({
               releaseId: l.id, artist: l.artist, title: l.title,
               format: l.format as Prisma.PosSaleLineCreateWithoutSaleInput['format'],
-              unitPriceIdr: l.priceIdr, qty: l.qty,
+              unitPriceIdr: l.priceIdr, unitCostIdr: l.costIdr ?? null, qty: l.qty,
             })),
           },
           payments: {

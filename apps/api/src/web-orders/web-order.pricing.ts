@@ -1,7 +1,7 @@
 /** Pure pricing + stock check for a web order. Prices always come from the DB, never the client. */
 
 export interface PricedRelease {
-  id: string; artist: string; title: string; format: string; priceIdr: number; stock: number;
+  id: string; artist: string; title: string; format: string; priceIdr: number; costIdr?: number | null; stock: number;
 }
 
 export type PricingResult =

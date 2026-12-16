@@ -1,3 +1,4 @@
+import { wibNow } from '../lib/wib';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -16,7 +17,7 @@ const DAY = 86_400_000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 function windows(key: PeriodKey): { from: string; to: string; prevFrom: string; prevTo: string; granularity: Granularity } {
-  const now = new Date();
+  const now = wibNow();
   const to = iso(now);
   const span = key === 'today' ? 1 : key === '7d' ? 7 : key === '30d' ? 30 : key === '90d' ? 90
     : Math.max(1, Math.round((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 1)) / DAY) + 1);
