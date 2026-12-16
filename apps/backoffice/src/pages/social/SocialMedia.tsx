@@ -125,7 +125,7 @@ export function SocialMedia() {
                 </Field>
               </div>
               <Field label="Storefront product URL base (optional — replaces WhatsApp links once the store is live)">
-                <input className={inputCls} placeholder="https://mediumformat.info/release" value={settings.storefrontUrlBase ?? ''} onChange={e => set('storefrontUrlBase', e.target.value)} />
+                <input className={inputCls} placeholder="https://mediumformat.info/releases" value={settings.storefrontUrlBase ?? ''} onChange={e => set('storefrontUrlBase', e.target.value)} />
               </Field>
               <div className="flex items-center justify-between pt-1">
                 <label className="flex items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">

@@ -58,8 +58,9 @@ export function formatPriceIdr(priceIdr: number): string {
 export function releaseToFeedRow(release: Release, settings: SocialSettings): FeedRow {
   const title = releaseDisplayTitle(release);
   const price = formatPriceIdr(release.priceIdr);
-  const link = settings.storefrontUrlBase
-    ? `${settings.storefrontUrlBase.replace(/\/$/, '')}/${release.id}`
+  // Storefront product pages are addressed by slug, never by id
+  const link = settings.storefrontUrlBase && release.slug
+    ? `${settings.storefrontUrlBase.replace(/\/$/, '')}/${encodeURIComponent(release.slug)}`
     : settings.waPhone
       ? buildWaLink(settings.waPhone, settings.waTemplate, { artist: release.artist, title: release.title, price })
       : '';
@@ -88,6 +89,6 @@ export function listingWarnings(release: Release, settings: SocialSettings): str
   if (!release.imageUrl) warnings.push('no image — Meta will reject this item');
   if (release.priceIdr <= 0) warnings.push('price is zero');
   if (release.stock <= 0) warnings.push('out of stock (listed as unavailable)');
-  if (!settings.waPhone && !settings.storefrontUrlBase) warnings.push('no WhatsApp number or storefront URL — link is empty');
+  if (!settings.waPhone && !(settings.storefrontUrlBase && release.slug)) warnings.push('no WhatsApp number or storefront URL — link is empty');
   return warnings;
 }
