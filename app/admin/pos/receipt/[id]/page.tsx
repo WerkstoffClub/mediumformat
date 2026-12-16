@@ -36,7 +36,7 @@ export default async function ReceiptPage({
 
       <div className="receipt">
         <h2>MEDIUM·FORMAT</h2>
-        <div className="r-sub">Jl. Kemang Raya No. 15, Jakarta</div>
+        <div className="r-sub">Jl. Prof. Joko Sutono SH No.21, Petogogan, Kec. Kby. Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12160</div>
 
         <div className="r-row"><span>Order</span><span>{order.number}</span></div>
         <div className="r-row">

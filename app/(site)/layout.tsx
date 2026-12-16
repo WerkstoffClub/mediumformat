@@ -151,7 +151,7 @@ export default async function SiteLayout({
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              Jl. Kemang Raya No. 15, Jakarta Selatan
+              Jl. Prof. Joko Sutono SH No.21, Petogogan, Kec. Kby. Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12160
             </div>
           </div>
           <div>
