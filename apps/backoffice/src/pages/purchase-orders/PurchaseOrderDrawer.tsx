@@ -20,9 +20,6 @@ interface Props {
   onClose: () => void;
   onSaved: () => void;
   onToast: (kind: 'ok' | 'err', text: string) => void;
-  /** New PO only: start with these lines / notes (e.g. from the Trends tab). */
-  initialLines?: PoLine[];
-  initialNotes?: string;
 }
 
 /** mf-panel-hdr recipe (DESIGN.md §v2.1): solid accent bar with accent-text.
@@ -55,15 +52,15 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const dateInputValue = (v: string | null | undefined) => (v ? v.slice(0, 10) : '');
 
-export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLines, initialNotes }: Props) {
+export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast }: Props) {
   const isNew = poId === null;
   const [po, setPo] = useState<PurchaseOrder | null>(null);
   const [supplierName, setSupplierName] = useState('');
   const [supplierId, setSupplierId] = useState('');
   const [orderedAt, setOrderedAt] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [etaAt, setEtaAt] = useState('');
-  const [notes, setNotes] = useState(() => (poId === null ? initialNotes ?? '' : ''));
-  const [lines, setLines] = useState<PoLine[]>(() => (poId === null ? initialLines ?? [] : []));
+  const [notes, setNotes] = useState('');
+  const [lines, setLines] = useState<PoLine[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);

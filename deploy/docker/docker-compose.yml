@@ -69,10 +69,6 @@ services:
       - /opt/mediumformat/api.env
     networks:
       - mf_internal
-      # Shared with doubledeer's dd-db proxy (alias dd-db-api) so the purchasing trends read
-      # dd-db at DOUBLEDEER_API_URL=http://dd-db-api:8000. Only that proxy joins it, so names like
-      # `db` still resolve to our own database.
-      - dd_ecosystem
     depends_on:
       db:
         condition: service_healthy
@@ -82,6 +78,3 @@ volumes:
 
 networks:
   mf_internal: {}
-  dd_ecosystem:
-    external: true
-    name: dd-ecosystem   # created by deploy-app.sh / deploy.sh (and doubledeer's db.sh) if missing
