@@ -19,7 +19,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role, STAFF_ROLES } from '@mf/shared';
-import { CreateSubscriberDto } from './dto/create-subscriber.dto';
+import { CreateSubscriberDto, SyncCustomersDto } from './dto/create-subscriber.dto';
 import { UpdateSubscriberDto } from './dto/update-subscriber.dto';
 import { SubscriberFilterDto } from './dto/filter.dto';
 
@@ -57,9 +57,23 @@ export class SubscribersController {
   @Roles(Role.ADMIN, Role.MANAGER)
   @Post('import')
   @UseInterceptors(FileInterceptor('file'))
-  async import(@UploadedFile() file: Express.Multer.File) {
+  async import(
+    @UploadedFile() file: Express.Multer.File,
+    @Query('emailOptIn') emailOptIn?: string,
+    @Query('waOptIn') waOptIn?: string,
+  ) {
     if (!file) throw new BadRequestException('No file provided');
-    return this.svc.importCsv(file.buffer.toString('utf8'));
+    return this.svc.importCsv(file.buffer.toString('utf8'), {
+      emailOptIn: emailOptIn === undefined ? true : emailOptIn === 'true',
+      waOptIn: waOptIn === 'true',
+    });
+  }
+
+  /** Pull back-office + DealPOS customers onto the list. */
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Post('sync-customers')
+  syncCustomers(@Body() body: SyncCustomersDto) {
+    return this.svc.syncCustomers(body);
   }
 
   @Roles(Role.ADMIN, Role.MANAGER)

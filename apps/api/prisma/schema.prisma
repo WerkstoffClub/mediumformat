@@ -88,7 +88,26 @@ enum NewsletterSource {
 enum CampaignStatus {
   DRAFT
   SCHEDULED
+  /// Being delivered by NewsletterSenderService.
+  SENDING
   SENT
+  /// Every delivery failed (e.g. provider not configured).
+  FAILED
+  /// Stopped by staff while sending.
+  CANCELLED
+}
+
+enum CampaignChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  /// Opted out after the audience was snapshotted.
+  SKIPPED
 }
 
 enum CategoryPageTemplate {
@@ -483,31 +502,74 @@ model Voucher {
   @@index([active, expiresAt])
 }
 
+/// One person on the list. Email and/or WhatsApp; each channel has its own opt-in.
+/// `unsubscribedAt` is set once they are off every channel.
 model NewsletterSubscriber {
   id             String           @id @default(cuid())
-  email          String           @unique
+  email          String?          @unique
+  /// E.164 digits without "+", e.g. 6281234567890.
+  phone          String?          @unique
   name           String?
   source         NewsletterSource @default(MANUAL)
+  emailOptIn     Boolean          @default(true)
+  waOptIn        Boolean          @default(false)
+  waOptInAt      DateTime?
   subscribedAt   DateTime         @default(now())
   unsubscribedAt DateTime?
   tags           String[]
+
+  deliveries NewsletterDelivery[]
 
   @@index([source, subscribedAt])
 }
 
 model NewsletterCampaign {
-  id             String         @id @default(cuid())
+  id             String          @id @default(cuid())
   subject        String
   previewText    String?
   body           String
-  status         CampaignStatus @default(DRAFT)
+  status         CampaignStatus  @default(DRAFT)
   scheduledAt    DateTime?
   sentAt         DateTime?
-  recipientCount Int            @default(0)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  recipientCount Int             @default(0)
+  channel        CampaignChannel @default(EMAIL)
+  /// Only subscribers carrying every one of these tags (empty = whole list).
+  audienceTags   String[]
+  /// WhatsApp Cloud API: approved template (needed for marketing outside the 24h window).
+  waTemplateName String?
+  waTemplateLang String?
+  /// WhatsApp: image sent with the message (header image for templates).
+  imageUrl       String?
+  startedAt      DateTime?
+  sentCount      Int             @default(0)
+  failedCount    Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  deliveries NewsletterDelivery[]
 
   @@index([status, scheduledAt])
+}
+
+/// One campaign message to one subscriber. Rows are snapshotted when sending
+/// starts and worked through one by one, so a restart never double-sends.
+model NewsletterDelivery {
+  id                String         @id @default(cuid())
+  campaignId        String
+  subscriberId      String
+  /// Email address or phone actually used.
+  address           String
+  status            DeliveryStatus @default(PENDING)
+  error             String?
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime       @default(now())
+
+  campaign   NewsletterCampaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriber NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
 }
 
 // ---------------------------------------------------------------------------
@@ -919,41 +981,41 @@ enum Fulfilment {
 }
 
 model WebOrder {
-  id           String         @id @default(cuid())
-  number       String         @unique
-  status       WebOrderStatus @default(PENDING)
+  id               String         @id @default(cuid())
+  number           String         @unique
+  status           WebOrderStatus @default(PENDING)
   /// Where the order came from: "Website" for storefront checkout, or the
   /// channel staff picked when entering it in the back-office (WhatsApp, …).
-  channel      String         @default("Website")
-  customerName String
+  channel          String         @default("Website")
+  customerName     String
   /// Optional for back-office orders (a WhatsApp buyer may give neither).
-  email        String?
-  phone        String?
-  fulfilment   Fulfilment
-  address      String?
-  city         String?
-  postalCode   String?
-  notes        String?
-  voucherCode  String?
-  subtotalIdr  Int
-  discountIdr  Int            @default(0)
-  totalIdr     Int
+  email            String?
+  phone            String?
+  fulfilment       Fulfilment
+  address          String?
+  city             String?
+  postalCode       String?
+  notes            String?
+  voucherCode      String?
+  subtotalIdr      Int
+  discountIdr      Int            @default(0)
+  totalIdr         Int
   /// Delivery fee the shopper was quoted at checkout (already inside totalIdr). 0 for pickup, free delivery and hand-entered orders.
-  shippingIdr      Int        @default(0)
+  shippingIdr      Int            @default(0)
   shippingProvider String? // e.g. "biteship"
   shippingCode     String? // courier service the shopper picked, e.g. "jne:reg"
   shippingLabel    String? // shown to the shopper and staff, e.g. "JNE Reguler"
   /// Xendit invoice for a storefront order paid online. All null when the order is paid by hand.
-  xenditExternalId String?    @unique
-  xenditInvoiceId  String?    @unique
+  xenditExternalId String?        @unique
+  xenditInvoiceId  String?        @unique
   xenditInvoiceUrl String?
   xenditPaidMethod String? // what the customer used, from the callback
   paymentExpiresAt DateTime?
   paidAt           DateTime?
   /// Xendit money arrived after staff had already marked the order paid by hand: staff check whether one needs a refund.
-  paidTwice        Boolean    @default(false)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  paidTwice        Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   lines WebOrderLine[]
 

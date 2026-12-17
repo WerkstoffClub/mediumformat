@@ -6,7 +6,8 @@ import { AppModule } from './app.module';
 import { TRUST_PROXY_HOPS } from './config/trust-proxy';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // rawBody: the WhatsApp webhook checks Meta's X-Hub-Signature-256 over the exact bytes.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   // Trust exactly the known proxy hops so req.ip (throttling) is the real client.
   app.set('trust proxy', TRUST_PROXY_HOPS);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
