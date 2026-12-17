@@ -1,3 +1,4 @@
+import { isEmail, normalizePhone } from '../newsletter/sending/phone';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { NewsletterSource, Prisma, RecordFormat } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -93,22 +94,67 @@ export class StorefrontService {
     return p;
   }
 
-  async subscribe(body: { email: string; name?: string; source?: string }) {
-    const email = body.email?.trim().toLowerCase();
-    if (!email || !email.includes('@')) throw new BadRequestException('Invalid email');
+  async subscribe(body: {
+    email?: string;
+    phone?: string;
+    whatsapp?: boolean;
+    name?: string;
+    source?: string;
+  }) {
+    const email = body.email?.trim().toLowerCase() || null;
+    if (email && !isEmail(email)) throw new BadRequestException('Invalid email');
+    const phone = body.phone ? normalizePhone(body.phone) : null;
+    if (body.phone && !phone) throw new BadRequestException('Invalid WhatsApp number');
+    if (!email && !phone) throw new BadRequestException('Email or WhatsApp number required');
+    // A number is only messaged with explicit consent.
+    const waOptIn = !!phone && body.whatsapp === true;
     const requested = body.source as NewsletterSource | undefined;
     const source: NewsletterSource =
       requested && KNOWN_SOURCES.includes(requested) ? requested : 'STOREFRONT';
-    try {
-      return await this.prisma.newsletterSubscriber.create({
-        data: { email, name: body.name, source },
-      });
-    } catch (e: unknown) {
-      if (typeof e === 'object' && e && 'code' in e && (e as { code: string }).code === 'P2002') {
-        return { email, already: true };
+
+    if (!phone) {
+      try {
+        return await this.prisma.newsletterSubscriber.create({
+          data: { email, name: body.name, source },
+        });
+      } catch (e: unknown) {
+        if (typeof e === 'object' && e && 'code' in e && (e as { code: string }).code === 'P2002') {
+          return { email, already: true };
+        }
+        throw e;
       }
-      throw e;
     }
+
+    const existing = await this.prisma.newsletterSubscriber.findFirst({
+      where: { OR: [...(email ? [{ email }] : []), { phone }] },
+    });
+    if (existing) {
+      const phoneFree =
+        existing.phone === phone ||
+        !(await this.prisma.newsletterSubscriber.findUnique({ where: { phone } }));
+      return this.prisma.newsletterSubscriber.update({
+        where: { id: existing.id },
+        data: {
+          ...(email && !existing.email ? { email } : {}),
+          ...(phoneFree && !existing.phone ? { phone } : {}),
+          ...(email ? { emailOptIn: true } : {}),
+          ...(waOptIn && phoneFree ? { waOptIn: true, waOptInAt: new Date() } : {}),
+          unsubscribedAt: null,
+          ...(body.name && !existing.name ? { name: body.name } : {}),
+        },
+      });
+    }
+    return this.prisma.newsletterSubscriber.create({
+      data: {
+        email,
+        phone,
+        name: body.name,
+        source,
+        emailOptIn: !!email,
+        waOptIn,
+        waOptInAt: waOptIn ? new Date() : null,
+      },
+    });
   }
 
   async validateVoucher(body: { code: string; subtotalIdr: number }) {

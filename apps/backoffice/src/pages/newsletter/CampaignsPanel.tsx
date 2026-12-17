@@ -5,6 +5,7 @@ import {
 } from '../../api/newsletter';
 import { EmptyRow, Paginator, StatusPill, Widget } from '../../components/ui/Page';
 import { td, th, type ToastFn } from './shared';
+import { CAMPAIGN_STATUS_LABEL as STATUS_LABEL } from './CampaignDrawer';
 
 type StatusFilter = 'all' | CampaignStatus;
 
@@ -12,15 +13,19 @@ const LIMIT = 25;
 
 const FILTERS: Array<{ key: StatusFilter; label: string }> = [
   { key: 'all',       label: 'All' },
+  { key: 'SENDING',   label: 'Sending' },
   { key: 'SENT',      label: 'Sent' },
   { key: 'SCHEDULED', label: 'Scheduled' },
   { key: 'DRAFT',     label: 'Draft' },
 ];
 
-const STATUS_LABEL: Record<CampaignStatus, string> = { DRAFT: 'Draft', SCHEDULED: 'Scheduled', SENT: 'Sent' };
-const META_FALLBACK: Record<CampaignStatus, string> = {
-  SENT: 'Broadcast · all subscribers', SCHEDULED: 'Broadcast · scheduled', DRAFT: 'Draft · not sent',
-};
+const CHANNEL: Record<Campaign['channel'], string> = { EMAIL: 'Email', WHATSAPP: 'WhatsApp' };
+
+function meta(c: Campaign): string {
+  const who = c.audienceTags?.length ? `tags: ${c.audienceTags.join(', ')}` : 'all subscribers';
+  if (c.status === 'DRAFT') return `Draft · ${who}`;
+  return c.previewText || `Broadcast · ${who}`;
+}
 
 const dayMonth = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const hourMin = (d: Date) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -111,8 +116,8 @@ export function CampaignsPanel({ reloadKey, onOpen, onChanged, onToast }: Props)
               <th className={th}>Subject</th>
               <th className={`${th} max-md:hidden`}>Sent date</th>
               <th className={`${th} text-right`}>Recipients</th>
-              <th className={`${th} text-right max-md:hidden`}>Open %</th>
-              <th className={`${th} text-right max-md:hidden`}>Click %</th>
+              <th className={`${th} max-md:hidden`}>Channel</th>
+              <th className={`${th} text-right max-md:hidden`}>Delivered</th>
               <th className={th}>Status</th>
               <th className={th}><span className="sr-only">Actions</span></th>
             </tr>
@@ -130,14 +135,21 @@ export function CampaignsPanel({ reloadKey, onOpen, onChanged, onToast }: Props)
                   <div className="text-[var(--text-primary)] font-medium truncate">
                     {c.subject || <span className="text-[var(--text-faint)]">(no subject)</span>}
                   </div>
-                  <div className="text-micro text-[var(--text-muted)] mt-0.5 truncate">{c.previewText || META_FALLBACK[c.status]}</div>
+                  <div className="text-micro text-[var(--text-muted)] mt-0.5 truncate">{meta(c)}</div>
                 </td>
                 <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{sendDate(c)}</td>
                 <td className={`${td} text-right text-[var(--text-primary)] [font-variant-numeric:tabular-nums]`}>
                   {c.status === 'DRAFT' && c.recipientCount === 0 ? '—' : c.recipientCount.toLocaleString('id-ID')}
                 </td>
-                <td className={`${td} text-right text-[var(--text-faint)] max-md:hidden`} title="Open tracking starts once an email provider is connected">—</td>
-                <td className={`${td} text-right text-[var(--text-faint)] max-md:hidden`} title="Click tracking starts once an email provider is connected">—</td>
+                <td className={`${td} text-meta text-[var(--text-secondary)] max-md:hidden`}>{CHANNEL[c.channel] ?? c.channel}</td>
+                <td
+                  className={`${td} text-right [font-variant-numeric:tabular-nums] max-md:hidden ${c.failedCount ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                  title={c.failedCount ? `${c.failedCount.toLocaleString('id-ID')} failed` : undefined}
+                >
+                  {c.status === 'DRAFT' || c.status === 'SCHEDULED' || !c.recipientCount
+                    ? '—'
+                    : `${Math.round((c.sentCount / c.recipientCount) * 1000) / 10}%`.replace('.', ',')}
+                </td>
                 <td className={td}><StatusPill value={STATUS_LABEL[c.status]} /></td>
                 <td className={`${td} text-right whitespace-nowrap`} onClick={e => e.stopPropagation()}>
                   <button onClick={() => onDuplicate(c)} className="text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)]">Duplicate</button>

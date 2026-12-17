@@ -67,6 +67,23 @@ overwritten; invoices alone keep arriving for 14 days, then nothing. Set
 
 The Xendit webhook stays on `https://mediumformat.info/api/v1/webhooks/xendit/invoice`.
 
+**Newsletter sending (email + WhatsApp)** — back-office → Newsletter. Until a channel is set up its
+campaigns can be written and saved but not sent; the page shows "not connected". All variables are
+listed in the root `.env.example`; put them in `/opt/mediumformat/api.env` and `docker compose up -d api`.
+
+- **Email:** any SMTP relay (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NEWSLETTER_FROM`).
+  Set SPF/DKIM for the sending domain at the provider first. Every email gets a signed unsubscribe
+  link and one-click `List-Unsubscribe` headers.
+- **WhatsApp:** `WHATSAPP_PROVIDER=cloud` (official Meta Cloud API: approved marketing templates,
+  per-message fees, no ban risk) or `waha` / `evolution` (self-hosted gateway that logs in a normal
+  WhatsApp number by QR: free, but unofficial, so the number can be banned; sending is paced to
+  15 messages a minute with jitter). Replies **STOP / BERHENTI** opt the number out, **MULAI / START**
+  opt it back in. Webhooks: Meta → `https://mediumformat.info/api/v1/newsletter/whatsapp/webhook`
+  (verify token `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, signature checked with `WHATSAPP_CLOUD_APP_SECRET`);
+  WAHA / Evolution → same URL with `?token=<WHATSAPP_WEBHOOK_TOKEN>`.
+- Only people who opted in to a channel get that channel's campaigns. Storefront signups opt in to
+  WhatsApp only when they tick it; customer sync and CSV import ask before opting numbers in.
+
 ## Two modes (pick per host)
 
 | File set | When | TLS |

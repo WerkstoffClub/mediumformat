@@ -3,6 +3,7 @@ import {
   createSubscriber, deleteSubscriber, updateSubscriber,
   type NewsletterSource, type Subscriber,
 } from '../../api/newsletter';
+import { contactLabel, fmtPhone } from './SubscribersPanel';
 
 const ANIM_MS = 220;
 
@@ -50,10 +51,34 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+function Toggle({ checked, onChange, disabled, label, hint }: {
+  checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; hint: string;
+}) {
+  return (
+    <label className={`flex items-start gap-2.5 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} className="mt-0.5 accent-[var(--accent)]" />
+      <span>
+        <span className="block text-meta text-[var(--text-primary)]">{label}</span>
+        <span className="block text-micro text-[var(--text-faint)]">{hint}</span>
+      </span>
+    </label>
+  );
+}
+
+function apiError(e: unknown, fallback: string): string {
+  const m = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+  if (typeof m === 'string') return m;
+  if (Array.isArray(m) && typeof m[0] === 'string') return m[0];
+  return fallback;
+}
+
 export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Props) {
   const isNew = subscriber === null;
 
   const [email, setEmail] = useState(subscriber?.email ?? '');
+  const [phone, setPhone] = useState(subscriber?.phone ? fmtPhone(subscriber.phone) : '');
+  const [emailOptIn, setEmailOptIn] = useState(subscriber?.emailOptIn ?? true);
+  const [waOptIn, setWaOptIn] = useState(subscriber?.waOptIn ?? false);
   const [name, setName] = useState(subscriber?.name ?? '');
   const [source, setSource] = useState<NewsletterSource>(subscriber?.source ?? 'MANUAL');
   const [tags, setTags] = useState<string[]>(subscriber?.tags ?? []);
@@ -91,8 +116,10 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
 
   const validate = (): string | null => {
     const e = email.trim();
-    if (!e) return 'Email is required.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'Enter a valid email address.';
+    const p = phone.replace(/\D/g, '');
+    if (!e && !p) return 'Enter an email address or a WhatsApp number.';
+    if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'Enter a valid email address.';
+    if (p && (p.length < 9 || p.length > 15)) return 'Enter a valid WhatsApp number.';
     return null;
   };
 
@@ -102,7 +129,10 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
     setSaving(true);
     try {
       const body = {
-        email: email.trim().toLowerCase(),
+        email: email.trim().toLowerCase() || null,
+        phone: phone.trim() || null,
+        emailOptIn: !!email.trim() && emailOptIn,
+        waOptIn: !!phone.trim() && waOptIn,
         name: name.trim() || null,
         source,
         tags,
@@ -116,8 +146,8 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
       }
       onSaved();
       close();
-    } catch {
-      onToast('err', 'Save failed. Try again.');
+    } catch (e) {
+      onToast('err', apiError(e, 'Save failed. Try again.'));
     } finally {
       setSaving(false);
     }
@@ -125,7 +155,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
 
   const doDelete = async () => {
     if (!subscriber) return;
-    if (!confirm(`Delete ${subscriber.email}? This can't be undone.`)) return;
+    if (!confirm(`Delete ${contactLabel(subscriber)}? This can't be undone.`)) return;
     try {
       await deleteSubscriber(subscriber.id);
       onToast('ok', 'Subscriber deleted.');
@@ -144,7 +174,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
       />
       <aside
         role="dialog"
-        aria-label={subscriber ? `Subscriber ${subscriber.email}` : 'New subscriber'}
+        aria-label={subscriber ? `Subscriber ${contactLabel(subscriber)}` : 'New subscriber'}
         className={`absolute right-0 top-0 h-full w-full max-w-[480px] bg-[var(--bg-base)] border-l border-[var(--border)] shadow-[0_8px_24px_rgba(0,0,0,.6)] flex flex-col transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
@@ -153,7 +183,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
               {isNew ? 'New subscriber' : 'Subscriber'}
             </p>
             <h2 className="mt-1 text-body-lg font-semibold text-[var(--text-primary)] truncate">
-              {isNew ? 'Add subscriber' : subscriber?.email}
+              {isNew ? 'Add subscriber' : subscriber && contactLabel(subscriber)}
             </h2>
           </div>
           <button
@@ -178,6 +208,15 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
               />
             </Field>
+            <Field label="WhatsApp number">
+              <input
+                type="tel"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                placeholder="0812 3456 7890"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] [font-variant-numeric:tabular-nums]"
+              />
+            </Field>
             <Field label="Name (optional)">
               <input
                 type="text"
@@ -197,6 +236,25 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 ))}
               </select>
             </Field>
+          </Section>
+
+          <Section title="Consent">
+            <Toggle
+              checked={!!email.trim() && emailOptIn}
+              disabled={!email.trim()}
+              onChange={setEmailOptIn}
+              label="Email newsletter"
+              hint="Receives email campaigns."
+            />
+            <Toggle
+              checked={!!phone.trim() && waOptIn}
+              disabled={!phone.trim()}
+              onChange={setWaOptIn}
+              label="WhatsApp broadcasts"
+              hint={subscriber?.waOptInAt && subscriber.waOptIn
+                ? `Agreed ${new Date(subscriber.waOptInAt).toLocaleDateString('id-ID')}. They can reply STOP at any time.`
+                : 'Only tick this if they agreed to WhatsApp messages from Medium Format.'}
+            />
           </Section>
 
           <Section title="Tags">

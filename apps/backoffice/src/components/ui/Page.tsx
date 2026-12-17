@@ -55,6 +55,7 @@ const STATUS_COLORS: Record<string, string> = {
   'Awaiting payment': 'var(--warning)', Shipped: 'var(--info)', Completed: 'var(--success)',
   // Newsletter
   Scheduled: 'var(--warning)', Active: 'var(--success)', Unsubscribed: 'var(--text-muted)',
+  Sending: 'var(--info)', Failed: 'var(--danger)', Stopped: 'var(--text-muted)',
   // Peers (venues, shows, tickets) + Dealers
   Live: 'var(--success)', Onboarding: 'var(--warning)', Paused: 'var(--text-muted)', Prospect: 'var(--text-muted)',
   'On sale': 'var(--success)', 'Sold out': 'var(--info)', Ended: 'var(--text-muted)',
