@@ -119,3 +119,12 @@ export function mapVariantToRelease(
     dealposVariantId: variant.ID,
   };
 }
+
+/** DealPOS often sends no cost or photo: leave those out so a sync keeps the ones we already have. */
+export function withoutBlanks<T extends { costIdr: number | null; imageUrl: string | null }>({
+  costIdr,
+  imageUrl,
+  ...fields
+}: T) {
+  return { ...fields, ...(costIdr ? { costIdr } : {}), ...(imageUrl ? { imageUrl } : {}) };
+}

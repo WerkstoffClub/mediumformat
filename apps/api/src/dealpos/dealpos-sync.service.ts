@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { DealposClient } from './dealpos.client';
-import { DpProduct, mapVariantToRelease } from './dealpos.mapper';
+import { DpProduct, mapVariantToRelease, withoutBlanks } from './dealpos.mapper';
 import { assignMissingReleaseSlugs } from '../inventory/release-slug';
 import { activeEntities, dealposCutover, isAfterCutover } from './cutover';
 import { SYNC_ENTITIES, type SyncEntity } from './sync-entities';
@@ -230,9 +230,8 @@ export class DealposSyncService {
           if (!variant.ID) { skipped++; continue; }
           try {
             const data = mapVariantToRelease(product, variant);
-            const { dealposVariantId, barcode, costIdr, ...fields } = data;
-            // DealPOS often sends no cost: keep the one we have instead of blanking it.
-            const rest = costIdr ? { ...fields, costIdr } : fields;
+            const { dealposVariantId, barcode, ...fields } = data;
+            const rest = withoutBlanks(fields);
             const existingByBarcode = barcode
               ? await this.prisma.release.findFirst({ where: { barcode, dealposVariantId: null } })
               : null;
