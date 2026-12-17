@@ -82,7 +82,6 @@ export class SocialService {
     };
   }
 
-  /** The Meta Commerce Catalog CSV; throws NotFound when token wrong or feed off. */
   /** Tick/untick releases for the Meta catalogue. Touches only the 'meta' entry; writes only when the array changes. */
   async setMeta(releaseIds: string[], on: boolean): Promise<{ updated: number; unknown: number }> {
     const ids = [...new Set(releaseIds)];
@@ -103,9 +102,11 @@ export class SocialService {
         updated++;
       }
       return { updated, unknown: ids.length - rows.length };
-    });
+    // ponytail: sequential updates inside one 30s transaction; batch them if 500 ids gets slow
+    }, { timeout: 30_000 });
   }
 
+  /** The Meta Commerce Catalog CSV; throws NotFound when token wrong or feed off. */
   async feedCsv(token: string): Promise<string> {
     const expected = process.env.SOCIAL_FEED_TOKEN;
     if (!expected || token !== expected) throw new NotFoundException();

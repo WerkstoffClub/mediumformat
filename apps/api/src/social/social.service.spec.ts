@@ -56,14 +56,16 @@ describe('SocialService.setMeta', () => {
     const update = jest.fn(async () => ({}));
     const findMany = jest.fn(async () => rows);
     const tx = { release: { findMany, update } };
-    const prisma: any = { $transaction: jest.fn(async (fn: any) => fn(tx)), release: tx.release };
-    return { svc: new SocialService(prisma), update, findMany };
+    const $transaction = jest.fn(async (fn: any) => fn(tx));
+    const prisma: any = { $transaction, release: tx.release };
+    return { svc: new SocialService(prisma), update, findMany, $transaction };
   }
 
   it('ticks a null-channel release from the defaults', async () => {
-    const { svc, update, findMany } = setupMeta([{ id: 'a', channelListings: null }]);
+    const { svc, update, findMany, $transaction } = setupMeta([{ id: 'a', channelListings: null }]);
     expect(await svc.setMeta(['a'], true)).toEqual({ updated: 1, unknown: 0 });
     expect(update).toHaveBeenCalledWith({ where: { id: 'a' }, data: { channelListings: ['website', 'pos', 'meta'] } });
+    expect($transaction).toHaveBeenCalledWith(expect.any(Function), { timeout: 30_000 });
     expect(findMany).toHaveBeenCalledWith({ where: { id: { in: ['a'] } }, select: { id: true, channelListings: true } });
   });
 
