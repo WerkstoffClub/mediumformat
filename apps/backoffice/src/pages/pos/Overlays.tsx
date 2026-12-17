@@ -50,16 +50,16 @@ export function EdcOverlay({
     if (parsed.ok) onApproved(parsed.result); else setError(parsed.error);
   };
 
-  const input = 'w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 py-2 text-[14px] font-mono text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
-  const label = 'block text-[11px] uppercase tracking-[0.05em] font-semibold text-[var(--text-muted)] mb-1.5';
+  const input = 'w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 py-2 text-body font-mono text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
+  const label = 'block text-micro uppercase tracking-[0.05em] font-semibold text-[var(--text-muted)] mb-1.5';
 
   return (
     <Overlay onBackdrop={onCancel}>
       <Sheet title={`${bank} terminal`} tag="EDC · Acquirer" onClose={onCancel}>
         <form onSubmit={submit}>
           <div className="text-center mb-5">
-            <p className="font-mono text-[28px] font-medium text-[var(--text-primary)]">{fmtIdr(amount)}</p>
-            <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            <p className="font-mono text-kpi font-medium text-[var(--text-primary)]">{fmtIdr(amount)}</p>
+            <p className="text-small text-[var(--text-secondary)] mt-1">
               Charge this amount on the {bank} EDC, then copy the details from the approved slip.
             </p>
           </div>
@@ -84,10 +84,10 @@ export function EdcOverlay({
               </select>
             </div>
           </div>
-          {error && <p role="alert" className="mt-3 text-[12px] text-[var(--danger)]">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-meta text-[var(--danger)]">{error}</p>}
           <div className="flex gap-2 mt-5">
-            <button type="button" onClick={onCancel} className="flex-1 px-4 py-2.5 rounded-md border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]">Cancel</button>
-            <button type="submit" className="flex-1 px-4 py-2.5 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-semibold">Record payment</button>
+            <button type="button" onClick={onCancel} className="flex-1 px-4 py-2.5 rounded-md border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]">Cancel</button>
+            <button type="submit" className="flex-1 px-4 py-2.5 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold">Record payment</button>
           </div>
         </form>
       </Sheet>
@@ -152,21 +152,21 @@ export function XenditOverlay({
     <Overlay>
       <Sheet title="Xendit payment" tag={payment?.xenditChannel ?? 'Online gateway'}>
         <div className="text-center">
-          <p className="font-mono text-[28px] font-medium text-[var(--text-primary)]">{fmtIdr(sale.totalIdr)}</p>
-          <p className="font-mono text-[12px] text-[var(--text-muted)] mt-1">{sale.number}</p>
+          <p className="font-mono text-kpi font-medium text-[var(--text-primary)]">{fmtIdr(sale.totalIdr)}</p>
+          <p className="font-mono text-meta text-[var(--text-muted)] mt-1">{sale.number}</p>
           <div className="w-52 h-52 mx-auto my-5 rounded-lg bg-white p-2.5 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
-            {qr ? <span className="w-full h-full [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: qr }} /> : <span className="text-[12px] text-[#555]">{url ? 'Preparing code…' : 'No payment link'}</span>}
+            {qr ? <span className="w-full h-full [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: qr }} /> : <span className="text-meta text-[#555]">{url ? 'Preparing code…' : 'No payment link'}</span>}
           </div>
-          <p className="text-[13px] text-[var(--text-secondary)]">Ask the customer to scan this with their phone camera and pay on Xendit&apos;s page.</p>
+          <p className="text-small text-[var(--text-secondary)]">Ask the customer to scan this with their phone camera and pay on Xendit&apos;s page.</p>
           {url && (
-            <a href={url} target="_blank" rel="noreferrer" className="inline-block mt-2 text-[12px] text-[var(--text-primary)] underline underline-offset-2">Open payment page</a>
+            <a href={url} target="_blank" rel="noreferrer" className="inline-block mt-2 text-meta text-[var(--text-primary)] underline underline-offset-2">Open payment page</a>
           )}
-          <p className="flex items-center justify-center gap-2 mt-4 text-[12px] text-[var(--text-secondary)]">
+          <p className="flex items-center justify-center gap-2 mt-4 text-meta text-[var(--text-secondary)]">
             <span className="w-2 h-2 rounded-full bg-[var(--warning)] animate-pulse" />
             Waiting for Xendit{left != null ? ` · expires in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''}
           </p>
-          {error && <p role="alert" className="mt-3 text-[12px] text-[var(--danger)]">{error}</p>}
-          <button onClick={cancel} disabled={cancelling} className="block mx-auto mt-5 text-[12px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] underline underline-offset-2 disabled:opacity-50">
+          {error && <p role="alert" className="mt-3 text-meta text-[var(--danger)]">{error}</p>}
+          <button onClick={cancel} disabled={cancelling} className="block mx-auto mt-5 text-meta text-[var(--text-muted)] hover:text-[var(--text-secondary)] underline underline-offset-2 disabled:opacity-50">
             {cancelling ? 'Cancelling…' : 'Cancel payment'}
           </button>
         </div>
@@ -285,8 +285,8 @@ function Sheet({
     <div className="w-[440px] max-w-full max-h-[92vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,.5)]">
       <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-sub)]">
         <div className="flex items-center gap-2.5">
-          <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">{title}</h3>
-          <span className="text-[9px] uppercase tracking-[0.05em] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]">{tag}</span>
+          <h3 className="text-body-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">{title}</h3>
+          <span className="text-micro uppercase tracking-[0.05em] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]">{tag}</span>
         </div>
         {onClose && (
           <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-md border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]">

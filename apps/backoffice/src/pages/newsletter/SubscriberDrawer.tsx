@@ -27,7 +27,7 @@ interface Props {
 
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -45,7 +45,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -58,8 +58,8 @@ function Toggle({ checked, onChange, disabled, label, hint }: {
     <label className={`flex items-start gap-2.5 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} className="mt-0.5 accent-[var(--accent)]" />
       <span>
-        <span className="block text-[12px] text-[var(--text-primary)]">{label}</span>
-        <span className="block text-[11px] text-[var(--text-faint)]">{hint}</span>
+        <span className="block text-meta text-[var(--text-primary)]">{label}</span>
+        <span className="block text-micro text-[var(--text-faint)]">{hint}</span>
       </span>
     </label>
   );
@@ -179,10 +179,10 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isNew ? 'New subscriber' : 'Subscriber'}
             </p>
-            <h2 className="mt-1 text-[16px] font-semibold text-[var(--text-primary)] truncate">
+            <h2 className="mt-1 text-body-lg font-semibold text-[var(--text-primary)] truncate">
               {isNew ? 'Add subscriber' : subscriber && contactLabel(subscriber)}
             </h2>
           </div>
@@ -205,7 +205,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
               />
             </Field>
             <Field label="WhatsApp number">
@@ -214,7 +214,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
                 placeholder="0812 3456 7890"
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] [font-variant-numeric:tabular-nums]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] [font-variant-numeric:tabular-nums]"
               />
             </Field>
             <Field label="Name (optional)">
@@ -222,14 +222,14 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
               />
             </Field>
             <Field label="Source">
               <select
                 value={source}
                 onChange={e => setSource(e.target.value as NewsletterSource)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
               >
                 {SOURCES.map(s => (
                   <option key={s} value={s}>{SOURCE_LABEL[s]}</option>
@@ -272,7 +272,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                   }
                 }}
                 placeholder="e.g. jazz, vip"
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)]"
               />
             </Field>
             {tags.length > 0 && (
@@ -280,7 +280,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
                 {tags.map(t => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1 text-micro px-2 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-primary)]"
                   >
                     {t}
                     <button
@@ -298,7 +298,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
           </Section>
 
           {subscriber?.unsubscribedAt && (
-            <div className="mx-4 mb-4 p-3 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)] text-[var(--warning)] text-[11.5px]">
+            <div className="mx-4 mb-4 p-3 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)] text-[var(--warning)] text-meta">
               This subscriber unsubscribed on {new Date(subscriber.unsubscribedAt).toLocaleDateString()}. They will not receive campaigns.
             </div>
           )}
@@ -310,7 +310,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
               type="button"
               onClick={doDelete}
               disabled={saving}
-              className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+              className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
             >
               Delete
             </button>
@@ -320,7 +320,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
             type="button"
             onClick={close}
             disabled={saving}
-            className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+            className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
           >
             Cancel
           </button>
@@ -328,7 +328,7 @@ export function SubscriberDrawer({ subscriber, onClose, onSaved, onToast }: Prop
             type="button"
             onClick={save}
             disabled={saving}
-            className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+            className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>

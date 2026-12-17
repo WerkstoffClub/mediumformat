@@ -8,9 +8,9 @@ import { btnGhost, btnPrimary } from '../../../components/ui/Drawer';
 import { ModalShell } from '../release-edit/ModalShell';
 
 const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-muted)]';
-const labelCls = 'block text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5';
-const qtyCls = 'w-[64px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-[13px] font-mono text-right text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-small text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-muted)]';
+const labelCls = 'block text-micro font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5';
+const qtyCls = 'w-[64px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-small font-mono text-right text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
 
 function useDebounced<T>(value: T, ms = 250): T {
   const [v, setV] = useState(value);
@@ -76,7 +76,7 @@ export function MoveStockModal({ locations, initialFrom, initialTo, onClose, onD
       widthClass="max-w-[640px]"
       footer={
         <>
-          <span className="mr-auto text-[12px] text-[var(--text-muted)]">{fmtNum(units)} unit{units === 1 ? '' : 's'}{fromName && toName ? ` · ${fromName} → ${toName}` : ''}</span>
+          <span className="mr-auto text-meta text-[var(--text-muted)]">{fmtNum(units)} unit{units === 1 ? '' : 's'}{fromName && toName ? ` · ${fromName} → ${toName}` : ''}</span>
           <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
           <button type="button" className={btnPrimary} onClick={submit} disabled={busy || units === 0}>{busy ? 'Moving…' : `Move ${fmtNum(units)} unit${units === 1 ? '' : 's'}`}</button>
         </>
@@ -103,19 +103,19 @@ export function MoveStockModal({ locations, initialFrom, initialTo, onClose, onD
         <input className={inputCls} placeholder="Search or scan: artist, title, cat# or barcode…" value={q} onChange={e => setQ(e.target.value)} autoFocus />
       </label>
       <div className="border border-[var(--border)] rounded-[6px] max-h-[180px] overflow-y-auto mb-3.5">
-        {results === null && <p className="px-3 py-3 text-[12px] text-[var(--text-muted)]">Loading…</p>}
-        {results?.length === 0 && <p className="px-3 py-3 text-[12px] text-[var(--text-muted)]">Nothing in stock here{query ? ' for that search' : ''}.</p>}
+        {results === null && <p className="px-3 py-3 text-meta text-[var(--text-muted)]">Loading…</p>}
+        {results?.length === 0 && <p className="px-3 py-3 text-meta text-[var(--text-muted)]">Nothing in stock here{query ? ' for that search' : ''}.</p>}
         {results?.map(r => {
           const added = lines.some(l => l.row.id === r.id);
           return (
             <button key={r.id} type="button" onClick={() => add(r)} disabled={added}
               className="w-full flex items-center gap-3 px-3 py-2 text-left border-b border-[var(--border-sub)] last:border-b-0 hover:bg-[var(--bg-hover)] disabled:opacity-50">
               <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
-                <span className="block text-[11px] text-[var(--text-muted)] font-mono truncate">{[r.catNumber, fmtRp(r.priceIdr)].filter(Boolean).join(' · ')}</span>
+                <span className="block text-small text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
+                <span className="block text-micro text-[var(--text-muted)] font-mono truncate">{[r.catNumber, fmtRp(r.priceIdr)].filter(Boolean).join(' · ')}</span>
               </span>
-              <span className="font-mono text-[12px] text-[var(--text-secondary)] whitespace-nowrap">{fmtNum(r.locationQty)} here</span>
-              <span className="text-[12px] font-medium text-[var(--text-primary)] w-10 text-right">{added ? 'Added' : 'Add'}</span>
+              <span className="font-mono text-meta text-[var(--text-secondary)] whitespace-nowrap">{fmtNum(r.locationQty)} here</span>
+              <span className="text-meta font-medium text-[var(--text-primary)] w-10 text-right">{added ? 'Added' : 'Add'}</span>
             </button>
           );
         })}
@@ -126,11 +126,11 @@ export function MoveStockModal({ locations, initialFrom, initialTo, onClose, onD
           <p className={labelCls}>Moving</p>
           {lines.map((l, i) => (
             <div key={l.row.id} className="flex items-center gap-3 py-1.5 border-b border-[var(--border-sub)] last:border-b-0">
-              <span className="min-w-0 flex-1 text-[12.5px] text-[var(--text-primary)] truncate">{l.row.artist} — {l.row.title}</span>
-              <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">of {fmtNum(l.row.locationQty)}</span>
+              <span className="min-w-0 flex-1 text-small text-[var(--text-primary)] truncate">{l.row.artist} — {l.row.title}</span>
+              <span className="text-micro text-[var(--text-muted)] whitespace-nowrap">of {fmtNum(l.row.locationQty)}</span>
               <input aria-label={`Quantity of ${l.row.title}`} className={qtyCls} inputMode="numeric" value={l.qty || ''}
                 onChange={e => { const qty = clampQty(e.target.value, l.row.locationQty); setLines(ls => ls.map((x, j) => j === i ? { ...x, qty } : x)); }} />
-              <button type="button" aria-label="Remove" onClick={() => setLines(ls => ls.filter((_, j) => j !== i))} className="text-[var(--text-muted)] hover:text-[var(--danger)] text-[16px] leading-none px-1">×</button>
+              <button type="button" aria-label="Remove" onClick={() => setLines(ls => ls.filter((_, j) => j !== i))} className="text-[var(--text-muted)] hover:text-[var(--danger)] text-body-lg leading-none px-1">×</button>
             </div>
           ))}
         </div>
@@ -140,7 +140,7 @@ export function MoveStockModal({ locations, initialFrom, initialTo, onClose, onD
         <span className={labelCls}>Note (optional)</span>
         <input className={inputCls} placeholder="e.g. Restock for Saturday's market" value={note} onChange={e => setNote(e.target.value)} maxLength={500} />
       </label>
-      {error && <p role="alert" className="mt-3 text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-meta text-[var(--danger)]">{error}</p>}
     </ModalShell>
   );
 }
@@ -198,7 +198,7 @@ export function RecordSalesModal({ location, onClose, onDone }: {
       widthClass="max-w-[640px]"
       footer={
         <>
-          <span className="mr-auto text-[12px] text-[var(--text-muted)] font-mono">
+          <span className="mr-auto text-meta text-[var(--text-muted)] font-mono">
             {fmtNum(units)} sold · {fmtRp(gross)}{pct > 0 ? ` · commission ${fmtRp(commission)} · net ${fmtRp(gross - commission)}` : ''}
           </span>
           <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
@@ -217,20 +217,20 @@ export function RecordSalesModal({ location, onClose, onDone }: {
         </label>
       </div>
       <div className="border border-[var(--border)] rounded-[6px] max-h-[320px] overflow-y-auto">
-        {rows === null && <p className="px-3 py-3 text-[12px] text-[var(--text-muted)]">Loading…</p>}
-        {rows?.length === 0 && <p className="px-3 py-3 text-[12px] text-[var(--text-muted)]">No stock at {location.name}. Move stock here first.</p>}
+        {rows === null && <p className="px-3 py-3 text-meta text-[var(--text-muted)]">Loading…</p>}
+        {rows?.length === 0 && <p className="px-3 py-3 text-meta text-[var(--text-muted)]">No stock at {location.name}. Move stock here first.</p>}
         {shown.map(r => (
           <div key={r.id} className="flex items-center gap-3 px-3 py-2 border-b border-[var(--border-sub)] last:border-b-0">
             <span className="min-w-0 flex-1">
-              <span className="block text-[12.5px] text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
-              <span className="block text-[11px] text-[var(--text-muted)] font-mono">{fmtRp(r.priceIdr)} · {fmtNum(r.locationQty)} here</span>
+              <span className="block text-small text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
+              <span className="block text-micro text-[var(--text-muted)] font-mono">{fmtRp(r.priceIdr)} · {fmtNum(r.locationQty)} here</span>
             </span>
             <input aria-label={`Sold of ${r.title}`} className={qtyCls} inputMode="numeric" placeholder="0" value={sold[r.id] || ''}
               onChange={e => setSold(s => ({ ...s, [r.id]: clampQty(e.target.value, r.locationQty) }))} />
           </div>
         ))}
       </div>
-      {error && <p role="alert" className="mt-3 text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-meta text-[var(--danger)]">{error}</p>}
     </ModalShell>
   );
 }

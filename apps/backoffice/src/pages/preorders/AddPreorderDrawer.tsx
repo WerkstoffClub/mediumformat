@@ -16,7 +16,7 @@ interface Props {
 /** mf-panel-hdr recipe — solid accent bar with accent-text. */
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -135,10 +135,10 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isEdit ? 'Edit preorder' : 'New preorder'}
             </p>
-            <h2 className="mt-1 text-[16px] font-semibold text-[var(--text-primary)]">
+            <h2 className="mt-1 text-body-lg font-semibold text-[var(--text-primary)]">
               {isEdit ? 'Edit preorder ETA' : 'Add preorder'}
             </h2>
           </div>
@@ -170,7 +170,7 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
                     }}
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                     placeholder="Type artist or title…"
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                   />
                   {showSuggestions && suggestions.length > 0 && !chosen && (
                     <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] shadow-lg overflow-hidden z-10 max-h-[240px] overflow-y-auto">
@@ -184,13 +184,13 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
                             setQ('');
                             setShowSuggestions(false);
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-left text-[12px] hover:bg-[var(--bg-hover)] border-b border-[var(--border-sub)] last:border-b-0"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-left text-meta hover:bg-[var(--bg-hover)] border-b border-[var(--border-sub)] last:border-b-0"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="text-[var(--text-primary)] truncate">{r.artist}</p>
-                            <p className="text-[var(--text-muted)] text-[11px] truncate">{r.title}</p>
+                            <p className="text-[var(--text-muted)] text-micro truncate">{r.title}</p>
                           </div>
-                          <span className="text-[10px] text-[var(--text-faint)] uppercase whitespace-nowrap">{r.format}</span>
+                          <span className="text-micro text-[var(--text-faint)] uppercase whitespace-nowrap">{r.format}</span>
                         </button>
                       ))}
                     </div>
@@ -200,9 +200,9 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
 
               {displayRelease && (
                 <div className="p-3 rounded-[6px] border border-[var(--border-sub)] bg-[var(--bg-overlay)]">
-                  <p className="text-[12px] text-[var(--text-primary)] font-medium">{displayRelease.artist}</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">{displayRelease.title}</p>
-                  <p className="text-[10px] text-[var(--text-faint)] uppercase mt-1">{displayRelease.format}</p>
+                  <p className="text-meta text-[var(--text-primary)] font-medium">{displayRelease.artist}</p>
+                  <p className="text-micro text-[var(--text-muted)]">{displayRelease.title}</p>
+                  <p className="text-micro text-[var(--text-faint)] uppercase mt-1">{displayRelease.format}</p>
                 </div>
               )}
             </Section>
@@ -211,9 +211,9 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
           {isEdit && displayRelease && (
             <Section title="Release">
               <div className="p-3 rounded-[6px] border border-[var(--border-sub)] bg-[var(--bg-overlay)]">
-                <p className="text-[12px] text-[var(--text-primary)] font-medium">{displayRelease.artist}</p>
-                <p className="text-[11px] text-[var(--text-muted)]">{displayRelease.title}</p>
-                <p className="text-[10px] text-[var(--text-faint)] uppercase mt-1">{displayRelease.format}</p>
+                <p className="text-meta text-[var(--text-primary)] font-medium">{displayRelease.artist}</p>
+                <p className="text-micro text-[var(--text-muted)]">{displayRelease.title}</p>
+                <p className="text-micro text-[var(--text-faint)] uppercase mt-1">{displayRelease.format}</p>
               </div>
             </Section>
           )}
@@ -224,7 +224,7 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
                 type="date"
                 value={eta}
                 onChange={e => setEta(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
               />
             </Field>
             <Field label="Notes (internal)">
@@ -233,7 +233,7 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="e.g. shipping via label X in early July"
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
               />
             </Field>
           </Section>
@@ -245,7 +245,7 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
             type="button"
             onClick={close}
             disabled={saving}
-            className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+            className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
           >
             Cancel
           </button>
@@ -253,7 +253,7 @@ export function AddPreorderDrawer({ release, onClose, onSaved, onToast }: Props)
             type="button"
             onClick={save}
             disabled={saving}
-            className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+            className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>

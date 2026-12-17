@@ -43,7 +43,7 @@ export function AddCustomerSheet({ onClose, onCreated }: { onClose: () => void; 
       onClose={onClose}
       footer={close => (
         <>
-          {error && <span className="text-[12px] text-[var(--danger)] mr-auto">{error}</span>}
+          {error && <span className="text-meta text-[var(--danger)] mr-auto">{error}</span>}
           <div className="flex-1" />
           <button className={btnGhost} onClick={close}>Cancel</button>
           <button className={btnPrimary} disabled={saving || name.trim().length < 2} onClick={() => save(close)}>
@@ -76,7 +76,7 @@ export function AddCustomerSheet({ onClose, onCreated }: { onClose: () => void; 
         <Field label="Notes">
           <textarea className={`${inputCls} min-h-[72px]`} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Preferences, billing terms…" />
         </Field>
-        <p className="text-[11px] text-[var(--text-muted)]">
+        <p className="text-micro text-[var(--text-muted)]">
           Saved in Medium Format. Orders under this exact name — from DealPOS or entered here — count towards the customer.
         </p>
       </Section>

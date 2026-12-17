@@ -64,19 +64,19 @@ export function CategoryPagesList() {
   return (
     <div>
       <div className="flex items-center gap-2 mb-4">
-        <h1 className="text-[18px] font-black tracking-tight text-[var(--text-primary)]">
+        <h1 className="text-h2 font-black tracking-tight text-[var(--text-primary)]">
           Category pages
         </h1>
         <div className="flex-1" />
         <input
           type="search"
           placeholder="Search title or slug…"
-          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--text-primary)] outline-none w-[200px]"
+          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-micro text-[var(--text-primary)] outline-none w-[200px]"
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1); }}
         />
         <select
-          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--text-primary)] outline-none"
+          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-micro text-[var(--text-primary)] outline-none"
           value={filter.status ?? ''}
           onChange={e => { setFilter(f => ({ ...f, status: e.target.value as CategoryPage['status'] || undefined })); setPage(1); }}
         >
@@ -85,7 +85,7 @@ export function CategoryPagesList() {
           <option value="PUBLISHED">Published</option>
         </select>
         <select
-          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--text-primary)] outline-none"
+          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-micro text-[var(--text-primary)] outline-none"
           value={filter.template ?? ''}
           onChange={e => { setFilter(f => ({ ...f, template: e.target.value as CategoryPage['template'] || undefined })); setPage(1); }}
         >
@@ -97,18 +97,18 @@ export function CategoryPagesList() {
         </select>
         <Link
           to="/category-pages/new"
-          className="px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-[11px] font-bold rounded-md transition-colors"
+          className="px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-micro font-bold rounded-md transition-colors"
         >
           + New page
         </Link>
       </div>
 
       <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
-        <table className="w-full border-collapse text-[11px]">
+        <table className="w-full border-collapse text-micro">
           <thead>
             <tr className="bg-[#0d0d0d]">
               {['Title', 'Slug', 'Template', 'Format filter', 'Status', 'Updated', ''].map(h => (
-                <th key={h} className="text-left px-3.5 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">
+                <th key={h} className="text-left px-3.5 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">
                   {h}
                 </th>
               ))}
@@ -126,7 +126,7 @@ export function CategoryPagesList() {
                 <td className="px-3.5 py-2.5">
                   <p className="font-semibold text-[var(--text-primary)]">{p.title}</p>
                   {p.headline && (
-                    <p className="text-[10px] text-[var(--text-muted)] line-clamp-1">{p.headline}</p>
+                    <p className="text-micro text-[var(--text-muted)] line-clamp-1">{p.headline}</p>
                   )}
                 </td>
                 <td className="px-3.5 py-2.5 text-[var(--text-muted)] font-mono">/pages/{p.slug}</td>
@@ -148,13 +148,13 @@ export function CategoryPagesList() {
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Link
                       to={`/category-pages/${p.id}/edit`}
-                      className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-[10px]"
+                      className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-micro"
                     >
                       Edit
                     </Link>
                     <button
                       onClick={() => handleDelete(p.id)}
-                      className="text-[var(--danger)] text-[10px] hover:opacity-75"
+                      className="text-[var(--danger)] text-micro hover:opacity-75"
                     >
                       Delete
                     </button>
@@ -164,7 +164,7 @@ export function CategoryPagesList() {
             ))}
           </tbody>
         </table>
-        <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-[10px] text-[var(--text-faint)] gap-2">
+        <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-micro text-[var(--text-faint)] gap-2">
           <span>{total} page{total === 1 ? '' : 's'} total</span>
           <div className="flex-1" />
           <button

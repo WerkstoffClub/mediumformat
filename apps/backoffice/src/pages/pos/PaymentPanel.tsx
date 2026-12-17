@@ -54,8 +54,8 @@ export function PaymentPanel({
     <div className="flex flex-col h-full min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
         <div>
-          <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Payment</h2>
-          <p className="text-[12px] text-[var(--text-muted)] mt-0.5">Card terminal (EDC), Xendit online gateway, cash, or an imported method.</p>
+          <h2 className="text-body-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Payment</h2>
+          <p className="text-meta text-[var(--text-muted)] mt-0.5">Card terminal (EDC), Xendit online gateway, cash, or an imported method.</p>
         </div>
 
         {/* FAMILY A — EDC */}
@@ -77,7 +77,7 @@ export function PaymentPanel({
                   }`}
                 >
                   <svg viewBox="0 0 24 24" className={`w-6 h-6 ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`} fill="none" stroke="currentColor" strokeWidth={1.5}><rect x="5" y="2" width="14" height="20" rx="2" /><rect x="8" y="5" width="8" height="3" rx="1" /><path d="M8 12h8M8 15h8M8 18h4" /></svg>
-                  <span className={`text-[12px] font-medium ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{bank}</span>
+                  <span className={`text-meta font-medium ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{bank}</span>
                 </button>
               );
             })}
@@ -99,7 +99,7 @@ export function PaymentPanel({
                 <button
                   key={m}
                   onClick={() => { setXMethod(m); onSelect({ family: 'xendit', method: m, ewallet: m === 'ewallet' ? ewallet : undefined }); }}
-                  className={`h-9 px-3.5 rounded-full border text-[12.5px] font-medium transition-colors ${
+                  className={`h-9 px-3.5 rounded-full border text-small font-medium transition-colors ${
                     on && selection?.family === 'xendit' ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                 >
@@ -123,14 +123,14 @@ export function PaymentPanel({
                       }`}
                     >
                       <svg viewBox="0 0 24 24" className={`w-5 h-5 ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`} fill="none" stroke="currentColor" strokeWidth={1.5}><rect x="2" y="5" width="20" height="14" rx="3" /><circle cx="17" cy="12" r="1.6" /></svg>
-                      <span className={`text-[11px] ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{w}</span>
+                      <span className={`text-micro ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{w}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
           )}
-          <p className="mt-3 text-[12px] text-[var(--text-secondary)] leading-relaxed">
+          <p className="mt-3 text-meta text-[var(--text-secondary)] leading-relaxed">
             Charge creates a Xendit payment for {fmtIdr(total)}. The customer scans the code on this screen and pays
             {xMethod === 'qris' ? ' with any QRIS app' : xMethod === 'va' ? ' by bank virtual account' : xMethod === 'ewallet' ? ` with ${ewallet}` : ' by card'} on
             Xendit&apos;s page; the sale completes by itself when Xendit confirms.
@@ -146,9 +146,9 @@ export function PaymentPanel({
           active={selection?.family === 'cash'}
         >
           <div className="flex items-center gap-2 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 py-2.5">
-            <span className="text-[13px] text-[var(--text-muted)] font-mono">Rp</span>
+            <span className="text-small text-[var(--text-muted)] font-mono">Rp</span>
             <input
-              className="bg-transparent text-[15px] font-mono outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] w-full"
+              className="bg-transparent text-body-lg font-mono outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] w-full"
               placeholder="0"
               inputMode="numeric"
               value={cashTender}
@@ -160,21 +160,21 @@ export function PaymentPanel({
               <button
                 key={v}
                 onClick={() => { onCashTender(String(v)); onSelect({ family: 'cash' }); }}
-                className="h-9 px-3.5 rounded-md border border-[var(--border)] bg-[var(--bg-base)] text-[12.5px] font-mono text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                className="h-9 px-3.5 rounded-md border border-[var(--border)] bg-[var(--bg-base)] text-small font-mono text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
               >
                 {fmtIdr(v)}
               </button>
             ))}
             <button
               onClick={() => { onCashTender(String(total)); onSelect({ family: 'cash' }); }}
-              className="h-9 px-3.5 rounded-md border border-[var(--border)] bg-[var(--bg-base)] text-[12.5px] text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+              className="h-9 px-3.5 rounded-md border border-[var(--border)] bg-[var(--bg-base)] text-small text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
               Exact
             </button>
           </div>
           <div className="flex items-center justify-between mt-3 px-3.5 py-3 border border-[var(--border)] rounded-md bg-[var(--bg-base)]">
-            <span className="text-[13px] text-[var(--text-secondary)]">Change due</span>
-            <span className={`font-mono text-[18px] font-medium ${change < 0 ? 'text-[var(--danger)]' : 'text-[var(--text-primary)]'}`}>
+            <span className="text-small text-[var(--text-secondary)]">Change due</span>
+            <span className={`font-mono text-h2 font-medium ${change < 0 ? 'text-[var(--danger)]' : 'text-[var(--text-primary)]'}`}>
               {change >= 0 ? fmtIdr(change) : `− ${fmtIdr(-change)}`}
             </span>
           </div>
@@ -199,7 +199,7 @@ export function PaymentPanel({
                       on ? 'border-[var(--accent)] bg-[var(--bg-overlay)]' : 'border-[var(--border)] hover:border-[var(--text-muted)]'
                     }`}
                   >
-                    <span className={`text-[12.5px] ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{m.name}</span>
+                    <span className={`text-small ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{m.name}</span>
                     {on && <svg viewBox="0 0 24 24" className="w-4 h-4 text-[var(--text-primary)]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
                   </button>
                 );
@@ -212,13 +212,13 @@ export function PaymentPanel({
       {/* Sticky charge bar */}
       <div className="flex-shrink-0 border-t border-[var(--border-sub)] bg-[var(--bg-surface)] px-4 py-3 flex items-center gap-4">
         <div className="flex-shrink-0">
-          <p className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">Amount due</p>
-          <p className="font-mono text-[20px] font-medium text-[var(--text-primary)] leading-tight">{fmtIdr(total)}</p>
+          <p className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">Amount due</p>
+          <p className="font-mono text-h2 font-medium text-[var(--text-primary)] leading-tight">{fmtIdr(total)}</p>
         </div>
         <button
           onClick={onCharge}
           disabled={!canCharge}
-          className="flex-1 h-[52px] rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[15px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-100"
+          className="flex-1 h-[52px] rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-body-lg font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-100"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>
           {cashShort ? 'Insufficient cash' : selection ? 'Charge' : 'Select a method'}
@@ -242,10 +242,10 @@ function Family({
         <span className="w-10 h-10 flex-shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-primary)]">{icon}</span>
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-2">
-            <span className="text-[13.5px] font-semibold text-[var(--text-primary)]">{name}</span>
-            <span className="text-[9px] uppercase tracking-[0.05em] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]">{tag}</span>
+            <span className="text-body font-semibold text-[var(--text-primary)]">{name}</span>
+            <span className="text-micro uppercase tracking-[0.05em] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]">{tag}</span>
           </span>
-          <span className="block text-[11.5px] text-[var(--text-muted)] mt-0.5 truncate">{desc}</span>
+          <span className="block text-meta text-[var(--text-muted)] mt-0.5 truncate">{desc}</span>
         </span>
         <svg viewBox="0 0 24 24" className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2}><polyline points="6 9 12 15 18 9" /></svg>
       </button>
@@ -256,7 +256,7 @@ function Family({
 
 function SecuredNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-center gap-2 mt-3 text-[11px] text-[var(--text-muted)]">
+    <p className="flex items-center gap-2 mt-3 text-micro text-[var(--text-muted)]">
       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
       {children}
     </p>

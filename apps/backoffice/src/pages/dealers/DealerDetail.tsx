@@ -40,8 +40,8 @@ export function DealerDetail() {
     return () => clearTimeout(t);
   }, [id, q, page]);
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">{error}</p>;
-  if (!dealer) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">{error}</p>;
+  if (!dealer) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   const fee = Number(dealer.feePct);
   const remove = async () => {
@@ -51,11 +51,11 @@ export function DealerDetail() {
 
   return (
     <div>
-      <Link to="/dealers" className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Dealers</Link>
+      <Link to="/dealers" className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Dealers</Link>
       <div className="flex items-start justify-between gap-3 mt-2 mb-4 flex-wrap">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{dealer.name}</h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+          <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{dealer.name}</h1>
+          <p className="text-small text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
             Dealer{dealer.kind ? ` · ${dealer.kind}` : ''} · {[dealer.area, dealer.city].filter(Boolean).join(', ')} · MF POS + catalog · synced {fmtAgo(dealer.lastSyncAt)}
             <StatusPill value={DEALER_STATUS_LABEL[dealer.status]} />
           </p>
@@ -89,7 +89,7 @@ export function DealerDetail() {
                       <td className={`${tdCls} text-[var(--text-muted)] whitespace-nowrap`}>{fmtShowTime(t.occurredAt)}</td>
                       <td className={tdCls}>
                         <p className="text-[var(--text-secondary)]">{itemsLabel(t)}</p>
-                        <p className="text-[10.5px] text-[var(--text-muted)]">{fmtNum(t.itemCount)} item{t.itemCount === 1 ? '' : 's'}</p>
+                        <p className="text-micro text-[var(--text-muted)]">{fmtNum(t.itemCount)} item{t.itemCount === 1 ? '' : 's'}</p>
                       </td>
                       <td className={tdCls}>{t.payment}</td>
                       <td className={`${tdCls} text-[var(--text-secondary)]`}>{t.cashier ?? '—'}</td>
@@ -106,9 +106,9 @@ export function DealerDetail() {
         <div className="space-y-4">
           <Widget title="Payment mix" note="30D">
             <ul className="divide-y divide-[var(--border-sub)]">
-              {dealer.paymentMix.length === 0 && <li className="px-4 py-6 text-center text-[11px] text-[var(--text-faint)]">No sales yet.</li>}
+              {dealer.paymentMix.length === 0 && <li className="px-4 py-6 text-center text-micro text-[var(--text-faint)]">No sales yet.</li>}
               {dealer.paymentMix.map(m => (
-                <li key={m.payment} className="px-4 py-2.5 text-[12px]">
+                <li key={m.payment} className="px-4 py-2.5 text-meta">
                   <div className="flex justify-between">
                     <span className="text-[var(--text-secondary)]">{m.payment}</span>
                     <span className="font-mono">{fmtRpShort(m.amount)}</span>
@@ -121,13 +121,13 @@ export function DealerDetail() {
             </ul>
           </Widget>
           <Widget title="Catalog & stock">
-            <p className="px-4 py-5 text-[11.5px] text-[var(--text-muted)]">Dealer shelf stock sync is not live yet — transactions arrive from the dealer's POS via <span className="font-mono">POST /dealers/:id/transactions</span>.</p>
+            <p className="px-4 py-5 text-meta text-[var(--text-muted)]">Dealer shelf stock sync is not live yet — transactions arrive from the dealer's POS via <span className="font-mono">POST /dealers/:id/transactions</span>.</p>
           </Widget>
         </div>
       </div>
 
-      {dealer.notes && <p className="mt-2 text-[12px] text-[var(--text-muted)] whitespace-pre-line">{dealer.notes}</p>}
-      <button onClick={remove} className="mt-6 text-[11px] text-[var(--text-faint)] hover:text-[var(--danger)]">Delete dealer</button>
+      {dealer.notes && <p className="mt-2 text-meta text-[var(--text-muted)] whitespace-pre-line">{dealer.notes}</p>}
+      <button onClick={remove} className="mt-6 text-micro text-[var(--text-faint)] hover:text-[var(--danger)]">Delete dealer</button>
 
       {editing && <DealerDrawer dealer={dealer} onClose={() => setEditing(false)} onToast={showToast} onSaved={load} />}
     </div>

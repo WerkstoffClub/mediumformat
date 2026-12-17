@@ -78,10 +78,10 @@ function CategoryCountsPanel() {
         {NEWS_CATEGORIES.map(c => (
           <li
             key={c.value}
-            className="flex items-center justify-between px-3.5 py-2.5 text-[12px] border-b border-[var(--border-sub)] last:border-b-0"
+            className="flex items-center justify-between px-3.5 py-2.5 text-meta border-b border-[var(--border-sub)] last:border-b-0"
           >
             <span className="text-[var(--text-primary)]">{c.label}</span>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span className="font-mono text-micro text-[var(--text-muted)]">
               {loading ? '…' : (counts[c.value] ?? 0)}
             </span>
           </li>
@@ -115,7 +115,7 @@ function ArchivesPanel() {
 
   return (
     <Panel title="All archive pages" note={loading ? undefined : `${pages.length} total`}>
-      <table className="w-full border-collapse text-[11px]">
+      <table className="w-full border-collapse text-micro">
         <thead>
           <tr className="bg-[var(--bg-overlay)]">
             {['Title', 'Kind', 'Slug', 'Template', 'Status'].map(h => (
@@ -143,7 +143,7 @@ function ArchivesPanel() {
                 <Link
                   to={`/category-pages/${p.id}/edit`}
                   onClick={e => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-micro font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
                 >
                   Edit
                 </Link>

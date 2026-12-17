@@ -38,7 +38,7 @@ export function AdminLoginPopover() {
                    bg-[var(--surface)] p-6 shadow-[var(--e3)]"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-[var(--ink)]">Staff sign in</h2>
+          <h2 className="text-body-lg font-semibold text-[var(--ink)]">Staff sign in</h2>
           <button
             type="button"
             onClick={closeLogin}
@@ -48,7 +48,7 @@ export function AdminLoginPopover() {
             ✕
           </button>
         </div>
-        <label className="mb-3 block text-[12px]">
+        <label className="mb-3 block text-meta">
           <span className="mb-1 block text-[var(--mute)]">Email</span>
           <input
             type="email" autoComplete="username" value={email}
@@ -56,7 +56,7 @@ export function AdminLoginPopover() {
             className="fld"
           />
         </label>
-        <label className="mb-4 block text-[12px]">
+        <label className="mb-4 block text-meta">
           <span className="mb-1 block text-[var(--mute)]">Password</span>
           <input
             type="password" autoComplete="current-password" value={password}
@@ -65,7 +65,7 @@ export function AdminLoginPopover() {
           />
         </label>
         {loginError && (
-          <p className="mb-3 text-[12px]" style={{ color: 'var(--danger)' }}>{loginError}</p>
+          <p className="mb-3 text-meta" style={{ color: 'var(--danger)' }}>{loginError}</p>
         )}
         <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? 'Signing in…' : 'Sign in'}

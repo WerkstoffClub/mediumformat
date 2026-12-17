@@ -54,7 +54,7 @@ export function GetDetailsButton({ discogsId, artist, title, onApply }: Props) {
         type="button"
         onClick={start}
         disabled={busy}
-        className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--accent-text)] bg-[var(--accent-text)]/10 text-[var(--accent-text)] hover:bg-[var(--accent-text)]/20 disabled:opacity-50 text-[11px] px-2 py-1"
+        className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--accent-text)] bg-[var(--accent-text)]/10 text-[var(--accent-text)] hover:bg-[var(--accent-text)]/20 disabled:opacity-50 text-micro px-2 py-1"
       >
         <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.8}>
           <circle cx="12" cy="12" r="9" />
@@ -64,7 +64,7 @@ export function GetDetailsButton({ discogsId, artist, title, onApply }: Props) {
       </button>
 
       {error && (
-        <span className="text-[10px] text-[var(--danger)] ml-2">{error}</span>
+        <span className="text-micro text-[var(--danger)] ml-2">{error}</span>
       )}
 
       {showLookup && (

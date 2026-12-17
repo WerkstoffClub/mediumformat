@@ -36,20 +36,20 @@ export function LineEditor({ value, onChange }: LineEditorProps) {
   return (
     <div>
       <div className="border border-[var(--border)] rounded-[8px] overflow-visible bg-[var(--bg-surface)]">
-        <table className="w-full border-collapse text-[12px]">
+        <table className="w-full border-collapse text-meta">
           <thead>
             <tr className="bg-[var(--bg-overlay)]">
-              <th className="text-left px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">Item</th>
-              <th className="text-right px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[64px]">Qty</th>
-              <th className="text-right px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Unit cost</th>
-              <th className="text-right px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Line total</th>
+              <th className="text-left px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">Item</th>
+              <th className="text-right px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[64px]">Qty</th>
+              <th className="text-right px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Unit cost</th>
+              <th className="text-right px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Line total</th>
               <th className="border-b border-[var(--border-sub)] w-[32px]" />
             </tr>
           </thead>
           <tbody>
             {value.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-5 text-center text-[11px] text-[var(--text-faint)]">
+                <td colSpan={5} className="px-3 py-5 text-center text-micro text-[var(--text-faint)]">
                   No lines yet — add the first item.
                 </td>
               </tr>
@@ -68,7 +68,7 @@ export function LineEditor({ value, onChange }: LineEditorProps) {
       <button
         type="button"
         onClick={add}
-        className="mt-2 text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+        className="mt-2 text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
       >
         + Add line
       </button>
@@ -90,8 +90,8 @@ function LineRow({
       <td className="px-3 py-2">
         {received ? (
           <>
-            <span className="block text-[12px] text-[var(--text-primary)] truncate py-1" title={line.description}>{line.description}</span>
-            <span className="block text-[10px] text-[var(--text-faint)] font-mono">{line.qtyReceived} received · release fixed</span>
+            <span className="block text-meta text-[var(--text-primary)] truncate py-1" title={line.description}>{line.description}</span>
+            <span className="block text-micro text-[var(--text-faint)] font-mono">{line.qtyReceived} received · release fixed</span>
           </>
         ) : (
           <ReleaseAutocomplete
@@ -109,7 +109,7 @@ function LineRow({
           min={line.qtyReceived || 0}
           value={line.qtyOrdered}
           onChange={e => onChange({ qtyOrdered: Math.max(line.qtyReceived || 0, Number(e.target.value)) })}
-          className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-[12px] outline-none focus:border-[var(--text-muted)]"
+          className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-meta outline-none focus:border-[var(--text-muted)]"
         />
       </td>
       <td className="px-2 py-2">
@@ -119,10 +119,10 @@ function LineRow({
           min={0}
           value={line.unitCostIdr}
           onChange={e => onChange({ unitCostIdr: Number(e.target.value) })}
-          className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-[12px] outline-none focus:border-[var(--text-muted)]"
+          className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-meta outline-none focus:border-[var(--text-muted)]"
         />
       </td>
-      <td className="px-3 py-2 text-right font-mono text-[12px] text-[var(--text-primary)] whitespace-nowrap">
+      <td className="px-3 py-2 text-right font-mono text-meta text-[var(--text-primary)] whitespace-nowrap">
         {fmtIdr(line.totalIdr)}
       </td>
       <td className="px-2 py-2 text-center">
@@ -200,16 +200,16 @@ function ReleaseAutocomplete({
           onFreeText(e.target.value);
         }}
         onFocus={() => setOpen(true)}
-        className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-[12px] outline-none focus:border-[var(--text-muted)]"
+        className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-meta outline-none focus:border-[var(--text-muted)]"
       />
       {releaseId && (
-        <span className="block text-[10px] text-[var(--text-faint)] mt-0.5 font-mono truncate">
+        <span className="block text-micro text-[var(--text-faint)] mt-0.5 font-mono truncate">
           Linked to release · {releaseId.slice(0, 8)}
         </span>
       )}
       {open && (releases.length > 0 || loading) && (
         <div className="absolute z-30 top-full left-0 right-0 mt-1 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] shadow-[0_6px_20px_rgba(0,0,0,.5)] overflow-hidden max-h-[240px] overflow-y-auto">
-          {loading && <p className="px-3 py-2 text-[11px] text-[var(--text-faint)]">Searching…</p>}
+          {loading && <p className="px-3 py-2 text-micro text-[var(--text-faint)]">Searching…</p>}
           {!loading && releases.map(r => (
             <button
               key={r.id}
@@ -221,13 +221,13 @@ function ReleaseAutocomplete({
                 onPick({ description: desc, releaseId: r.id });
                 setOpen(false);
               }}
-              className="w-full text-left px-3 py-2 text-[12px] hover:bg-[var(--bg-hover)] flex items-center justify-between gap-2"
+              className="w-full text-left px-3 py-2 text-meta hover:bg-[var(--bg-hover)] flex items-center justify-between gap-2"
             >
               <span className="min-w-0 truncate">
                 <span className="text-[var(--text-primary)]">{r.artist}</span>
                 <span className="text-[var(--text-muted)]"> — {r.title}</span>
               </span>
-              <span className="font-mono text-[10px] text-[var(--text-faint)] whitespace-nowrap">{r.catNumber || '—'}</span>
+              <span className="font-mono text-micro text-[var(--text-faint)] whitespace-nowrap">{r.catNumber || '—'}</span>
             </button>
           ))}
         </div>

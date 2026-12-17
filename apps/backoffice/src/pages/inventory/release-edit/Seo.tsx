@@ -14,12 +14,12 @@ export function Seo({ value, onChange, aiBusy, runAi }: Props) {
       <div className="space-y-3.5">
         <Field label="URL slug" htmlFor="slug">
           <div className="flex items-center bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] focus-within:border-[var(--accent)]">
-            <span className="pl-3 text-[12px] text-[var(--text-muted)] font-mono whitespace-nowrap">
+            <span className="pl-3 text-meta text-[var(--text-muted)] font-mono whitespace-nowrap">
               /release/
             </span>
             <input
               id="slug"
-              className="w-full bg-transparent px-2 py-[9px] text-[13px] text-[var(--text-primary)] outline-none"
+              className="w-full bg-transparent px-2 py-[9px] text-small text-[var(--text-primary)] outline-none"
               value={value.slug ?? ''}
               onChange={(e) => onChange({ slug: e.target.value })}
               placeholder="artist-title"

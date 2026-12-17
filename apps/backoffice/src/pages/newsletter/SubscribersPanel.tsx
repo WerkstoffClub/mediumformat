@@ -10,8 +10,8 @@ import { SOURCE_LABEL, td, th, useDebounced, type ToastFn } from './shared';
 const LIMIT = 25;
 const SOURCES = Object.keys(SOURCE_LABEL) as NewsletterSource[];
 
-const ctl = 'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none';
-const btnSec = 'text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap';
+const ctl = 'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none';
+const btnSec = 'text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap';
 
 /** "+62 812-3456-7890" from stored E.164 digits. */
 export const fmtPhone = (p: string | null | undefined) => {
@@ -29,7 +29,7 @@ export const initials = (s: Pick<Subscriber, 'name' | 'email' | 'phone'>) =>
 
 export function Avatar({ s }: { s: Pick<Subscriber, 'name' | 'email' | 'phone'> }) {
   return (
-    <span className="w-[30px] h-[30px] rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] flex items-center justify-center flex-shrink-0">
+    <span className="w-[30px] h-[30px] rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] text-micro font-medium text-[var(--text-secondary)] flex items-center justify-center flex-shrink-0">
       {initials(s)}
     </span>
   );
@@ -40,7 +40,7 @@ function ChannelChip({ on, has, children }: { on: boolean; has: boolean; childre
   return (
     <span
       title={on ? 'Opted in' : has ? 'Not opted in' : 'No address'}
-      className={`inline-flex text-[10.5px] px-1.5 py-0.5 rounded-full border ${on
+      className={`inline-flex text-micro px-1.5 py-0.5 rounded-full border ${on
         ? 'bg-[var(--accent)] text-[var(--accent-text)] border-[var(--accent)]'
         : has ? 'border-[var(--border)] text-[var(--text-secondary)]' : 'border-[var(--border-sub)] text-[var(--text-faint)] line-through'}`}
     >
@@ -182,7 +182,7 @@ export function SubscribersPanel({ reloadKey, onOpen, onChanged, onToast }: Prop
                     <div className="min-w-0">
                       <div className="text-[var(--text-primary)] truncate">{contactLabel(s)}</div>
                       {[s.name && s.email, (s.name || s.email) && fmtPhone(s.phone)].filter(Boolean).length > 0 && (
-                        <div className="text-[11px] text-[var(--text-muted)] truncate [font-variant-numeric:tabular-nums]">
+                        <div className="text-micro text-[var(--text-muted)] truncate [font-variant-numeric:tabular-nums]">
                           {[s.name && s.email, (s.name || s.email) && fmtPhone(s.phone)].filter(Boolean).join(' · ')}
                         </div>
                       )}
@@ -194,7 +194,7 @@ export function SubscribersPanel({ reloadKey, onOpen, onChanged, onToast }: Prop
                   <ChannelChip on={!!s.phone && s.waOptIn && !s.unsubscribedAt} has={!!s.phone}>WA</ChannelChip>
                 </td>
                 <td className={td}>
-                  <span className="inline-flex text-[11px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+                  <span className="inline-flex text-micro px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
                     {SOURCE_LABEL[s.source]}
                   </span>
                 </td>
@@ -202,21 +202,21 @@ export function SubscribersPanel({ reloadKey, onOpen, onChanged, onToast }: Prop
                   {s.tags.length === 0 ? <span className="text-[var(--text-faint)]">—</span> : (
                     <div className="flex flex-wrap gap-1">
                       {s.tags.map(t => (
-                        <span key={t} className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-secondary)] whitespace-nowrap">{t}</span>
+                        <span key={t} className="text-micro px-1.5 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-secondary)] whitespace-nowrap">{t}</span>
                       ))}
                     </div>
                   )}
                 </td>
-                <td className={`${td} text-[12px] text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{fmtDate(s.subscribedAt)}</td>
+                <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{fmtDate(s.subscribedAt)}</td>
                 <td className={td}><StatusPill value={s.unsubscribedAt ? 'Unsubscribed' : 'Active'} /></td>
                 <td className={`${td} text-right whitespace-nowrap`} onClick={e => e.stopPropagation()}>
                   {!s.unsubscribedAt && (
                     <>
-                      <button onClick={() => onUnsub(s)} className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Unsubscribe</button>
+                      <button onClick={() => onUnsub(s)} className="text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)]">Unsubscribe</button>
                       <span className="text-[var(--text-faint)] mx-1.5">·</span>
                     </>
                   )}
-                  <button onClick={() => onDelete(s)} className="text-[11px] text-[var(--danger)] hover:opacity-80">Delete</button>
+                  <button onClick={() => onDelete(s)} className="text-micro text-[var(--danger)] hover:opacity-80">Delete</button>
                 </td>
               </tr>
             ))}

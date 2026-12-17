@@ -66,7 +66,7 @@ export function WebOrders({ embedded = false, onChanged }: { embedded?: boolean;
   return (
     <div>
       {embedded
-        ? <p className="text-[12px] text-[var(--text-muted)] -mt-1 mb-3">Placed on the storefront · paid online with Xendit, or by transfer or QRIS — confirm or cancel (void) them here.</p>
+        ? <p className="text-meta text-[var(--text-muted)] -mt-1 mb-3">Placed on the storefront · paid online with Xendit, or by transfer or QRIS — confirm or cancel (void) them here.</p>
         : <PageHeader title="Website" sub="Placed on the storefront · paid online with Xendit, or by transfer or QRIS and confirmed here" />}
 
       <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -77,7 +77,7 @@ export function WebOrders({ embedded = false, onChanged }: { embedded?: boolean;
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => { setFilter(f.key); setPage(1); setOpen(null); }}
-              className={`text-[12px] font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
+              className={`text-meta font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
                 filter === f.key ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
               }`}
             >
@@ -89,7 +89,7 @@ export function WebOrders({ embedded = false, onChanged }: { embedded?: boolean;
         <SearchBox value={q} onChange={v => { setQ(v); setPage(1); }} placeholder="Order #, name, email, phone…" />
       </div>
 
-      {error && <p role="alert" className="mb-3 text-[12px] px-3 py-2 rounded-md bg-[var(--danger-t)] text-[var(--danger)]">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-meta px-3 py-2 rounded-md bg-[var(--danger-t)] text-[var(--danger)]">{error}</p>}
 
       <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-x-auto">
         <table className="w-full border-collapse min-w-[760px]">
@@ -118,8 +118,8 @@ export function WebOrders({ embedded = false, onChanged }: { embedded?: boolean;
                   <td className={tdCls}>{o.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'}</td>
                   <td className={tdCls}>
                     <StatusPill value={WEB_ORDER_STATUS_LABEL[o.status]} />
-                    {o.paidTwice && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid twice?</span>}
-                    {o.status === 'CANCELLED' && o.paidAt && !o.paidTwice && <span className="ml-2 text-[11px] font-semibold text-[var(--danger)]">Paid after cancel</span>}
+                    {o.paidTwice && <span className="ml-2 text-micro font-semibold text-[var(--danger)]">Paid twice?</span>}
+                    {o.status === 'CANCELLED' && o.paidAt && !o.paidTwice && <span className="ml-2 text-micro font-semibold text-[var(--danger)]">Paid after cancel</span>}
                   </td>
                 </tr>
                 {open === o.id && <OrderDetailRow order={o} busy={busy === o.id} onMove={s => move(o, s)} />}
@@ -147,9 +147,9 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
   return (
     <tr className="border-b border-[var(--border-sub)] bg-[var(--bg-base)]">
       <td colSpan={7} className="px-3.5 py-4">
-        <div className="grid grid-cols-3 gap-6 max-md:grid-cols-1 text-[12px]">
+        <div className="grid grid-cols-3 gap-6 max-md:grid-cols-1 text-meta">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">Contact</span>
+            <span className="text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">Contact</span>
             <span className="text-[var(--text-primary)]">{o.customerName}</span>
             {o.email && <a className="text-[var(--text-secondary)] hover:underline" href={`mailto:${o.email}`}>{o.email}</a>}
             {o.phone && <a className="text-[var(--text-secondary)] hover:underline" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">{o.phone} · WhatsApp</a>}
@@ -157,12 +157,12 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
             <span className="text-[var(--text-muted)]">via {o.channel}</span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">{o.fulfilment === 'PICKUP' ? 'Pick up in store' : 'Deliver to'}</span>
+            <span className="text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">{o.fulfilment === 'PICKUP' ? 'Pick up in store' : 'Deliver to'}</span>
             {o.fulfilment === 'DELIVERY' && <span className="text-[var(--text-secondary)] whitespace-pre-line">{[o.address, [o.city, o.postalCode].filter(Boolean).join(' ')].filter(Boolean).join('\n')}</span>}
             {o.notes && <span className="text-[var(--text-muted)] italic">“{o.notes}”</span>}
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">Items</span>
+            <span className="text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold">Items</span>
             {o.lines.map(l => (
               <div key={l.id} className="flex justify-between gap-3">
                 <span className="text-[var(--text-secondary)] truncate">{l.artist} — {l.title}{l.qty > 1 ? ` × ${l.qty}` : ''}</span>
@@ -174,17 +174,17 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
             <div className="flex justify-between border-t border-[var(--border-sub)] pt-1.5 font-semibold text-[var(--text-primary)]"><span>Total</span><span className="font-mono">{fmtIdr(o.totalIdr)}</span></div>
           </div>
         </div>
-        {pay && <p className={`mt-4 text-[12px] px-3 py-2 rounded-md ${SUMMARY_TONE[pay.tone]}`}>{pay.text}</p>}
+        {pay && <p className={`mt-4 text-meta px-3 py-2 rounded-md ${SUMMARY_TONE[pay.tone]}`}>{pay.text}</p>}
         <div className="flex gap-2 mt-4 justify-end items-center flex-wrap">
-          <Link to={`/orders/${o.id}`} className="text-[12px] text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)] mr-auto">Open order →</Link>
+          <Link to={`/orders/${o.id}`} className="text-meta text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)] mr-auto">Open order →</Link>
           {NEXT[o.status].map(s => (
               <button
                 key={s}
                 disabled={busy}
                 onClick={() => onMove(s)}
                 className={s === 'CANCELLED'
-                  ? 'text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:bg-[var(--danger-t)] disabled:opacity-50'
-                  : 'text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50 hover:opacity-90'}
+                  ? 'text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:bg-[var(--danger-t)] disabled:opacity-50'
+                  : 'text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50 hover:opacity-90'}
               >
                 {ACTION_LABEL[s]}
               </button>

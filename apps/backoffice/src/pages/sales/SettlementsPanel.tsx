@@ -42,10 +42,10 @@ export function SettlementsPanel() {
       {/* Outstanding banner — the one number that matters here, sized to lead */}
       <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-5 py-4 flex items-baseline justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Outstanding payouts</p>
-          <p className="font-mono text-[28px] font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2">{fmtIdr(outstanding)}</p>
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">Outstanding payouts</p>
+          <p className="font-mono text-kpi font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2">{fmtIdr(outstanding)}</p>
         </div>
-        <p className="text-[12px] text-[var(--text-muted)]">
+        <p className="text-meta text-[var(--text-muted)]">
           {unpaidTotal} order{unpaidTotal === 1 ? '' : 's'} awaiting settlement across {byChannel.length} channel{byChannel.length === 1 ? '' : 's'}
         </p>
       </div>
@@ -54,16 +54,16 @@ export function SettlementsPanel() {
       <Panel title="Awaiting payout by channel" note={byChannel.length ? `${byChannel.length} channels` : undefined}>
         <div className="p-4 space-y-3.5">
           {byChannel.length === 0 && (
-            <p className="text-[11px] text-[var(--text-faint)]">Nothing outstanding — every marketplace order is settled.</p>
+            <p className="text-micro text-[var(--text-faint)]">Nothing outstanding — every marketplace order is settled.</p>
           )}
           {byChannel.map(([tag, g]) => (
             <div key={tag}>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-primary)]">
+                <span className="inline-flex items-center gap-1.5 text-meta text-[var(--text-primary)]">
                   <span className="w-2 h-2 rounded-full" style={{ background: channelColor(tag) }} />{channelLabel(tag)}
-                  <span className="text-[10px] text-[var(--text-muted)]">· {g.count} order{g.count === 1 ? '' : 's'}</span>
+                  <span className="text-micro text-[var(--text-muted)]">· {g.count} order{g.count === 1 ? '' : 's'}</span>
                 </span>
-                <span className="font-mono text-[12px] text-[var(--text-primary)]">{fmtIdr(g.sum)}</span>
+                <span className="font-mono text-meta text-[var(--text-primary)]">{fmtIdr(g.sum)}</span>
               </div>
               <span className="block h-[6px] rounded-full bg-[var(--neutral-t)] overflow-hidden">
                 <span className="block h-full rounded-full" style={{ width: `${(g.sum / chMax) * 100}%`, background: channelColor(tag) }} />

@@ -72,21 +72,21 @@ export function Newsletter() {
               onClick={onSync}
               disabled={syncing}
               title="Add back-office + DealPOS customers to the list"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-small font-medium px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-50"
             >
               {syncing ? 'Syncing…' : 'Sync customers'}
             </button>
             <a
               href={exportSubscribersCsvUrl()}
               download
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-small font-medium px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
               Export
             </a>
             <button
               onClick={() => setCampaignSel('new')}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1.5 text-small font-semibold px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] hover:opacity-90 transition-opacity"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               New campaign
@@ -98,7 +98,7 @@ export function Newsletter() {
       {toast && (
         <div
           role="status"
-          className={`mb-3 text-[12px] px-3 py-2 rounded-[6px] border ${
+          className={`mb-3 text-meta px-3 py-2 rounded-[6px] border ${
             toast.kind === 'ok'
               ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]'
               : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
@@ -178,7 +178,7 @@ function RecentSubscribers({ rows, newThisMonth, onOpen }: {
 }) {
   return (
     <Widget title="Recent subscribers" note={newThisMonth != null ? `this month · ${fmtN(newThisMonth)}` : undefined}>
-      {rows.length === 0 && <p className="px-4 py-6 text-center text-[12px] text-[var(--text-faint)]">No subscribers yet.</p>}
+      {rows.length === 0 && <p className="px-4 py-6 text-center text-meta text-[var(--text-faint)]">No subscribers yet.</p>}
       {rows.map((s, i) => (
         <button
           key={s.id}
@@ -187,10 +187,10 @@ function RecentSubscribers({ rows, newThisMonth, onOpen }: {
         >
           <Avatar s={s} />
           <span className="flex-1 min-w-0">
-            <span className="block text-[13px] text-[var(--text-primary)] truncate">{contactLabel(s)}</span>
-            <span className="block text-[11px] text-[var(--text-muted)] truncate">{s.email ?? fmtPhone(s.phone)}</span>
+            <span className="block text-small text-[var(--text-primary)] truncate">{contactLabel(s)}</span>
+            <span className="block text-micro text-[var(--text-muted)] truncate">{s.email ?? fmtPhone(s.phone)}</span>
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">{SOURCE_LABEL[s.source]}</span>
+          <span className="text-micro px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">{SOURCE_LABEL[s.source]}</span>
         </button>
       ))}
     </Widget>
@@ -202,16 +202,16 @@ function ListSources({ summary }: { summary: SubscriberSummary | null }) {
   return (
     <Widget title="List sources" note="all-time share">
       <div className="p-4 flex flex-col gap-[11px]">
-        {(!summary || total === 0) && <p className="text-[12px] text-[var(--text-faint)] text-center py-2">No data yet.</p>}
+        {(!summary || total === 0) && <p className="text-meta text-[var(--text-faint)] text-center py-2">No data yet.</p>}
         {summary && total > 0 && summary.bySource.map((g, i) => {
           const pct = Math.round((g.count / total) * 100);
           return (
             <div key={g.source} className="flex items-center gap-2.5">
-              <span className="text-[12px] text-[var(--text-secondary)] w-[82px] flex-shrink-0">{SOURCE_LABEL[g.source]}</span>
+              <span className="text-meta text-[var(--text-secondary)] w-[82px] flex-shrink-0">{SOURCE_LABEL[g.source]}</span>
               <div className="flex-1 h-1.5 bg-[var(--bg-overlay)] rounded-full overflow-hidden">
                 <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${pct}%`, opacity: i === 0 ? 0.9 : i === 1 ? 0.45 : 0.25 }} />
               </div>
-              <span className="font-mono text-[11px] text-[var(--text-muted)] w-8 text-right">{pct}%</span>
+              <span className="font-mono text-micro text-[var(--text-muted)] w-8 text-right">{pct}%</span>
             </div>
           );
         })}

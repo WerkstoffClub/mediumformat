@@ -14,7 +14,7 @@ export function AdminBar() {
     <div
       className="fixed left-1/2 z-[205] flex -translate-x-1/2 items-center gap-3
                  border border-[var(--hairline)] bg-[var(--surface)] px-4 py-2
-                 text-[13px] text-[var(--ink)] shadow-[var(--e2)]
+                 text-small text-[var(--ink)] shadow-[var(--e2)]
                  bottom-[calc(var(--player-h)_+_16px)] rounded-[var(--r-pill)]"
       role="region"
       aria-label="Admin controls"
@@ -25,7 +25,7 @@ export function AdminBar() {
         type="button"
         onClick={toggleEdit}
         aria-pressed={editMode}
-        className={`rounded-[var(--r-pill)] px-3 py-1 text-[12px] font-medium transition-colors ${
+        className={`rounded-[var(--r-pill)] px-3 py-1 text-meta font-medium transition-colors ${
           editMode
             ? 'bg-[var(--accent)] text-[var(--accent-text)]'
             : 'border border-[var(--hairline)] text-[var(--body)] hover:border-[var(--mute)] hover:text-[var(--ink)]'
@@ -36,7 +36,7 @@ export function AdminBar() {
       <button
         type="button"
         onClick={signOut}
-        className="text-[12px] text-[var(--mute)] transition-colors hover:text-[var(--ink)]"
+        className="text-meta text-[var(--mute)] transition-colors hover:text-[var(--ink)]"
       >
         Sign out
       </button>

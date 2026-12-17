@@ -14,7 +14,7 @@ const SUBS: Record<InvTab, string> = {
   locations: 'Stores, storage and events — where stock lives and where you sell',
 };
 
-const btnSec = 'inline-flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors';
+const btnSec = 'inline-flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors';
 const ico = 'w-3.5 h-3.5';
 
 function toCsv(rows: Release[]): string {
@@ -83,7 +83,7 @@ export function Inventory() {
             )}
             <Link
               to="/inventory/new"
-              className="inline-flex items-center gap-[7px] px-4 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[14px] leading-5 font-medium hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-[7px] px-4 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-body leading-5 font-medium hover:opacity-90 transition-opacity"
             >
               <svg viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               Add release

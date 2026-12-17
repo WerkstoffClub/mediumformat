@@ -61,7 +61,7 @@ export function StockLocation({ value, onChange }: SectionProps) {
               id="weight"
               type="number"
               min={0}
-              className="w-full bg-transparent px-3 py-[9px] text-[13px] font-mono text-[var(--text-primary)] outline-none"
+              className="w-full bg-transparent px-3 py-[9px] text-small font-mono text-[var(--text-primary)] outline-none"
               value={value.weightG ?? ''}
               onChange={(e) =>
                 onChange({ weightG: e.target.value === '' ? null : Number(e.target.value) })
@@ -69,7 +69,7 @@ export function StockLocation({ value, onChange }: SectionProps) {
               placeholder="format default"
               aria-label="Packed weight in grams"
             />
-            <span className="pr-3 text-[12px] text-[var(--text-muted)]">g</span>
+            <span className="pr-3 text-meta text-[var(--text-muted)]">g</span>
           </div>
         </Field>
         <Field label="Dimensions (L × W × H)">
@@ -87,15 +87,15 @@ export function StockLocation({ value, onChange }: SectionProps) {
                   placeholder={axis.toUpperCase()}
                   aria-label={`${axis.toUpperCase()} in millimetres`}
                 />
-                {i < 2 && <span className="text-[var(--text-muted)] text-[12px]">×</span>}
+                {i < 2 && <span className="text-[var(--text-muted)] text-meta">×</span>}
               </div>
             ))}
-            <span className="pl-1 text-[12px] text-[var(--text-muted)]">mm</span>
+            <span className="pl-1 text-meta text-[var(--text-muted)]">mm</span>
           </div>
         </Field>
       </div>
 
-      <p className="text-[11px] text-[var(--text-muted)] mt-3">
+      <p className="text-micro text-[var(--text-muted)] mt-3">
         Packed weight (one unit, with its mailer) prices delivery at checkout. Leave it empty to use
         the format&rsquo;s weight from the shop settings; merch needs its own. Dimensions are not
         saved yet. While DealPOS is in use, its sync overwrites stock; per-location allocation arrives

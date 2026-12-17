@@ -222,7 +222,7 @@ export function BarcodeLabelModal({ release, onClose }: { release: LabelRelease;
     if (html && !problem) printLabels(html, copies, `Label — ${data.code}`);
   };
 
-  const btn = 'px-[14px] py-[9px] rounded-[6px] text-[13px] font-medium';
+  const btn = 'px-[14px] py-[9px] rounded-[6px] text-small font-medium';
   return (
     <ModalShell
       title="Item label"
@@ -231,7 +231,7 @@ export function BarcodeLabelModal({ release, onClose }: { release: LabelRelease;
       widthClass="max-w-[380px]"
       footer={
         <>
-          <label className="mr-auto flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+          <label className="mr-auto flex items-center gap-2 text-meta text-[var(--text-muted)]">
             Copies
             <input
               type="number"
@@ -239,7 +239,7 @@ export function BarcodeLabelModal({ release, onClose }: { release: LabelRelease;
               max={50}
               value={copies}
               onChange={e => setCopies(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-              className="w-[56px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-2 py-[6px] text-[13px] text-[var(--text-primary)] font-mono"
+              className="w-[56px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-2 py-[6px] text-small text-[var(--text-primary)] font-mono"
             />
           </label>
           <button type="button" onClick={onClose} className={`${btn} border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]`}>Close</button>
@@ -250,7 +250,7 @@ export function BarcodeLabelModal({ release, onClose }: { release: LabelRelease;
       }
     >
       {problem ? (
-        <p className="text-[13px] text-[var(--text-secondary)] py-6 text-center">{problem}</p>
+        <p className="text-small text-[var(--text-secondary)] py-6 text-center">{problem}</p>
       ) : (
         bars && (
           <div className="flex justify-center">
@@ -263,9 +263,9 @@ export function BarcodeLabelModal({ release, onClose }: { release: LabelRelease;
           </div>
         )
       )}
-      <p className="mt-3 text-[11px] text-[var(--text-muted)] text-center">{source}</p>
+      <p className="mt-3 text-micro text-[var(--text-muted)] text-center">{source}</p>
       {tooDense && (
-        <p className="mt-1.5 text-[11px] text-[var(--warning)] text-center">Long code: the barcode had to be narrowed below one printer dot per bar and may not scan. Use a shorter DealPOS code.</p>
+        <p className="mt-1.5 text-micro text-[var(--warning)] text-center">Long code: the barcode had to be narrowed below one printer dot per bar and may not scan. Use a shorter DealPOS code.</p>
       )}
     </ModalShell>
   );

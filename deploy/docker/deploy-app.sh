@@ -149,7 +149,7 @@ else
 fi
 
 echo ">> [6/6] docker compose up -d --build (first build takes a few minutes)"
-"${SSH[@]}" "cd '${STACK_DIR}' && (docker network inspect dd-ecosystem >/dev/null 2>&1 || docker network create dd-ecosystem >/dev/null) && docker compose up -d --build && docker compose ps --format 'table {{.Name}}\t{{.Status}}'"
+"${SSH[@]}" "cd '${STACK_DIR}' && docker compose up -d --build && docker compose ps --format 'table {{.Name}}\t{{.Status}}'"
 
 # The Caddyfile is a single-file bind mount and Caddy's admin API is off, so the
 # running container keeps the old file until it restarts.

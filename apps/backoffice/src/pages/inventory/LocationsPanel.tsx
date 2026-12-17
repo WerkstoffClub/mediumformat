@@ -80,8 +80,8 @@ function toPayload(f: FormState): LocationInput {
 }
 
 const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] transition-colors placeholder:text-[var(--text-muted)]';
-const labelCls = 'block text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-small text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] transition-colors placeholder:text-[var(--text-muted)]';
+const labelCls = 'block text-micro font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5';
 
 function KindIcon({ kind }: { kind: LocationKind }) {
   return (
@@ -95,8 +95,8 @@ function Fig({ k, v, warn }: { k: string; v: number | string; warn?: boolean }) 
   const isWarn = warn && typeof v === 'number' && v > 0;
   return (
     <div className="flex-1 min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">{k}</p>
-      <p className={`font-mono text-[16px] font-medium mt-0.5 truncate ${isWarn ? 'text-[var(--warning)]' : 'text-[var(--text-primary)]'}`}>{v}</p>
+      <p className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">{k}</p>
+      <p className={`font-mono text-body-lg font-medium mt-0.5 truncate ${isWarn ? 'text-[var(--warning)]' : 'text-[var(--text-primary)]'}`}>{v}</p>
     </div>
   );
 }
@@ -164,16 +164,16 @@ export function LocationsPanel() {
 
   return (
     <div>
-      {notice && <div className="mb-3.5 text-[11px] text-[var(--success)] border border-[var(--success)] rounded-[6px] px-3 py-2 bg-[var(--success-t)]">{notice}</div>}
-      {error && <div className="mb-3.5 text-[11px] text-[var(--danger)] border border-[var(--danger)] rounded-[6px] px-3 py-2 bg-[var(--danger-t)]">{error}</div>}
+      {notice && <div className="mb-3.5 text-micro text-[var(--success)] border border-[var(--success)] rounded-[6px] px-3 py-2 bg-[var(--success-t)]">{notice}</div>}
+      {error && <div className="mb-3.5 text-micro text-[var(--danger)] border border-[var(--danger)] rounded-[6px] px-3 py-2 bg-[var(--danger-t)]">{error}</div>}
 
       <div className="flex items-center justify-between gap-3 mb-3.5">
-        <p className="text-[12px] text-[var(--text-muted)]">
+        <p className="text-meta text-[var(--text-muted)]">
           {loading ? 'Loading…' : `${locations.length} location${locations.length === 1 ? '' : 's'}${eventCount ? ` · ${eventCount} event${eventCount === 1 ? '' : 's'}` : ''}`}
         </p>
         <button
           onClick={openNew}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-medium hover:opacity-90 transition-opacity"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 transition-opacity"
         >
           <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
           Add location
@@ -191,11 +191,11 @@ export function LocationsPanel() {
                 <KindIcon kind={l.kind} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Link to={`/inventory/locations/${l.id}`} className="text-[14px] font-semibold text-[var(--text-primary)] truncate hover:underline">{l.name}</Link>
-                    {!l.active && <span className="text-[9px] uppercase tracking-[0.05em] px-1.5 py-px rounded-[4px] border border-[var(--border)] text-[var(--text-muted)]">Inactive</span>}
+                    <Link to={`/inventory/locations/${l.id}`} className="text-body font-semibold text-[var(--text-primary)] truncate hover:underline">{l.name}</Link>
+                    {!l.active && <span className="text-micro uppercase tracking-[0.05em] px-1.5 py-px rounded-[4px] border border-[var(--border)] text-[var(--text-muted)]">Inactive</span>}
                   </div>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">{subtitle || '—'}</p>
-                  <span className="inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">{KIND_META[l.kind].label}</span>
+                  <p className="text-micro text-[var(--text-muted)] mt-0.5 truncate">{subtitle || '—'}</p>
+                  <span className="inline-block mt-1.5 text-micro px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">{KIND_META[l.kind].label}</span>
                 </div>
                 <button
                   onClick={() => setRemoving(l)}
@@ -218,7 +218,7 @@ export function LocationsPanel() {
               {l.shelves.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {l.shelves.map(s => (
-                    <span key={s} className="font-mono text-[10px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)]">{s}</span>
+                    <span key={s} className="font-mono text-micro px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)]">{s}</span>
                   ))}
                 </div>
               )}
@@ -226,19 +226,19 @@ export function LocationsPanel() {
               <div className="flex items-center gap-2 mt-auto pt-1">
                 <button
                   onClick={() => navigate(`/inventory/locations/${l.id}`)}
-                  className="text-[12px] px-2.5 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] hover:opacity-90 transition-opacity"
+                  className="text-meta px-2.5 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] hover:opacity-90 transition-opacity"
                 >
                   Open
                 </button>
                 <button
                   onClick={() => setMoving(l)}
-                  className="text-[12px] px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+                  className="text-meta px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
                 >
                   Move stock
                 </button>
                 <button
                   onClick={() => openEdit(l)}
-                  className="text-[12px] px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+                  className="text-meta px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
                 >
                   Edit
                 </button>
@@ -253,7 +253,7 @@ export function LocationsPanel() {
             className="min-h-[180px] rounded-[8px] border border-dashed border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors flex flex-col items-center justify-center gap-2"
           >
             <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            <span className="text-[12px] font-medium">Add a location</span>
+            <span className="text-meta font-medium">Add a location</span>
           </button>
         )}
       </div>
@@ -266,7 +266,7 @@ export function LocationsPanel() {
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
-              <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{editing === 'new' ? 'Add location' : 'Edit location'}</h3>
+              <h3 className="text-body-lg font-semibold text-[var(--text-primary)]">{editing === 'new' ? 'Add location' : 'Edit location'}</h3>
               <button onClick={close} aria-label="Close" className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]">
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
               </button>
@@ -359,7 +359,7 @@ export function LocationsPanel() {
                   ))}
                   <button
                     onClick={() => set('shelves', [...form.shelves, ''])}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-[6px] border border-dashed border-[var(--border)] text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-[6px] border border-dashed border-[var(--border)] text-meta font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
                   >
                     <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                     Add shelf
@@ -369,8 +369,8 @@ export function LocationsPanel() {
             </div>
 
             <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--border)]">
-              <button onClick={close} className="px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors">Cancel</button>
-              <button onClick={save} disabled={saving} className="px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-opacity">
+              <button onClick={close} className="px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors">Cancel</button>
+              <button onClick={save} disabled={saving} className="px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 disabled:opacity-50 transition-opacity">
                 {saving ? 'Saving…' : 'Save location'}
               </button>
             </div>
@@ -392,14 +392,14 @@ export function LocationsPanel() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={() => setRemoving(null)}>
           <div className="w-full max-w-[400px] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,.7)]" onClick={e => e.stopPropagation()}>
             <div className="px-5 py-4">
-              <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Remove location?</h3>
-              <p className="text-[12.5px] text-[var(--text-secondary)] mt-2 leading-relaxed">
+              <h3 className="text-body-lg font-semibold text-[var(--text-primary)]">Remove location?</h3>
+              <p className="text-small text-[var(--text-secondary)] mt-2 leading-relaxed">
                 Remove <b className="text-[var(--text-primary)]">{removing.name}</b>? This only deletes the location record. A location that holds stock or has moves or sales on record can't be removed; set it inactive instead. It can't be undone.
               </p>
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--border)]">
-              <button onClick={() => setRemoving(null)} className="px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors">Cancel</button>
-              <button onClick={confirmRemove} className="px-4 py-2 rounded-[6px] border border-[var(--danger)] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--danger-t)] transition-colors">Remove location</button>
+              <button onClick={() => setRemoving(null)} className="px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors">Cancel</button>
+              <button onClick={confirmRemove} className="px-4 py-2 rounded-[6px] border border-[var(--danger)] text-small font-medium text-[var(--danger)] hover:bg-[var(--danger-t)] transition-colors">Remove location</button>
             </div>
           </div>
         </div>

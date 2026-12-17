@@ -75,8 +75,8 @@ export function LocationDetail() {
     return { labels: d.map(x => short(x.date)), series, every: Math.max(1, Math.ceil(d.length / 10)) };
   }, [report]);
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">{error}</p>;
-  if (!loc) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">{error}</p>;
+  if (!loc) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   const s = report?.sales;
   const consignment = loc.kind === 'CONSIGNMENT';
@@ -87,11 +87,11 @@ export function LocationDetail() {
 
   return (
     <div>
-      <Link to="/inventory?tab=locations" className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Locations</Link>
+      <Link to="/inventory?tab=locations" className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Locations</Link>
       <div className="flex items-start justify-between gap-3 mt-2 mb-4 flex-wrap">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{loc.name}</h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+          <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{loc.name}</h1>
+          <p className="text-small text-[var(--text-muted)] mt-0.5">
             {[KIND_LABEL[loc.kind], loc.address, isEvent ? formatDateRange(loc.startDate, loc.endDate) : null,
               consignment && loc.commissionPct ? `commission ${fmtPct((loc.commissionPct ?? 0) / 100)}` : null,
               !loc.active ? 'inactive' : null].filter(Boolean).join(' · ')}
@@ -107,11 +107,11 @@ export function LocationDetail() {
       <div className="flex gap-1.5 mb-3.5 flex-wrap" role="tablist" aria-label="Period">
         {ranges.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={range === k} onClick={() => setRange(k)}
-            className={`text-[13px] font-medium px-3 py-1 min-h-[28px] rounded-full border transition-colors ${range === k ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'}`}>
+            className={`text-small font-medium px-3 py-1 min-h-[28px] rounded-full border transition-colors ${range === k ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'}`}>
             {label}
           </button>
         ))}
-        {report && <span className="ml-auto self-center font-mono text-[11px] text-[var(--text-muted)]">{formatDateRange(report.range.from, report.range.to)}</span>}
+        {report && <span className="ml-auto self-center font-mono text-micro text-[var(--text-muted)]">{formatDateRange(report.range.from, report.range.to)}</span>}
       </div>
 
       <div className="grid grid-cols-4 gap-3 mb-4 max-lg:grid-cols-2">
@@ -136,9 +136,9 @@ export function LocationDetail() {
       <div className="mb-4">
         <Widget title="Sales trend" note={s ? `MF POS ${fmtRpShort(s.pos.revenue)}${s.dealpos.revenue ? ` · DealPOS ${fmtRpShort(s.dealpos.revenue)}` : ''}` : undefined}>
           <div className="p-4">
-            {!report ? <p className="text-[12px] text-[var(--text-muted)]">Loading…</p>
+            {!report ? <p className="text-meta text-[var(--text-muted)]">Loading…</p>
               : report.daily.every(d => d.posRevenue + d.dealposRevenue === 0)
-                ? <p className="text-[12px] text-[var(--text-muted)] py-6 text-center">No sales in this period yet.</p>
+                ? <p className="text-meta text-[var(--text-muted)] py-6 text-center">No sales in this period yet.</p>
                 : <BarChart labels={chart.labels} series={chart.series} labelEvery={chart.every} format={v => fmtRp(v)} />}
           </div>
         </Widget>

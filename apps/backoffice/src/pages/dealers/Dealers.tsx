@@ -57,7 +57,7 @@ export function Dealers() {
                 <tr key={d.id} onClick={() => nav(`/dealers/${d.id}`)} className="border-b border-[var(--border-sub)] hover:bg-[var(--bg-hover)] cursor-pointer">
                   <td className={tdCls}>
                     <p className="font-medium text-[var(--text-primary)]">{d.name}</p>
-                    <p className="text-[10.5px] text-[var(--text-muted)]">{[d.area, d.city].filter(Boolean).join(', ')}</p>
+                    <p className="text-micro text-[var(--text-muted)]">{[d.area, d.city].filter(Boolean).join(', ')}</p>
                   </td>
                   <td className={`${tdCls} text-[var(--text-secondary)]`}>{d.kind ?? '—'}</td>
                   <td className={`${tdCls} font-mono text-right`}>{d.sales30d ? fmtRpShort(d.sales30d) : '—'}</td>

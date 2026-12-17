@@ -53,7 +53,7 @@ export function PreviewSourcePopover({ track, artist, onChange, onClose }: Props
               setTab(k);
               setMode(k === 'upload' ? 'fetch' : 'fetch');
             }}
-            className={`text-[12px] px-2.5 py-1 rounded-[5px] border transition-colors ${
+            className={`text-meta px-2.5 py-1 rounded-[5px] border transition-colors ${
               tab === k
                 ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-overlay)]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -71,7 +71,7 @@ export function PreviewSourcePopover({ track, artist, onChange, onClose }: Props
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${
+              className={`text-micro px-2.5 py-1 rounded-full border transition-colors ${
                 mode === m
                   ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
                   : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
@@ -127,7 +127,7 @@ export function PreviewSourcePopover({ track, artist, onChange, onClose }: Props
 
 function TabError({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[11.5px] text-[var(--text-muted)] mt-2 italic">{children}</p>
+    <p className="text-meta text-[var(--text-muted)] mt-2 italic">{children}</p>
   );
 }
 
@@ -159,13 +159,13 @@ function ResultRow({
         <span className="w-10 h-10 rounded-[4px] bg-[var(--bg-overlay)] flex-shrink-0" />
       )}
       <span className="min-w-0 flex-1">
-        <span className="block text-[12.5px] text-[var(--text-primary)] truncate">{primary}</span>
+        <span className="block text-small text-[var(--text-primary)] truncate">{primary}</span>
         {secondary && (
-          <span className="block text-[11px] text-[var(--text-muted)] truncate">{secondary}</span>
+          <span className="block text-micro text-[var(--text-muted)] truncate">{secondary}</span>
         )}
       </span>
       {tail && (
-        <span className="font-mono text-[10px] text-[var(--text-muted)]">{tail}</span>
+        <span className="font-mono text-micro text-[var(--text-muted)]">{tail}</span>
       )}
     </button>
   );
@@ -224,7 +224,7 @@ function AppleTab({
             onPick(pasted.trim());
           }}
           disabled={!pasted.trim()}
-          className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+          className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
         >
           Save link
         </button>
@@ -238,7 +238,7 @@ function AppleTab({
         type="button"
         onClick={fetch}
         disabled={busy || !title.trim()}
-        className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+        className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
       >
         {busy ? 'Searching…' : 'Search Apple Music'}
       </button>
@@ -315,7 +315,7 @@ function BandcampTab({
             onPick(pasted.trim());
           }}
           disabled={!pasted.trim()}
-          className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+          className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
         >
           Save link
         </button>
@@ -329,7 +329,7 @@ function BandcampTab({
         type="button"
         onClick={fetch}
         disabled={busy || !title.trim()}
-        className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+        className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
       >
         {busy ? 'Searching…' : 'Search Bandcamp'}
       </button>
@@ -338,13 +338,13 @@ function BandcampTab({
         <div className="mt-3 space-y-2">
           {state.guessed && (
             <div className="p-2 rounded-[6px] border border-[var(--border)] flex items-center gap-2">
-              <span className="text-[11.5px] text-[var(--text-secondary)] flex-1 truncate font-mono">
+              <span className="text-meta text-[var(--text-secondary)] flex-1 truncate font-mono">
                 {state.guessed}
               </span>
               <button
                 type="button"
                 onClick={() => state.guessed && onPick(state.guessed)}
-                className="px-2.5 py-1 rounded-[5px] bg-[var(--accent)] text-[var(--accent-text)] text-[11.5px] font-semibold hover:opacity-[.88]"
+                className="px-2.5 py-1 rounded-[5px] bg-[var(--accent)] text-[var(--accent-text)] text-meta font-semibold hover:opacity-[.88]"
               >
                 Use guessed
               </button>
@@ -355,7 +355,7 @@ function BandcampTab({
               href={state.searchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
+              className="inline-block text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
             >
               Open Bandcamp search ↗
             </a>
@@ -372,7 +372,7 @@ function SoundcloudTab({ onPick }: { onPick: (url: string) => void }) {
 
   return (
     <div>
-      <p className="text-[11.5px] text-[var(--text-muted)] mb-2">
+      <p className="text-meta text-[var(--text-muted)] mb-2">
         No auto-search — paste a SoundCloud link.
       </p>
       <input
@@ -392,7 +392,7 @@ function SoundcloudTab({ onPick }: { onPick: (url: string) => void }) {
           onPick(pasted.trim());
         }}
         disabled={!pasted.trim()}
-        className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+        className="mt-2 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
       >
         Save link
       </button>
@@ -429,10 +429,10 @@ function UploadTab({ onPick }: { onPick: (url: string) => void }) {
           className="sr-only"
           disabled={busy}
         />
-        <p className="text-[12.5px] text-[var(--text-secondary)]">
+        <p className="text-small text-[var(--text-secondary)]">
           {busy ? 'Uploading…' : 'Click to choose an MP3 or M4A file'}
         </p>
-        <p className="text-[10.5px] text-[var(--text-muted)] mt-0.5">Max ~30s preview clip.</p>
+        <p className="text-micro text-[var(--text-muted)] mt-0.5">Max ~30s preview clip.</p>
       </label>
       {error && <TabError>{error}</TabError>}
     </div>

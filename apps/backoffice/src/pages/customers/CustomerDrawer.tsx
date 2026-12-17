@@ -18,8 +18,8 @@ const initials = (name: string) =>
 function Stat({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
     <div className="flex-1 min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">{label}</p>
-      <p className="font-mono text-[18px] font-medium text-[var(--text-primary)] mt-1 truncate" title={title ?? value}>{value}</p>
+      <p className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">{label}</p>
+      <p className="font-mono text-h2 font-medium text-[var(--text-primary)] mt-1 truncate" title={title ?? value}>{value}</p>
     </div>
   );
 }
@@ -129,15 +129,15 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
       >
         {/* header */}
         <div className="flex items-start gap-3 px-5 py-4 border-b border-[var(--border)]">
-          <span className="w-11 h-11 rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] flex items-center justify-center font-mono text-[14px] font-medium text-[var(--text-primary)] flex-shrink-0">
+          <span className="w-11 h-11 rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] flex items-center justify-center font-mono text-body font-medium text-[var(--text-primary)] flex-shrink-0">
             {detail ? initials(name) : '·'}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-[16px] font-semibold text-[var(--text-primary)] truncate">{detail ? name : 'Loading…'}</h2>
+              <h2 className="text-body-lg font-semibold text-[var(--text-primary)] truncate">{detail ? name : 'Loading…'}</h2>
               <SegmentBadge segment={detail?.segment} />
             </div>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 font-mono">
+            <p className="text-micro text-[var(--text-muted)] mt-0.5 font-mono">
               {detail?.code ?? (detail?.source === 'mf' ? 'Added in back-office' : '—')}{detail?.joinDate ? ` · since ${new Date(detail.joinDate).getFullYear()}` : ''}
             </p>
           </div>
@@ -151,8 +151,8 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {error && <p className="px-5 py-6 text-[12px] text-[var(--danger)]">Could not load this customer.</p>}
-          {!error && !detail && <p className="px-5 py-6 text-[12px] text-[var(--text-faint)]">Loading…</p>}
+          {error && <p className="px-5 py-6 text-meta text-[var(--danger)]">Could not load this customer.</p>}
+          {!error && !detail && <p className="px-5 py-6 text-meta text-[var(--text-faint)]">Loading…</p>}
 
           {detail && (
             <div className="divide-y divide-[var(--border)]">
@@ -164,9 +164,9 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                   ['First order', fmtDate(detail.firstOrderAt)],
                   ['Last order', fmtDate(detail.lastOrderAt)],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-3 text-[12px]">
+                  <div key={k} className="flex items-center justify-between gap-3 text-meta">
                     <span className="text-[var(--text-muted)]">{k}</span>
-                    <span className={`text-right truncate ${k === 'Email' || k === 'Phone' ? 'font-mono text-[11px]' : ''} text-[var(--text-primary)]`}>{v || '—'}</span>
+                    <span className={`text-right truncate ${k === 'Email' || k === 'Phone' ? 'font-mono text-micro' : ''} text-[var(--text-primary)]`}>{v || '—'}</span>
                   </div>
                 ))}
                 {contact ? (
@@ -187,9 +187,9 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                     <textarea aria-label="Notes" placeholder="Notes" rows={2} className={`${inputCls} resize-none`}
                       value={contact.notes} onChange={e => setContact({ ...contact, notes: e.target.value })} />
                     {detail.source === 'mf' && contact.name.trim() !== detail.name && (
-                      <p className="text-[11px] text-[var(--text-muted)]">Renaming also moves their MF orders and register sales to the new name.</p>
+                      <p className="text-micro text-[var(--text-muted)]">Renaming also moves their MF orders and register sales to the new name.</p>
                     )}
-                    <div className="flex items-center gap-3 text-[12px]">
+                    <div className="flex items-center gap-3 text-meta">
                       <button type="submit" disabled={saving} className="px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
                       <button type="button" onClick={() => { setContact(null); setSaveErr(null); }} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
                       {detail.source === 'mf' && isManager(user) && (
@@ -198,19 +198,19 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                     </div>
                   </form>
                 ) : (
-                  <button type="button" className="text-[12px] text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)]"
+                  <button type="button" className="text-meta text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)]"
                     onClick={() => setContact({
                       name: detail.name, email: detail.email ?? '', phone: detail.mobile ?? '', channel: detail.channel ?? '', notes: detail.notes ?? '',
                     })}>Edit details</button>
                 )}
-                {saveErr && <p role="alert" className="text-[11px] text-[var(--danger)]">{saveErr}</p>}
+                {saveErr && <p role="alert" className="text-micro text-[var(--danger)]">{saveErr}</p>}
               </div>
 
               {/* customer type (MF data; DealPOS has no wholesale flag) */}
               <div className="px-5 py-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[12px] text-[var(--text-primary)]">Customer type</p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">Wholesale buyers get their own segment.</p>
+                  <p className="text-meta text-[var(--text-primary)]">Customer type</p>
+                  <p className="text-micro text-[var(--text-muted)] mt-0.5">Wholesale buyers get their own segment.</p>
                 </div>
                 <div className={saving ? 'opacity-50 pointer-events-none' : ''}>
                   <Segmented
@@ -221,7 +221,7 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                 </div>
               </div>
               {detail.notes && (
-                <div className="px-5 py-3 text-[12px] text-[var(--text-secondary)] whitespace-pre-line">{detail.notes}</div>
+                <div className="px-5 py-3 text-meta text-[var(--text-secondary)] whitespace-pre-line">{detail.notes}</div>
               )}
 
               {/* headline figures */}
@@ -234,17 +234,17 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
               {/* channel mix */}
               {detail.channels.length > 0 && (
                 <div className="px-5 py-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">Channel mix</p>
+                  <p className="text-micro font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">Channel mix</p>
                   <div className="space-y-2.5">
                     {detail.channels.map(c => (
                       <div key={c.tag}>
                         <div className="flex items-center justify-between mb-1 gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-primary)] min-w-0">
+                          <span className="inline-flex items-center gap-1.5 text-meta text-[var(--text-primary)] min-w-0">
                             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: channelColor(c.tag) }} />
                             <span className="truncate">{channelLabel(c.tag) || 'Untagged'}</span>
-                            <span className="text-[10px] text-[var(--text-muted)] flex-shrink-0">· {c.orders}</span>
+                            <span className="text-micro text-[var(--text-muted)] flex-shrink-0">· {c.orders}</span>
                           </span>
-                          <span className="font-mono text-[12px] text-[var(--text-primary)] flex-shrink-0">{fmtIdrCompact(c.revenue)}</span>
+                          <span className="font-mono text-meta text-[var(--text-primary)] flex-shrink-0">{fmtIdrCompact(c.revenue)}</span>
                         </div>
                         <span className="block h-[5px] rounded-full bg-[var(--neutral-t)] overflow-hidden">
                           <span className="block h-full rounded-full" style={{ width: `${(c.revenue / chMax) * 100}%`, background: channelColor(c.tag) }} />
@@ -257,8 +257,8 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
 
               {/* recent orders */}
               <div className="px-5 py-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-2">Recent orders</p>
-                {detail.recentOrders.length === 0 && <p className="text-[11px] text-[var(--text-faint)]">No orders on record.</p>}
+                <p className="text-micro font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-2">Recent orders</p>
+                {detail.recentOrders.length === 0 && <p className="text-micro text-[var(--text-faint)]">No orders on record.</p>}
                 <div className="flex flex-col -mx-2">
                   {detail.recentOrders.map(o => (
                     <Link
@@ -268,14 +268,14 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[12px] text-[var(--text-primary)] truncate">{o.number}</span>
+                          <span className="font-mono text-meta text-[var(--text-primary)] truncate">{o.number}</span>
                           <OrderStatusPill status={o.status} />
                         </div>
-                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        <p className="text-micro text-[var(--text-muted)] mt-0.5">
                           {fmtDate(o.date)} · {o.lines} item{o.lines === 1 ? '' : 's'}{o.tag ? ` · ${channelLabel(o.tag)}` : ''}
                         </p>
                       </div>
-                      <span className="font-mono text-[12px] text-[var(--text-primary)] flex-shrink-0">{fmtIdrCompact(o.amount)}</span>
+                      <span className="font-mono text-meta text-[var(--text-primary)] flex-shrink-0">{fmtIdrCompact(o.amount)}</span>
                     </Link>
                   ))}
                 </div>

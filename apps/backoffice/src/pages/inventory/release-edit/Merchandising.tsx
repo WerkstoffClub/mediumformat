@@ -12,8 +12,8 @@ export function Merchandising({ value, onChange }: SectionProps) {
       <div className="divide-y divide-[var(--border-sub)]">
         <div className="flex items-center gap-4 py-3 first:pt-0.5">
           <div className="flex-1">
-            <p className="text-[13px] font-medium text-[var(--text-primary)]">Featured</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+            <p className="text-small font-medium text-[var(--text-primary)]">Featured</p>
+            <p className="text-micro text-[var(--text-muted)] mt-0.5">
               Show in the homepage featured slider and category hero placements.
             </p>
           </div>
@@ -25,8 +25,8 @@ export function Merchandising({ value, onChange }: SectionProps) {
         <div className="py-3">
           <div className="flex items-center gap-4">
             <div className="flex-1">
-              <p className="text-[13px] font-medium text-[var(--text-primary)]">Pre-order</p>
-              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+              <p className="text-small font-medium text-[var(--text-primary)]">Pre-order</p>
+              <p className="text-micro text-[var(--text-muted)] mt-0.5">
                 List before release with an estimated delivery date shown to customers.
               </p>
             </div>
@@ -46,7 +46,7 @@ export function Merchandising({ value, onChange }: SectionProps) {
                   onChange={(e) => onChange({ preorderEta: e.target.value })}
                 />
               </Field>
-              <p className="text-[10px] text-[var(--text-faint)] mt-1.5">
+              <p className="text-micro text-[var(--text-faint)] mt-1.5">
                 Shown as "Pre-order · Ships …" on the release page.
               </p>
             </div>
@@ -54,8 +54,8 @@ export function Merchandising({ value, onChange }: SectionProps) {
         </div>
         <div className="flex items-center gap-4 py-3 last:pb-0.5">
           <div className="flex-1">
-            <p className="text-[13px] font-medium text-[var(--text-primary)]">On-sale</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+            <p className="text-small font-medium text-[var(--text-primary)]">On-sale</p>
+            <p className="text-micro text-[var(--text-muted)] mt-0.5">
               Enable to show the struck-through Compare-at price (section 3) on the storefront.
             </p>
           </div>
@@ -65,12 +65,12 @@ export function Merchandising({ value, onChange }: SectionProps) {
 
       {value.format === 'MERCH' && (
         <div className="mt-5 pt-5 border-t border-[var(--border-sub)]">
-          <p className="text-[12px] font-semibold text-[var(--text-primary)] mb-1">Sizing guide</p>
-          <p className="text-[11px] text-[var(--text-muted)] mb-2.5">
+          <p className="text-meta font-semibold text-[var(--text-primary)] mb-1">Sizing guide</p>
+          <p className="text-micro text-[var(--text-muted)] mb-2.5">
             Shown on the product page for apparel &amp; merchandise.
           </p>
           <div className="space-y-1.5">
-            <div className="grid grid-cols-[1fr_1fr_1fr_32px] gap-2 text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] font-medium px-0.5">
+            <div className="grid grid-cols-[1fr_1fr_1fr_32px] gap-2 text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] font-medium px-0.5">
               <span>Size</span>
               <span>Chest (cm)</span>
               <span>Length (cm)</span>
@@ -120,7 +120,7 @@ export function Merchandising({ value, onChange }: SectionProps) {
             <button
               type="button"
               onClick={() => onChange({ sizing: [...sizing, { size: '' }] })}
-              className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <svg
                 viewBox="0 0 24 24"

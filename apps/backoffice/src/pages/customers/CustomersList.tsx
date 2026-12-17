@@ -46,7 +46,7 @@ function CustomerAnalytics({ data }: { data: CustomersAnalytics | null }) {
       <Widget title="Customer growth" note={active > 0 ? `12 months · ${Math.round((returning / active) * 100)}% returning` : '12 months'}>
         <div className="px-4 pt-4 pb-3.5">
           {months.length === 0 ? (
-            <p className="py-10 text-center text-[11px] text-[var(--text-faint)]">{data ? 'Analytics unavailable.' : 'Loading…'}</p>
+            <p className="py-10 text-center text-micro text-[var(--text-faint)]">{data ? 'Analytics unavailable.' : 'Loading…'}</p>
           ) : (
             <BarChart
               labels={months.map(m => monthLabel(m.month))}
@@ -157,14 +157,14 @@ export function CustomersList() {
             <button
               onClick={exportCsv}
               disabled={rows.length === 0}
-              className="flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors"
+              className="flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
               Export CSV
             </button>
             <button
               onClick={() => setAdding(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-medium hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 transition-opacity"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               Add customer
@@ -200,7 +200,7 @@ export function CustomersList() {
         <div className="flex items-center gap-2.5 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-2 flex-1 min-w-[220px] max-w-[360px]">
           <svg viewBox="0 0 24 24" className="w-[15px] h-[15px] text-[var(--text-muted)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
           <input
-            className="bg-transparent text-[13px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
+            className="bg-transparent text-small outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
             placeholder="Search name, email or phone…"
             value={q}
             onChange={e => { setQ(e.target.value); setPage(1); }}
@@ -213,12 +213,12 @@ export function CustomersList() {
               <button
                 key={s.key}
                 onClick={() => { setSeg(s.key); setPage(1); }}
-                className={`inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-full border transition-colors ${
+                className={`inline-flex items-center gap-[7px] text-small font-medium px-3.5 py-1.5 rounded-full border transition-colors ${
                   on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
                 {s.label}
-                <span className={`font-mono text-[11px] ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`}>
+                <span className={`font-mono text-micro ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`}>
                   {fmtNum(segCounts[s.key])}
                 </span>
               </button>
@@ -237,7 +237,7 @@ export function CustomersList() {
                   {['Customer', 'Email', 'Phone', 'Orders', 'Lifetime', 'Last order', 'Acquired via'].map((h, i) => (
                     <th
                       key={h}
-                      className={`${h === 'Phone' ? 'mf-col-phone ' : ''}text-[11px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-[11px] pb-[9px] whitespace-nowrap ${i >= 3 && i <= 4 ? 'text-right' : 'text-left'}`}
+                      className={`${h === 'Phone' ? 'mf-col-phone ' : ''}text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-[11px] pb-[9px] whitespace-nowrap ${i >= 3 && i <= 4 ? 'text-right' : 'text-left'}`}
                     >
                       {h}
                     </th>
@@ -246,10 +246,10 @@ export function CustomersList() {
               </thead>
               <tbody>
                 {loading && (
-                  <tr><td colSpan={7} className={`${td} py-10 text-center text-[12px] text-[var(--text-faint)]`}>Loading…</td></tr>
+                  <tr><td colSpan={7} className={`${td} py-10 text-center text-meta text-[var(--text-faint)]`}>Loading…</td></tr>
                 )}
                 {!loading && rows.length === 0 && (
-                  <tr><td colSpan={7} className={`${td} py-10 text-center text-[12px] text-[var(--text-faint)]`}>No customers match.</td></tr>
+                  <tr><td colSpan={7} className={`${td} py-10 text-center text-meta text-[var(--text-faint)]`}>No customers match.</td></tr>
                 )}
                 {!loading && rows.map(c => (
                   <tr
@@ -261,18 +261,18 @@ export function CustomersList() {
                       <div className="flex items-center gap-[11px] min-w-0">
                         <Avatar name={c.name} />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] truncate">
+                          <div className="flex items-center gap-2 text-small font-medium text-[var(--text-primary)] truncate">
                             {c.name} <SegmentBadge segment={c.segment} />
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)] mt-px">{memberSince(c.joinDate, c.segment)}</div>
+                          <div className="text-micro text-[var(--text-muted)] mt-px">{memberSince(c.joinDate, c.segment)}</div>
                         </div>
                       </div>
                     </td>
-                    <td data-k="Email" className={`${td} text-[12px] text-[var(--text-secondary)] max-w-[220px] truncate`}>{c.email ?? '—'}</td>
-                    <td data-k="Phone" className={`mf-col-phone ${td} text-[12px] text-[var(--text-secondary)] whitespace-nowrap [font-variant-numeric:tabular-nums]`}>{c.mobile ?? '—'}</td>
-                    <td data-k="Orders" className={`${td} text-[13px] text-right text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]`}>{fmtNum(c.orders)}</td>
-                    <td data-k="Lifetime" className={`${td} text-[13px] font-medium text-right text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]`}>{fmtRpShort(c.lifetime)}</td>
-                    <td data-k="Last order" className={`${td} text-[12px] text-[var(--text-secondary)] whitespace-nowrap`}>{shortDate(c.lastOrderAt)}</td>
+                    <td data-k="Email" className={`${td} text-meta text-[var(--text-secondary)] max-w-[220px] truncate`}>{c.email ?? '—'}</td>
+                    <td data-k="Phone" className={`mf-col-phone ${td} text-meta text-[var(--text-secondary)] whitespace-nowrap [font-variant-numeric:tabular-nums]`}>{c.mobile ?? '—'}</td>
+                    <td data-k="Orders" className={`${td} text-small text-right text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]`}>{fmtNum(c.orders)}</td>
+                    <td data-k="Lifetime" className={`${td} text-small font-medium text-right text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]`}>{fmtRpShort(c.lifetime)}</td>
+                    <td data-k="Last order" className={`${td} text-meta text-[var(--text-secondary)] whitespace-nowrap`}>{shortDate(c.lastOrderAt)}</td>
                     <td data-k="Acquired via" className={td}><ChannelTag channel={c.channel} empty="Direct" /></td>
                   </tr>
                 ))}
@@ -287,7 +287,7 @@ export function CustomersList() {
           <Widget title="Top customers" note="by lifetime">
             <div className="flex flex-col">
               {(summary?.topCustomers ?? []).length === 0 && (
-                <p className="px-4 py-6 text-[11px] text-[var(--text-faint)] text-center">No sales yet.</p>
+                <p className="px-4 py-6 text-micro text-[var(--text-faint)] text-center">No sales yet.</p>
               )}
               {summary?.topCustomers.map((c, i) => (
                 <div
@@ -295,13 +295,13 @@ export function CustomersList() {
                   onClick={() => setSelected(c.id)}
                   className="flex items-center gap-[11px] px-4 py-3 border-t border-[var(--border)] first:border-t-0 cursor-pointer hover:bg-[var(--bg-overlay)] transition-colors"
                 >
-                  <span className="text-[12px] text-[var(--text-muted)] w-4 text-right flex-shrink-0 [font-variant-numeric:tabular-nums]">{i + 1}</span>
+                  <span className="text-meta text-[var(--text-muted)] w-4 text-right flex-shrink-0 [font-variant-numeric:tabular-nums]">{i + 1}</span>
                   <Avatar name={c.name} size={30} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[12px] font-medium text-[var(--text-primary)] truncate">{c.name}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] mt-px">{fmtNum(c.orders)} orders · {c.channel ?? 'Direct'}</div>
+                    <div className="text-meta font-medium text-[var(--text-primary)] truncate">{c.name}</div>
+                    <div className="text-micro text-[var(--text-muted)] mt-px">{fmtNum(c.orders)} orders · {c.channel ?? 'Direct'}</div>
                   </div>
-                  <span className="text-[12px] font-medium text-[var(--text-primary)] flex-shrink-0 [font-variant-numeric:tabular-nums]">{fmtRpShort(c.lifetime)}</span>
+                  <span className="text-meta font-medium text-[var(--text-primary)] flex-shrink-0 [font-variant-numeric:tabular-nums]">{fmtRpShort(c.lifetime)}</span>
                 </div>
               ))}
             </div>
@@ -310,12 +310,12 @@ export function CustomersList() {
           <Widget title="By acquisition channel" note="all time">
             <div>
               {(summary?.acquisition ?? []).length === 0 && (
-                <p className="px-4 py-6 text-[11px] text-[var(--text-faint)] text-center">No channel data.</p>
+                <p className="px-4 py-6 text-micro text-[var(--text-faint)] text-center">No channel data.</p>
               )}
               {summary?.acquisition.map(a => (
                 <div key={a.channel} className="flex items-center justify-between px-4 py-3.5 border-t border-[var(--border)] first:border-t-0">
-                  <span className="text-[12px] text-[var(--text-secondary)]">{a.channel}</span>
-                  <span className="text-[13px] font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtNum(a.count)}</span>
+                  <span className="text-meta text-[var(--text-secondary)]">{a.channel}</span>
+                  <span className="text-small font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtNum(a.count)}</span>
                 </div>
               ))}
             </div>

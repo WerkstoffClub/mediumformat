@@ -62,7 +62,7 @@ export function BatchFetchMenu({ tracks, artist, onChange }: Props) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={tracks.length === 0 || !!progress}
-        className="text-[11px] px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 whitespace-nowrap"
+        className="text-micro px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 whitespace-nowrap"
       >
         Fetch all previews from… ▾
       </button>
@@ -74,7 +74,7 @@ export function BatchFetchMenu({ tracks, artist, onChange }: Props) {
               key={k}
               type="button"
               onClick={() => runFor(k)}
-              className="block w-full text-left px-3 py-1.5 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)]"
+              className="block w-full text-left px-3 py-1.5 text-meta text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)]"
             >
               {SOURCE_LABEL[k]}
             </button>
@@ -83,12 +83,12 @@ export function BatchFetchMenu({ tracks, artist, onChange }: Props) {
       )}
 
       {progress && (
-        <span className="absolute right-0 top-full mt-1 z-10 text-[11px] text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1 whitespace-nowrap max-w-[280px] truncate">
+        <span className="absolute right-0 top-full mt-1 z-10 text-micro text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1 whitespace-nowrap max-w-[280px] truncate">
           Fetching {progress.i} of {progress.total} — {progress.label}
         </span>
       )}
       {error && !progress && (
-        <span className="absolute right-0 top-full mt-1 z-10 text-[11px] text-[var(--danger)] bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[6px] px-2 py-1 whitespace-nowrap max-w-[280px] truncate">
+        <span className="absolute right-0 top-full mt-1 z-10 text-micro text-[var(--danger)] bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[6px] px-2 py-1 whitespace-nowrap max-w-[280px] truncate">
           {error}
         </span>
       )}

@@ -74,7 +74,7 @@ export function Visitors() {
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`text-[13px] font-medium px-3.5 py-1.5 rounded-full border transition-colors ${
+                className={`text-small font-medium px-3.5 py-1.5 rounded-full border transition-colors ${
                   range === r ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -86,7 +86,7 @@ export function Visitors() {
       />
 
       {error && (
-        <p className="mb-3.5 text-[12px] text-[var(--danger)]">Couldn’t load visitor analytics. Try again in a moment.</p>
+        <p className="mb-3.5 text-meta text-[var(--danger)]">Couldn’t load visitor analytics. Try again in a moment.</p>
       )}
 
       <div className="grid grid-cols-4 gap-3 mb-3.5 max-[1200px]:grid-cols-2 max-md:grid-cols-1">
@@ -109,9 +109,9 @@ export function Visitors() {
         <Widget title="Analytics" note={range === 90 ? 'weekly · Jakarta time' : 'daily · Jakarta time'}>
           <div className="px-4 pt-4 pb-3.5">
             {!data ? (
-              <p className="py-12 text-center text-[11px] text-[var(--text-faint)]">{error ? 'No data.' : 'Loading…'}</p>
+              <p className="py-12 text-center text-micro text-[var(--text-faint)]">{error ? 'No data.' : 'Loading…'}</p>
             ) : cur?.pageviews === 0 ? (
-              <p className="py-12 text-center text-[12px] text-[var(--text-muted)]">
+              <p className="py-12 text-center text-meta text-[var(--text-muted)]">
                 No visits recorded yet. Tracking starts once this release is live on the storefront.
               </p>
             ) : (
@@ -129,24 +129,24 @@ export function Visitors() {
       <div className="grid grid-cols-[2fr_1fr_1fr] gap-3.5 items-start max-[1200px]:grid-cols-1">
         <Widget title="Top pages" note="by views">
           {(data?.topPages ?? []).length === 0 ? (
-            <p className="px-4 py-6 text-[11px] text-[var(--text-faint)] text-center">No page views yet.</p>
+            <p className="px-4 py-6 text-micro text-[var(--text-faint)] text-center">No page views yet.</p>
           ) : (
             <table className="w-full border-collapse">
               <thead>
                 <tr>
                   {['Page', 'Views', 'Visitors'].map((h, i) => (
-                    <th key={h} className={`text-[11px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-[11px] pb-2.5 ${i ? 'text-right' : 'text-left'}`}>{h}</th>
+                    <th key={h} className={`text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-[11px] pb-2.5 ${i ? 'text-right' : 'text-left'}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {data?.topPages.map(p => (
                   <tr key={p.path} className="border-t border-[var(--border)]">
-                    <td className="px-4 py-2.5 text-[13px] text-[var(--text-primary)] max-w-[360px] truncate">
+                    <td className="px-4 py-2.5 text-small text-[var(--text-primary)] max-w-[360px] truncate">
                       <a href={p.path} target="_blank" rel="noreferrer" className="hover:underline underline-offset-2">{p.path}</a>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[13px] text-right text-[var(--text-primary)]">{fmt(p.views)}</td>
-                    <td className="px-4 py-2.5 font-mono text-[13px] text-right text-[var(--text-secondary)]">{fmt(p.visitors)}</td>
+                    <td className="px-4 py-2.5 font-mono text-small text-right text-[var(--text-primary)]">{fmt(p.views)}</td>
+                    <td className="px-4 py-2.5 font-mono text-small text-right text-[var(--text-secondary)]">{fmt(p.visitors)}</td>
                   </tr>
                 ))}
               </tbody>

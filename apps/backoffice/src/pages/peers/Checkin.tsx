@@ -83,7 +83,7 @@ export function Checkin() {
       <PageHeader
         title="Door check-in"
         sub={show ? `Peers venue · ${show.title} · ${show.venue.name} · ${fmtShowTime(show.doorsAt ?? show.startsAt)}` : 'Pick a show to start scanning'}
-        actions={<Link to="/events" className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">All shows</Link>}
+        actions={<Link to="/events" className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">All shows</Link>}
       />
 
       <div className="flex items-center gap-2 mb-4 flex-wrap">
@@ -95,7 +95,7 @@ export function Checkin() {
         <input aria-label="Gate" className={`${inputCls} w-32`} value={gate} onChange={e => setGate(e.target.value)} />
       </div>
 
-      {error && <p role="alert" className="mb-3 text-[12px] text-[var(--warning)]">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-meta text-[var(--warning)]">{error}</p>}
 
       <div className="grid grid-cols-[1fr_340px] gap-4 mb-4 max-lg:grid-cols-1">
         <Widget title="Scanner" note={gate}>
@@ -105,7 +105,7 @@ export function Checkin() {
                 ref={inputRef}
                 autoFocus
                 aria-label="Ticket code"
-                className={`${inputCls} font-mono text-[16px] tracking-[0.04em] uppercase py-2.5`}
+                className={`${inputCls} font-mono text-body-lg tracking-[0.04em] uppercase py-2.5`}
                 placeholder="Scan or type TK-XXXXXXXX"
                 value={code}
                 onChange={e => setCode(e.target.value)}
@@ -113,7 +113,7 @@ export function Checkin() {
               />
               <button className={btnPrimary} disabled={!eventId || !code.trim()}>Check in</button>
             </div>
-            <p className="text-[11px] text-[var(--text-faint)]">Handheld scanners type the code and press Enter — keep this field focused. Type it by hand for damaged QR or phone screens.</p>
+            <p className="text-micro text-[var(--text-faint)]">Handheld scanners type the code and press Enter — keep this field focused. Type it by hand for damaged QR or phone screens.</p>
             {last && (
               <div
                 role="status"
@@ -122,10 +122,10 @@ export function Checkin() {
                          background: ok ? 'var(--success-t)' : last.result === 'ALREADY' ? 'var(--warning-t)' : 'var(--danger-t)' }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[15px] text-[var(--text-primary)]">{last.code}</span>
+                  <span className="font-mono text-body-lg text-[var(--text-primary)]">{last.code}</span>
                   <StatusPill value={RESULT_LABEL[last.result]} />
                 </div>
-                <p className="text-[12px] text-[var(--text-secondary)] mt-1">
+                <p className="text-meta text-[var(--text-secondary)] mt-1">
                   {[last.tier, last.holder, last.gate, fmtClock(last.at)].filter(Boolean).join(' · ')}
                   {last.note ? ` — ${last.note}` : ''}
                 </p>
@@ -157,7 +157,7 @@ export function Checkin() {
             <Widget title="Gates">
               <ul className="divide-y divide-[var(--border-sub)]">
                 {stats.gates.map(g => (
-                  <li key={g.gate} className="flex justify-between px-4 py-2 text-[12px]"><span>{g.gate}</span><span className="font-mono">{fmtNum(g.count)}</span></li>
+                  <li key={g.gate} className="flex justify-between px-4 py-2 text-meta"><span>{g.gate}</span><span className="font-mono">{fmtNum(g.count)}</span></li>
                 ))}
               </ul>
             </Widget>

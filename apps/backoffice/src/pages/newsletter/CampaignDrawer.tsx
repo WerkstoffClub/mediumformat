@@ -42,7 +42,7 @@ function apiError(e: unknown, fallback: string): string {
 
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -60,18 +60,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-[var(--text-faint)] mt-1">{hint}</span>}
+      {hint && <span className="block text-micro text-[var(--text-faint)] mt-1">{hint}</span>}
     </label>
   );
 }
 
 const inputCls =
-  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] disabled:opacity-70';
+  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] disabled:opacity-70';
 const btnCls =
-  'text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors';
-const primaryCls = 'text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50';
+  'text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors';
+const primaryCls = 'text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50';
 
 const dtLocalValue = (v: string | null | undefined) => {
   if (!v) return '';
@@ -315,14 +315,14 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isNew ? 'New campaign' : `${CHANNEL_LABEL[channel]} campaign`}
             </p>
             <div className="flex items-center gap-2 mt-1 min-w-0">
-              <h2 className="text-[16px] font-semibold text-[var(--text-primary)] truncate">
+              <h2 className="text-body-lg font-semibold text-[var(--text-primary)] truncate">
                 {subject || 'Untitled campaign'}
               </h2>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+              <span className="text-micro px-1.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
                 {CAMPAIGN_STATUS_LABEL[status]}
               </span>
             </div>
@@ -340,8 +340,8 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
         </div>
 
         <div className="flex-1 overflow-y-auto pt-4">
-          {error && <p className="mx-4 mb-4 text-[12px] text-[var(--danger)]">{error}</p>}
-          {!error && !isNew && !campaign && <p className="mx-4 mb-4 text-[12px] text-[var(--text-faint)]">Loading…</p>}
+          {error && <p className="mx-4 mb-4 text-meta text-[var(--danger)]">{error}</p>}
+          {!error && !isNew && !campaign && <p className="mx-4 mb-4 text-meta text-[var(--text-faint)]">Loading…</p>}
           {(isNew || campaign) && !error && (
             <>
               {sendingOrDone && campaign && (
@@ -354,8 +354,8 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                       ['Skipped', stat.skipped],
                     ] as const).map(([k, v]) => (
                       <div key={k} className="rounded-[6px] border border-[var(--border)] px-2.5 py-2">
-                        <p className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">{k}</p>
-                        <p className="text-[16px] font-semibold tabular-nums text-[var(--text-primary)]">{nf.format(v)}</p>
+                        <p className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">{k}</p>
+                        <p className="text-body-lg font-semibold tabular-nums text-[var(--text-primary)]">{nf.format(v)}</p>
                       </div>
                     ))}
                   </div>
@@ -364,13 +364,13 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                       <div className="h-1.5 rounded-full bg-[var(--bg-overlay)] overflow-hidden">
                         <div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${pct}%` }} />
                       </div>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-1 tabular-nums">
+                      <p className="text-micro text-[var(--text-muted)] mt-1 tabular-nums">
                         {pct}% · {channel === 'WHATSAPP' ? 'WhatsApp messages go out slowly on purpose to protect the number.' : 'Sending…'}
                       </p>
                     </div>
                   )}
                   {status !== 'SENDING' && (
-                    <p className="text-[11.5px] text-[var(--text-secondary)]">
+                    <p className="text-meta text-[var(--text-secondary)]">
                       {status === 'SENT' && `Sent${campaign.sentAt ? ` ${new Date(campaign.sentAt).toLocaleString('id-ID')}` : ''}. `}
                       {status === 'FAILED' && 'Nothing could be delivered — check the errors below and the channel settings. '}
                       {status === 'CANCELLED' && 'Sending was stopped. '}
@@ -379,7 +379,7 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                   )}
                   {deliveries && deliveries.items.length > 0 && (
                     <div className="border border-[var(--border)] rounded-[6px] max-h-[260px] overflow-y-auto">
-                      <table className="w-full text-[11.5px]">
+                      <table className="w-full text-meta">
                         <tbody>
                           {deliveries.items.map(d => (
                             <tr key={d.id} className="border-b border-[var(--border)] last:border-b-0">
@@ -399,7 +399,7 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                         </tbody>
                       </table>
                       {deliveries.total > deliveries.items.length && (
-                        <p className="px-2.5 py-1.5 text-[11px] text-[var(--text-faint)]">
+                        <p className="px-2.5 py-1.5 text-micro text-[var(--text-faint)]">
                           Showing {deliveries.items.length} of {nf.format(deliveries.total)}.
                         </p>
                       )}
@@ -417,20 +417,20 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                       disabled={!editable}
                       onClick={() => setChannel(ch)}
                       aria-pressed={channel === ch}
-                      className={`text-[12px] px-3 py-1.5 rounded-full border transition-colors disabled:opacity-70 ${channel === ch
+                      className={`text-meta px-3 py-1.5 rounded-full border transition-colors disabled:opacity-70 ${channel === ch
                         ? 'bg-[var(--accent)] text-[var(--accent-text)] border-[var(--accent)] font-semibold'
                         : 'border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                     >
                       {CHANNEL_LABEL[ch]}
                     </button>
                   ))}
-                  <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                  <span className="ml-auto inline-flex items-center gap-1.5 text-micro text-[var(--text-muted)]">
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: channelReady ? 'var(--success)' : 'var(--warning)' }} />
                     {channels === null ? 'Checking…' : channelReady ? `via ${providerName}` : 'Not connected'}
                   </span>
                 </div>
                 {channels && !channelReady && (
-                  <p className="text-[11.5px] text-[var(--text-secondary)]">
+                  <p className="text-meta text-[var(--text-secondary)]">
                     {channel === 'EMAIL'
                       ? 'Email sending is not set up yet (SMTP settings on the server). You can still write and save drafts.'
                       : 'No WhatsApp gateway connected yet (Meta Cloud API, WAHA or Evolution API on the server). You can still write and save drafts.'}
@@ -443,7 +443,7 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                   <input type="text" value={tags} onChange={e => setTags(e.target.value)} disabled={!editable} placeholder="customer, jazz" className={inputCls} />
                 </Field>
                 {editable && (
-                  <p className="text-[12px] text-[var(--text-primary)]">
+                  <p className="text-meta text-[var(--text-primary)]">
                     <span className="font-semibold tabular-nums">{audience === null ? '…' : nf.format(audience)}</span>{' '}
                     <span className="text-[var(--text-secondary)]">
                       {channel === 'EMAIL' ? 'email' : 'WhatsApp'} recipient{audience === 1 ? '' : 's'}
@@ -495,7 +495,7 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
 
               {channel === 'WHATSAPP' && (waProvider === 'cloud' || waTemplateName) && (
                 <Section title="WhatsApp template">
-                  <p className="text-[11.5px] text-[var(--text-secondary)]">
+                  <p className="text-meta text-[var(--text-secondary)]">
                     The official WhatsApp Cloud API only lets businesses start a conversation with an approved
                     <em> marketing template</em>. Enter its name exactly as approved in Meta Business Manager;
                     <code> {'{{1}}'}</code> in the template is filled with the subscriber's first name.
@@ -546,7 +546,7 @@ export function CampaignDrawer({ campaignId: initialId, onClose, onSaved, onToas
                 type="button"
                 onClick={doDelete}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Delete
               </button>
