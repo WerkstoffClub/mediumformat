@@ -78,8 +78,8 @@ overwritten; invoices alone keep arriving for 14 days, then nothing. Set
    `cloudflared tunnel --config /etc/cloudflared/mediumformat.yml ingress validate` and
    `systemctl restart cloudflared-mediumformat`.
 2. DNS (Cloudflare, zone mediumformat.info): proxied CNAME `office` → `<tunnel id>.cfargotunnel.com`.
-3. When `https://office.mediumformat.info` loads, uncomment `@oldOffice` in the Caddyfile and
-   deploy: old `/backoffice/…` bookmarks then follow. Staff sign in once more on each new host.
+3. `mediumformat.info/backoffice/…` redirects to the same page on `office.`. Staff sign in once
+   more on each new host.
 
 The Xendit webhook stays on `https://mediumformat.info/api/v1/webhooks/xendit/invoice`.
 
