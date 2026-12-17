@@ -43,3 +43,26 @@ export function posSaleNumber(now: Date, rand: () => number = Math.random): stri
   for (let i = 0; i < 5; i++) tail += alphabet[Math.floor(rand() * alphabet.length)];
   return `POS-${ymd}-${tail}`;
 }
+
+/**
+ * Admin price override: replace the shelf price on the lines that carry one.
+ * Requested lines for the same release are merged by priceLines, so the last
+ * override given for a release wins. Returns the lines and their new subtotal.
+ */
+export function applyPriceOverrides<L extends { id: string; priceIdr: number; qty: number }>(
+  lines: L[],
+  requested: Array<{ releaseId: string; unitPriceIdr?: number | null }>,
+): { lines: L[]; subtotalIdr: number; overridden: boolean } {
+  const price = new Map<string, number>();
+  for (const r of requested) if (r.unitPriceIdr != null) price.set(r.releaseId, Math.max(0, Math.round(r.unitPriceIdr)));
+  const out = lines.map(l => (price.has(l.id) ? { ...l, priceIdr: price.get(l.id)! } : l));
+  return { lines: out, subtotalIdr: out.reduce((s, l) => s + l.priceIdr * l.qty, 0), overridden: price.size > 0 };
+}
+
+/** A back-dated sale must be in the past (a minute of clock skew allowed) and not absurdly old. */
+export function checkSoldAt(soldAt: Date, now = new Date()): string | null {
+  if (Number.isNaN(soldAt.getTime())) return 'The sale date is not a valid date.';
+  if (soldAt.getTime() > now.getTime() + 60_000) return 'The sale date is in the future.';
+  if (soldAt.getTime() < now.getTime() - 366 * 24 * 3600_000) return 'The sale date is more than a year ago.';
+  return null;
+}

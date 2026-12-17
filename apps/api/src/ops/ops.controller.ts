@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -42,6 +42,12 @@ export class OpsController {
   @Patch('customers/:id')
   updateCustomer(@Param('id') id: string, @Body() body: UpdateCustomerDto) {
     return this.ops.updateCustomer(id, body);
+  }
+
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Delete('customers/:id')
+  deleteCustomer(@Param('id') id: string) {
+    return this.ops.deleteCustomer(id);
   }
 
   @Get('customers-list')

@@ -2,6 +2,8 @@ import { IsArray, IsInt, IsISO8601, IsOptional, IsString, ValidateNested } from 
 import { Type } from 'class-transformer';
 
 export class CreatePoLineDto {
+  /** Existing line (on update); omitted = new line. */
+  @IsOptional() @IsString() id?: string;
   @IsOptional() @IsString() releaseId?: string;
   @IsString() description!: string;
   @IsInt() qtyOrdered!: number;

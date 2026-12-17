@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { fmtDate, fmtIdr } from '../../api/ops';
 import { getWebOrders, paymentSummary, setWebOrderStatus, shippingLine, WEB_ORDER_STATUS_LABEL, type WebOrder, type WebOrderStatus } from '../../api/webOrders';
 import { EmptyRow, PageHeader, Paginator, SearchBox, StatusPill, tdCls, thCls } from '../../components/ui/Page';
@@ -21,10 +22,11 @@ const NEXT: Record<WebOrderStatus, WebOrderStatus[]> = {
   CANCELLED: [],
 };
 const ACTION_LABEL: Record<WebOrderStatus, string> = {
-  PENDING: 'Reopen', PAID: 'Mark paid', SHIPPED: 'Mark shipped', COMPLETED: 'Mark completed', CANCELLED: 'Cancel order',
+  PENDING: 'Reopen', PAID: 'Confirm payment', SHIPPED: 'Mark shipped', COMPLETED: 'Mark completed', CANCELLED: 'Cancel (void)',
 };
 
-export function WebOrders() {
+/** Storefront order queue. Lives as the "Website" tab of Orders (embedded); /web-orders redirects there. */
+export function WebOrders({ embedded = false, onChanged }: { embedded?: boolean; onChanged?: () => void } = {}) {
   const [filter, setFilter] = useState<WebOrderStatus | 'ALL'>('PENDING');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -40,18 +42,20 @@ export function WebOrders() {
     setError(null);
     getWebOrders({ status: filter === 'ALL' ? undefined : filter, q: q || undefined, page, limit: LIMIT })
       .then(r => { setRows(r.data); setTotal(r.total); })
-      .catch(() => setError('Could not load web orders. Refresh to try again.'))
+      .catch(() => setError('Could not load website orders. Refresh to try again.'))
       .finally(() => setLoading(false));
   }, [filter, q, page]);
 
   useEffect(load, [load]);
 
   async function move(o: WebOrder, status: WebOrderStatus) {
-    if (status === 'CANCELLED' && !window.confirm(`Cancel ${o.number}? Its records go back into stock. This cannot be undone.`)) return;
+    if (status === 'CANCELLED' && !window.confirm(`Cancel (void) ${o.number}? Its records go back into stock. This cannot be undone.`)) return;
+    if (status === 'PAID' && !window.confirm(`Confirm that ${o.number} is paid (${fmtIdr(o.totalIdr)})?`)) return;
     setBusy(o.id);
     try {
       const updated = await setWebOrderStatus(o.id, status);
       setRows(rs => rs.map(r => (r.id === o.id ? updated : r)));
+      onChanged?.();
     } catch {
       setError(`Could not update ${o.number}. Try again.`);
     } finally {
@@ -61,7 +65,9 @@ export function WebOrders() {
 
   return (
     <div>
-      <PageHeader title="Web orders" sub="Placed on the storefront · paid online with Xendit, or by transfer or QRIS and confirmed here" />
+      {embedded
+        ? <p className="text-[12px] text-[var(--text-muted)] -mt-1 mb-3">Placed on the storefront · paid online with Xendit, or by transfer or QRIS — confirm or cancel (void) them here.</p>
+        : <PageHeader title="Website" sub="Placed on the storefront · paid online with Xendit, or by transfer or QRIS and confirmed here" />}
 
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <div className="flex gap-[2px] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] p-[3px] flex-wrap" role="tablist">
@@ -96,7 +102,7 @@ export function WebOrders() {
           </thead>
           <tbody>
             {loading && <EmptyRow cols={7}>Loading…</EmptyRow>}
-            {!loading && rows.length === 0 && <EmptyRow cols={7}>No web orders here yet.</EmptyRow>}
+            {!loading && rows.length === 0 && <EmptyRow cols={7}>No website orders here yet.</EmptyRow>}
             {!loading && rows.map(o => (
               <Fragment key={o.id}>
                 <tr
@@ -169,9 +175,9 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
           </div>
         </div>
         {pay && <p className={`mt-4 text-[12px] px-3 py-2 rounded-md ${SUMMARY_TONE[pay.tone]}`}>{pay.text}</p>}
-        {NEXT[o.status].length > 0 && (
-          <div className="flex gap-2 mt-4 justify-end">
-            {NEXT[o.status].map(s => (
+        <div className="flex gap-2 mt-4 justify-end items-center flex-wrap">
+          <Link to={`/orders/${o.id}`} className="text-[12px] text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)] mr-auto">Open order →</Link>
+          {NEXT[o.status].map(s => (
               <button
                 key={s}
                 disabled={busy}
@@ -183,8 +189,7 @@ function OrderDetailRow({ order: o, busy, onMove }: { order: WebOrder; busy: boo
                 {ACTION_LABEL[s]}
               </button>
             ))}
-          </div>
-        )}
+        </div>
       </td>
     </tr>
   );

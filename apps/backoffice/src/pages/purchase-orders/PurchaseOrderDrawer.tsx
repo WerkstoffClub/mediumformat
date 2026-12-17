@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fmtIdr } from '../../api/ops';
 import {
-  cancelPo, createPo, getPo, receivePo, updatePo,
+  cancelPo, createPo, deletePo, getPo, receivePo, updatePo,
   type PoLine, type PoStatus, type PurchaseOrder,
 } from '../../api/purchaseOrders';
 import { StatusPill } from '../../components/ui/Page';
@@ -162,8 +162,9 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
     if (err) { onToast('err', err); return; }
     setSaving(true);
     try {
-      // Header fields always. Lines only while still DRAFT — once a PO is
-      // sent, editing the lines is a receiving job, not a rewrite.
+      // Header fields always. Lines too while the PO is open: each keeps its id
+      // so goods already received stay on their line (the API refuses removing
+      // or shrinking those below what arrived).
       const body: Partial<PurchaseOrder> = {
         supplierName: supplierName.trim(),
         supplierId: supplierId.trim() || null,
@@ -171,17 +172,52 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
         etaAt: etaAt || null,
         notes: notes.trim() || null,
       };
-      if (po.status === 'DRAFT') {
-        // Backend accepts a lightweight line shape on update while draft.
-        (body as unknown as { lines: unknown }).lines = linesForCreate();
+      if (linesEditable) {
+        (body as unknown as { lines: unknown }).lines = lines.map(l => ({
+          id: l.id,
+          description: l.description.trim(),
+          qtyOrdered: Number(l.qtyOrdered) || 0,
+          unitCostIdr: Number(l.unitCostIdr) || 0,
+          releaseId: l.releaseId ?? undefined,
+        }));
       }
       if (nextStatus) body.status = nextStatus;
       await updatePo(po.id, body);
       onToast('ok', nextStatus === 'SENT' ? 'PO sent to supplier.' : 'Changes saved.');
       onSaved();
       close();
-    } catch {
-      onToast('err', 'Save failed. Try again.');
+    } catch (e) {
+      onToast('err', errMsg(e, 'Save failed. Try again.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const doReopen = async () => {
+    if (!po) return;
+    setSaving(true);
+    try {
+      await updatePo(po.id, { status: 'DRAFT' });
+      onToast('ok', `${po.poNumber} reopened as a draft.`);
+      onSaved();
+      close();
+    } catch (e) {
+      onToast('err', errMsg(e, 'Could not reopen.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const doDelete = async () => {
+    if (!po || !confirm(`Delete PO ${po.poNumber}? This cannot be undone.`)) return;
+    setSaving(true);
+    try {
+      await deletePo(po.id);
+      onToast('ok', 'PO deleted.');
+      onSaved();
+      close();
+    } catch (e) {
+      onToast('err', errMsg(e, 'Delete failed.'));
     } finally {
       setSaving(false);
     }
@@ -214,6 +250,9 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
 
   const canReceive = status === 'SENT' || status === 'PARTIAL';
   const canCancel = po && status !== 'CANCELLED' && status !== 'RECEIVED';
+  /** Lines can be corrected on any PO that is not cancelled (received lines keep their release and quantity floor). */
+  const linesEditable = status !== 'CANCELLED';
+  const canDelete = po && (status === 'DRAFT' || status === 'CANCELLED') && po.lines.every(l => !l.qtyReceived);
 
   return (
     <div className="fixed inset-0 z-50">
@@ -316,12 +355,17 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
               </Section>
 
               <Section title="Lines">
-                {status !== 'DRAFT' && (
+                {status === 'CANCELLED' && (
                   <p className="text-[11px] text-[var(--text-muted)] -mt-1">
-                    Lines are locked after DRAFT. Use “Mark received” to record receipts.
+                    This PO is cancelled. Reopen it as a draft to change it.
                   </p>
                 )}
-                <div className={status !== 'DRAFT' ? 'pointer-events-none opacity-60' : ''}>
+                {status !== 'DRAFT' && status !== 'CANCELLED' && (
+                  <p className="text-[11px] text-[var(--text-muted)] -mt-1">
+                    Correct costs and quantities, or add lines, any time. Lines with goods received cannot be removed or go below what arrived; use “Mark received” to record receipts.
+                  </p>
+                )}
+                <div className={!linesEditable ? 'pointer-events-none opacity-60' : ''}>
                   <LineEditor value={lines} onChange={setLines} />
                 </div>
               </Section>
@@ -359,7 +403,37 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                 Cancel PO
               </button>
             )}
+            {canDelete && (
+              <button
+                type="button"
+                onClick={doDelete}
+                disabled={saving}
+                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+              >
+                Delete
+              </button>
+            )}
             <div className="flex-1" />
+            {!isNew && po && status === 'CANCELLED' && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={doReopen}
+                className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+              >
+                Reopen as draft
+              </button>
+            )}
+            {!isNew && po && status === 'RECEIVED' && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => saveExisting()}
+                className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+              >
+                Save changes
+              </button>
+            )}
             {isNew && (
               <>
                 <button

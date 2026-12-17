@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ORDER_STATUSES,
   getOrders,
@@ -10,6 +10,8 @@ import {
 } from '../../api/ops';
 import { ORDER_STATUS, OrderStatusPill as StatusPill } from '../../components/ui/OrderStatus';
 import { NewOrderSheet } from './NewOrderSheet';
+import { WebOrders } from '../web-orders/WebOrders';
+import { getWebOrders } from '../../api/webOrders';
 import { ChannelTag, PageHeader, TableFoot } from '../../components/ui/Page';
 import { fmtNum, fmtRp, fmtRpShort } from '../../lib/idFormat';
 
@@ -79,6 +81,11 @@ const exportCsv = (rows: OrderRow[]) => {
 
 export function OrdersList() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  /** "website" = the storefront queue (formerly the Web orders page): confirm or cancel orders there. */
+  const view: 'retail' | 'website' = params.get('tab') === 'website' ? 'website' : 'retail';
+  const showView = (v: 'retail' | 'website') => setParams(v === 'website' ? { tab: 'website' } : {}, { replace: true });
+  const [webPending, setWebPending] = useState<number | null>(null);
   const [rows, setRows] = useState<OrderRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -89,6 +96,10 @@ export function OrdersList() {
   const [loading, setLoading] = useState(false);
   const [adding, setAdding] = useState(false);
   const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    getWebOrders({ limit: 1 }).then(r => setWebPending(r.pending)).catch(() => setWebPending(null));
+  }, [view, reload]);
 
   // Status counts follow search + channel; channel chips follow search only.
   useEffect(() => {
@@ -167,9 +178,27 @@ export function OrdersList() {
 
       {/* Order type view tabs — partner streams stay in their own module views */}
       <div role="tablist" aria-label="Order type" className="inline-flex gap-0.5 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] p-[3px] mb-4 max-w-full overflow-x-auto">
-        <button role="tab" aria-selected className="inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] whitespace-nowrap">
-          MF retail <span className="text-[11px] opacity-75 [font-variant-numeric:tabular-nums]">{fmtNum(summary?.total)}</span>
-        </button>
+        {([
+          { key: 'retail', label: 'MF retail', n: summary?.total },
+          { key: 'website', label: 'Website', n: webPending, hint: 'awaiting payment' },
+        ] as const).map(t => {
+          const on = view === t.key;
+          return (
+            <button
+              key={t.key}
+              role="tab"
+              aria-selected={on}
+              onClick={() => showView(t.key)}
+              title={'hint' in t ? `${t.n ?? 0} ${t.hint}` : undefined}
+              className={`inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] whitespace-nowrap transition-colors ${
+                on ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+              }`}
+            >
+              {t.label}
+              {t.n != null && (t.key === 'retail' || t.n > 0) && <span className="text-[11px] opacity-75 [font-variant-numeric:tabular-nums]">{fmtNum(t.n)}</span>}
+            </button>
+          );
+        })}
         <Link to="/sales?tab=peers" role="tab" aria-selected={false} className="inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] whitespace-nowrap">
           Peers · tickets
         </Link>
@@ -178,6 +207,7 @@ export function OrdersList() {
         </Link>
       </div>
 
+      {view === 'website' ? <WebOrders embedded onChanged={() => setReload(r => r + 1)} /> : (
       <div className="grid grid-cols-[210px_1fr] gap-4 items-start max-[1100px]:grid-cols-1">
         {/* Summary counters */}
         <div className="flex flex-col gap-2 max-[1100px]:grid max-[1100px]:grid-cols-4 max-[1100px]:gap-2.5 max-md:grid-cols-2">
@@ -342,6 +372,7 @@ export function OrdersList() {
           </div>
         </div>
       </div>
+      )}
       {adding && (
         <NewOrderSheet
           onClose={() => setAdding(false)}

@@ -105,3 +105,25 @@ export async function createBackofficeOrder(input: NewOrderInput) {
   const res = await api.post<WebOrder>('/web-orders', input);
   return res.data;
 }
+
+export interface WebOrderEdit {
+  customerName?: string;
+  email?: string;
+  phone?: string;
+  channel?: string;
+  fulfilment?: 'PICKUP' | 'DELIVERY';
+  address?: string;
+  city?: string;
+  postalCode?: string;
+  notes?: string;
+  /** ISO date-time: back-date when the order was placed. */
+  placedAt?: string;
+  lines?: Array<{ id: string; unitPriceIdr: number }>;
+  discountIdr?: number;
+  shippingIdr?: number;
+}
+
+/** Admin: correct an order (contact, address, date, prices, discount, delivery fee). */
+export async function updateWebOrder(id: string, input: WebOrderEdit): Promise<WebOrder> {
+  return (await api.patch<WebOrder>(`/web-orders/${id}`, input)).data;
+}

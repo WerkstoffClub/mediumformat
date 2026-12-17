@@ -3,7 +3,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { CartLine, PosProduct } from '../../api/pos';
-import { TAX_RATE } from '../../api/pos';
+import { TAX_RATE, linePrice } from '../../api/pos';
 
 /**
  * Shared POS state — cart, discount, voucher, and customer. Persisted to
@@ -32,6 +32,7 @@ interface PersistedState {
   discount: DiscountSpec | null;
   voucherCode: string | null;
   customer: PosCustomer | null;
+  soldAt: string | null;
 }
 
 export interface PosStore {
@@ -39,6 +40,11 @@ export interface PosStore {
   addToCart: (product: PosProduct, qty?: number) => void;
   updateQty: (productId: string, qty: number) => void;
   removeLine: (productId: string) => void;
+  /** Admin only: charge this line at a custom unit price (null = shelf price). */
+  setLinePrice: (productId: string, priceIdr: number | null) => void;
+  /** Admin only: back-date the sale. Jakarta wall time (datetime-local), null = now. */
+  soldAt: string | null;
+  setSoldAt: (v: string | null) => void;
   clearCart: () => void;
   discount: DiscountSpec | null;
   setDiscount: (d: DiscountSpec | null) => void;
@@ -56,7 +62,7 @@ export interface PosStore {
 const PosContext = createContext<PosStore | null>(null);
 
 function loadPersisted(): PersistedState {
-  const empty: PersistedState = { cart: [], discount: null, voucherCode: null, customer: null };
+  const empty: PersistedState = { cart: [], discount: null, voucherCode: null, customer: null, soldAt: null };
   if (typeof window === 'undefined') return empty;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
@@ -67,6 +73,7 @@ function loadPersisted(): PersistedState {
       discount: parsed.discount ?? null,
       voucherCode: typeof parsed.voucherCode === 'string' ? parsed.voucherCode : null,
       customer: parsed.customer ?? null,
+      soldAt: typeof parsed.soldAt === 'string' ? parsed.soldAt : null,
     };
   } catch {
     return empty;
@@ -79,18 +86,19 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const [discount, setDiscount] = useState<DiscountSpec | null>(initial.discount);
   const [voucherCode, setVoucherCode] = useState<string | null>(initial.voucherCode);
   const [customer, setCustomer] = useState<PosCustomer | null>(initial.customer);
+  const [soldAt, setSoldAt] = useState<string | null>(initial.soldAt);
 
   // Persist on every change — best-effort, don't crash on quota.
   useEffect(() => {
     try {
       window.sessionStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ cart, discount, voucherCode, customer }),
+        JSON.stringify({ cart, discount, voucherCode, customer, soldAt }),
       );
     } catch {
       /* quota or private mode — ignore */
     }
-  }, [cart, discount, voucherCode, customer]);
+  }, [cart, discount, voucherCode, customer, soldAt]);
 
   const addToCart = useCallback((product: PosProduct, qty = 1) => {
     setCart(prev => {
@@ -118,15 +126,27 @@ export function PosProvider({ children }: { children: ReactNode }) {
     setCart(prev => prev.filter(l => l.product.id !== productId));
   }, []);
 
+  const setLinePrice = useCallback((productId: string, priceIdr: number | null) => {
+    setCart(prev => prev.map(l => {
+      if (l.product.id !== productId) return l;
+      if (priceIdr == null || priceIdr === l.product.priceIdr) {
+        const { priceOverrideIdr: _drop, ...rest } = l;
+        return rest;
+      }
+      return { ...l, priceOverrideIdr: Math.max(0, Math.round(priceIdr)) };
+    }));
+  }, []);
+
   const clearCart = useCallback(() => {
     setCart([]);
+    setSoldAt(null);
     setDiscount(null);
     setVoucherCode(null);
     setCustomer(null);
   }, []);
 
   const totals = useMemo(() => {
-    const subtotal = cart.reduce((sum, l) => sum + l.product.priceIdr * l.qty, 0);
+    const subtotal = cart.reduce((sum, l) => sum + linePrice(l) * l.qty, 0);
     let raw = 0;
     if (discount) {
       raw = discount.kind === 'PERCENT'
@@ -146,6 +166,9 @@ export function PosProvider({ children }: { children: ReactNode }) {
     addToCart,
     updateQty,
     removeLine,
+    setLinePrice,
+    soldAt,
+    setSoldAt,
     clearCart,
     discount,
     setDiscount,

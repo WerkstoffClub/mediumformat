@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { STAFF_ROLES } from '@mf/shared';
+import { Role, STAFF_ROLES } from '@mf/shared';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CreateBackofficeOrderDto, CreateWebOrderDto, UpdateWebOrderStatusDto, WebOrderFilterDto } from './dto/create-web-order.dto';
+import { CreateBackofficeOrderDto, CreateWebOrderDto, UpdateWebOrderDto, UpdateWebOrderStatusDto, WebOrderFilterDto } from './dto/create-web-order.dto';
 import { WebOrdersService } from './web-orders.service';
 
 /** Public checkout endpoint — lives under /storefront like the rest of the shop API. */
@@ -48,6 +48,13 @@ export class WebOrdersController {
   @Post()
   create(@Body() body: CreateBackofficeOrderDto) {
     return this.svc.createBackoffice(body);
+  }
+
+  /** Admin: correct contact, address, date, prices, discount or delivery fee. */
+  @Roles(Role.ADMIN)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: UpdateWebOrderDto) {
+    return this.svc.update(id, body);
   }
 
   @Roles(...STAFF_ROLES)

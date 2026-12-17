@@ -8,7 +8,7 @@ import { XenditClient, XenditInvoice, XenditInvoiceEvent } from '../pos/xendit.c
 import { ShippingService } from '../shipping/shipping.service';
 import { ShippingOption } from '../shipping/shipping.types';
 import { validateVoucher } from '../vouchers/vouchers.validator';
-import { CreateBackofficeOrderDto, CreateWebOrderDto, WebOrderFilterDto } from './dto/create-web-order.dto';
+import { CreateBackofficeOrderDto, CreateWebOrderDto, UpdateWebOrderDto, WebOrderFilterDto } from './dto/create-web-order.dto';
 import { orderNumber, priceLines } from './web-order.pricing';
 import {
   decideInvoiceAction, invoicePhone, orderReturnUrl, paymentWindowSec, publicPaymentState, webCheckoutEnabled,
@@ -321,6 +321,65 @@ export class WebOrdersService implements OnApplicationBootstrap, OnModuleDestroy
       this.prisma.webOrder.count({ where: { status: 'PENDING' } }),
     ]);
     return { data, total, page, limit, pending };
+  }
+
+  /**
+   * Admin: correct an order — contact, delivery address, channel, notes, the
+   * date it was placed, unit prices, discount and delivery fee. Quantities stay
+   * (they reserved stock). Totals are worked out again. While a Xendit invoice
+   * is open the amount is fixed there, so money fields are refused until it is
+   * paid or closed.
+   */
+  async update(id: string, dto: UpdateWebOrderDto) {
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "WebOrder" WHERE id = ${id} FOR UPDATE`;
+      const order = await tx.webOrder.findUnique({ where: { id }, include: { lines: true } });
+      if (!order) throw new NotFoundException('Order not found');
+      if (order.status === 'CANCELLED') throw new BadRequestException('A cancelled order cannot be edited.');
+
+      const opt = (v: string | undefined) => (v === undefined ? undefined : v.trim() || null);
+      const data: Prisma.WebOrderUpdateInput = {
+        customerName: dto.customerName?.trim() || undefined,
+        email: dto.email === undefined ? undefined : dto.email.trim().toLowerCase() || null,
+        phone: opt(dto.phone),
+        channel: dto.channel?.trim() || undefined,
+        fulfilment: dto.fulfilment,
+        address: opt(dto.address),
+        city: opt(dto.city),
+        postalCode: opt(dto.postalCode),
+        notes: opt(dto.notes),
+      };
+      if (dto.placedAt) {
+        const at = new Date(dto.placedAt);
+        if (Number.isNaN(at.getTime()) || at.getTime() > Date.now() + 60_000) throw new BadRequestException('The order date is in the future.');
+        data.createdAt = at;
+      }
+      if (dto.customerName?.trim()) {
+        await rememberCustomer(tx, { name: dto.customerName, email: dto.email, phone: dto.phone, channel: dto.channel ?? order.channel });
+      }
+
+      const money = (dto.lines?.length ?? 0) > 0 || dto.discountIdr !== undefined || dto.shippingIdr !== undefined;
+      if (money) {
+        if (order.status === 'PENDING' && order.xenditInvoiceId && !order.paidAt) {
+          throw new BadRequestException('This order has an open Xendit invoice for its current total. Cancel it, or wait until it is paid, before changing amounts.');
+        }
+        const price = new Map((dto.lines ?? []).map(l => [l.id, l.unitPriceIdr]));
+        for (const lineId of price.keys()) {
+          if (!order.lines.some(l => l.id === lineId)) throw new BadRequestException('A line does not belong to this order.');
+        }
+        for (const l of order.lines) {
+          const next = price.get(l.id);
+          if (next !== undefined && next !== l.unitPriceIdr) {
+            await tx.webOrderLine.update({ where: { id: l.id }, data: { unitPriceIdr: next } });
+          }
+        }
+        const subtotalIdr = order.lines.reduce((s, l) => s + (price.get(l.id) ?? l.unitPriceIdr) * l.qty, 0);
+        const discountIdr = Math.min(subtotalIdr, dto.discountIdr ?? order.discountIdr);
+        const shippingIdr = dto.shippingIdr ?? order.shippingIdr;
+        Object.assign(data, { subtotalIdr, discountIdr, shippingIdr, totalIdr: subtotalIdr - discountIdr + shippingIdr });
+      }
+      return tx.webOrder.update({ where: { id }, data, include: { lines: true } });
+    });
   }
 
   /** Staff: move an order along. Cancelling returns the reserved stock; it cannot be undone.

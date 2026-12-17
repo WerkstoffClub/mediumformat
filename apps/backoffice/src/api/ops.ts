@@ -92,6 +92,18 @@ export interface OrderDetail extends OrderRow {
   fulfilment?: 'PICKUP' | 'DELIVERY';
   address?: string | null;
   notes?: string | null;
+  /** MF orders: raw parts for the admin edit form. */
+  addressLine?: string | null;
+  city?: string | null;
+  postalCode?: string | null;
+  shippingIdr?: number;
+  shippingLabel?: string | null;
+  voucherCode?: string | null;
+  /** MF order with an unpaid Xendit invoice: amounts are fixed until it closes. */
+  xenditOpen?: boolean;
+  /** Register sales: raw status, and whether money went through Xendit. */
+  posStatus?: 'PENDING' | 'PAID' | 'EXPIRED' | 'VOIDED';
+  paidOnline?: boolean;
 }
 
 export type CustomerSegment = 'wholesale' | 'vip' | 'new' | null;
@@ -251,6 +263,11 @@ export async function createCustomer(input: CustomerInput & { name: string }): P
 export async function updateCustomer(id: string, input: CustomerInput): Promise<CustomerDetail> {
   const res = await api.patch<CustomerDetail>(`/customers/${id}`, input);
   return res.data;
+}
+
+/** Delete a customer added in the back-office (refused while orders carry their name). */
+export async function deleteCustomer(id: string): Promise<void> {
+  await api.delete(`/customers/${id}`);
 }
 
 /** Record packing/shipping progress; stage null clears it. */

@@ -336,6 +336,14 @@ export class OpsService {
       fulfillment: w.status === 'SHIPPED' || w.status === 'COMPLETED' ? 'Sent' : 'Unsent',
       fulfilment: w.fulfilment,
       address: [w.address, w.city, w.postalCode].filter(Boolean).join(', ') || null,
+      /** Raw parts, for the admin edit form. */
+      addressLine: w.address,
+      city: w.city,
+      postalCode: w.postalCode,
+      shippingIdr: w.shippingIdr,
+      shippingLabel: w.shippingLabel,
+      voucherCode: w.voucherCode,
+      xenditOpen: w.status === 'PENDING' && Boolean(w.xenditInvoiceId) && !w.paidAt,
       notes: w.notes,
       isVoid: w.status === 'CANCELLED',
       lines: w.lines.map(l => ({
@@ -669,16 +677,33 @@ export class OpsService {
     const own = await this.prisma.customerProfile.findFirst({ where: { id, dpCustomerId: null } });
     const segment = dto.wholesale === undefined ? undefined : dto.wholesale ? 'WHOLESALE' : 'RETAIL';
     if (own) {
-      await this.prisma.customerProfile.update({
-        where: { id },
-        data: {
-          segment,
-          notes: dto.notes === undefined ? undefined : dto.notes.trim() || null,
-          name: dto.name?.trim() || undefined,
-          email: dto.email === undefined ? undefined : dto.email.trim().toLowerCase() || null,
-          phone: dto.phone === undefined ? undefined : dto.phone.trim() || null,
-          channel: dto.channel === undefined ? undefined : dto.channel.trim() || null,
-        },
+      const name = dto.name?.trim();
+      const renamed = Boolean(name) && name!.toLowerCase() !== own.name.trim().toLowerCase();
+      await this.prisma.$transaction(async tx => {
+        if (renamed) {
+          // Orders link to customers by name: one name must stay one customer.
+          const taken = await tx.$queryRaw<unknown[]>`
+            SELECT 1 FROM "CustomerProfile" WHERE lower(btrim("name")) = lower(${name}) AND "id" <> ${id}
+            UNION ALL
+            SELECT 1 FROM "DpCustomer" WHERE lower(btrim("name")) = lower(${name})
+            LIMIT 1`;
+          if (taken.length > 0) throw new BadRequestException(`Another customer is already called "${name}".`);
+          // Carry the order history over to the new name (MF orders and register sales; DealPOS stays read-only).
+          const old = own.name.trim();
+          await tx.$executeRaw`UPDATE "WebOrder" SET "customerName" = ${name} WHERE lower(btrim("customerName")) = lower(${old})`;
+          await tx.$executeRaw`UPDATE "PosSale" SET "customerName" = ${name} WHERE lower(btrim("customerName")) = lower(${old})`;
+        }
+        await tx.customerProfile.update({
+          where: { id },
+          data: {
+            segment,
+            notes: dto.notes === undefined ? undefined : dto.notes.trim() || null,
+            name: name || undefined,
+            email: dto.email === undefined ? undefined : dto.email.trim().toLowerCase() || null,
+            phone: dto.phone === undefined ? undefined : dto.phone.trim() || null,
+            channel: dto.channel === undefined ? undefined : dto.channel.trim() || null,
+          },
+        });
       });
       return this.customerDetail(id);
     }
@@ -708,6 +733,25 @@ export class OpsService {
       update: { segment, notes },
     });
     return this.customerDetail(id);
+  }
+
+  /** Remove a customer added in the back-office. Refused while orders carry
+   *  their name (deleting would orphan that history); DealPOS customers are a
+   *  read-only mirror and cannot be removed here. */
+  async deleteCustomer(id: string) {
+    const own = await this.prisma.customerProfile.findFirst({ where: { id, dpCustomerId: null } });
+    if (!own) throw new NotFoundException('Only customers added in the back-office can be deleted.');
+    const [{ n }] = await this.prisma.$queryRaw<Array<{ n: bigint }>>`
+      SELECT (
+        (SELECT COUNT(*) FROM "WebOrder" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
+        + (SELECT COUNT(*) FROM "PosSale" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
+        + (SELECT COUNT(*) FROM "DpInvoice" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
+      ) AS n`;
+    if (Number(n) > 0) {
+      throw new BadRequestException(`${own.name} has ${Number(n)} order${Number(n) === 1 ? '' : 's'} on record. Rename the customer instead of deleting.`);
+    }
+    await this.prisma.customerProfile.delete({ where: { id } });
+    return { deleted: true };
   }
 
   /** Catalogue shape: releases grouped by format, genre and store location. */

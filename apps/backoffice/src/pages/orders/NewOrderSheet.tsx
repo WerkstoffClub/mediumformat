@@ -261,7 +261,7 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
           <textarea className={`${inputCls} min-h-[60px]`} value={notes} onChange={e => setNotes(e.target.value)} />
         </Field>
         <p className="text-[11px] text-[var(--text-muted)]">
-          Stock is reserved when the order is created; cancelling it in Web orders puts it back. Saved in Medium Format — DealPOS is not changed.
+          Stock is reserved when the order is created; cancelling (voiding) it puts it back. Saved in Medium Format — DealPOS is not changed.
         </p>
       </Section>
     </Drawer>

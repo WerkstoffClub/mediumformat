@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   channelColor, channelLabel, customerLabel, fmtDate, fmtIdr, fmtIdrCompact,
-  getCustomerDetail, updateCustomer, type CustomerDetail,
+  deleteCustomer, getCustomerDetail, updateCustomer, type CustomerDetail,
 } from '../../api/ops';
+import { ENTRY_CHANNELS } from '../../components/ui/OrderStatus';
+import { useAuth } from '../../hooks/useAuth';
+import { isManager } from '../../lib/roles';
 import { OrderStatusPill, SegmentBadge } from '../../components/ui/OrderStatus';
 import { Segmented, errMsg, inputCls } from '../../components/ui/Drawer';
 
@@ -28,7 +31,9 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
   const [saving, setSaving] = useState(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
-  const [contact, setContact] = useState<{ email: string; phone: string } | null>(null);
+  const { user } = useAuth();
+  type Form = { name: string; email: string; phone: string; channel: string; notes: string };
+  const [contact, setContact] = useState<Form | null>(null);
 
   async function save(input: Parameters<typeof updateCustomer>[1]) {
     if (!detail) return;
@@ -46,6 +51,32 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
   }
   const setWholesale = (wholesale: boolean) => {
     if (detail && detail.wholesale !== wholesale) void save({ wholesale });
+  };
+  /** Only what changed is sent: a DealPOS customer's name is fixed (it links their history). */
+  const saveForm = (form: Form) => {
+    if (!detail) return;
+    const input: Parameters<typeof updateCustomer>[1] = {};
+    if (detail.source === 'mf' && form.name.trim() !== detail.name) input.name = form.name.trim();
+    if (form.email !== (detail.email ?? '')) input.email = form.email.trim();
+    if (form.phone !== (detail.mobile ?? '')) input.phone = form.phone.trim();
+    if (detail.source === 'mf' && form.channel !== (detail.channel ?? '')) input.channel = form.channel;
+    if (form.notes !== (detail.notes ?? '')) input.notes = form.notes;
+    if (Object.keys(input).length === 0) { setContact(null); return; }
+    void save(input);
+  };
+  const remove = async () => {
+    if (!detail || !window.confirm(`Delete ${detail.name}? This cannot be undone.`)) return;
+    setSaving(true);
+    setSaveErr(null);
+    try {
+      await deleteCustomer(detail.id);
+      onChanged?.();
+      close();
+    } catch (e) {
+      setSaveErr(errMsg(e, 'Could not delete.'));
+    } finally {
+      setSaving(false);
+    }
   };
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(false);
@@ -139,19 +170,38 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
                   </div>
                 ))}
                 {contact ? (
-                  <form className="pt-2 space-y-2" onSubmit={e => { e.preventDefault(); void save(contact); }}>
+                  <form className="pt-2 space-y-2" onSubmit={e => { e.preventDefault(); saveForm(contact); }}>
+                    <input aria-label="Name" placeholder="Name" className={`${inputCls} disabled:opacity-50`} disabled={detail.source !== 'mf'}
+                      title={detail.source !== 'mf' ? 'A DealPOS customer keeps their name: it links their order history.' : undefined}
+                      value={contact.name} onChange={e => setContact({ ...contact, name: e.target.value })} />
                     <input aria-label="Email" type="email" placeholder="Email" className={inputCls}
                       value={contact.email} onChange={e => setContact({ ...contact, email: e.target.value })} />
                     <input aria-label="Phone" type="tel" placeholder="Phone" className={inputCls}
                       value={contact.phone} onChange={e => setContact({ ...contact, phone: e.target.value })} />
+                    {detail.source === 'mf' && (
+                      <select aria-label="Channel" className={inputCls} value={contact.channel} onChange={e => setContact({ ...contact, channel: e.target.value })}>
+                        <option value="">No channel</option>
+                        {[...new Set([contact.channel, ...ENTRY_CHANNELS])].filter(Boolean).map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    )}
+                    <textarea aria-label="Notes" placeholder="Notes" rows={2} className={`${inputCls} resize-none`}
+                      value={contact.notes} onChange={e => setContact({ ...contact, notes: e.target.value })} />
+                    {detail.source === 'mf' && contact.name.trim() !== detail.name && (
+                      <p className="text-[11px] text-[var(--text-muted)]">Renaming also moves their MF orders and register sales to the new name.</p>
+                    )}
                     <div className="flex items-center gap-3 text-[12px]">
                       <button type="submit" disabled={saving} className="px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
                       <button type="button" onClick={() => { setContact(null); setSaveErr(null); }} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
+                      {detail.source === 'mf' && isManager(user) && (
+                        <button type="button" onClick={remove} disabled={saving} className="ml-auto text-[var(--danger)] hover:underline disabled:opacity-50">Delete customer</button>
+                      )}
                     </div>
                   </form>
                 ) : (
                   <button type="button" className="text-[12px] text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text-primary)]"
-                    onClick={() => setContact({ email: detail.email ?? '', phone: detail.mobile ?? '' })}>Edit contact</button>
+                    onClick={() => setContact({
+                      name: detail.name, email: detail.email ?? '', phone: detail.mobile ?? '', channel: detail.channel ?? '', notes: detail.notes ?? '',
+                    })}>Edit details</button>
                 )}
                 {saveErr && <p role="alert" className="text-[11px] text-[var(--danger)]">{saveErr}</p>}
               </div>

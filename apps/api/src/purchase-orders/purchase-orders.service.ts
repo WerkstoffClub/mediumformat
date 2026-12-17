@@ -5,6 +5,7 @@ import { CreatePoDto } from './dto/create-po.dto';
 import { UpdatePoDto } from './dto/update-po.dto';
 import { PoFilterDto } from './dto/po-filter.dto';
 import { ReceiveLinesDto } from './dto/receive-lines.dto';
+import { planLineChanges } from './po-lines';
 
 type LineInput = { qtyOrdered: number; unitCostIdr: number };
 
@@ -118,40 +119,63 @@ export class PurchaseOrdersService {
 
   private async applyUpdate(tx: Prisma.TransactionClient, id: string, body: UpdatePoDto) {
     const po = await this.lock(tx, id);
-    if (body.lines && po.lines.some(l => l.qtyReceived > 0)) {
-      // Replacing lines resets what was received, so the same units could be booked into stock twice.
-      throw new BadRequestException('Goods were already received on this PO; its lines can no longer change.');
-    }
     const data: Prisma.PurchaseOrderUpdateInput = {};
     if (body.supplierId !== undefined) data.supplierId = body.supplierId;
     if (body.supplierName !== undefined) data.supplierName = body.supplierName;
     if (body.notes !== undefined) data.notes = body.notes;
-    if (body.status !== undefined) data.status = body.status as PoStatus;
+    if (body.status !== undefined) {
+      if (po.status === PoStatus.CANCELLED && body.status !== PoStatus.CANCELLED && body.status !== PoStatus.DRAFT) {
+        throw new BadRequestException('Reopen a cancelled PO as a draft first.');
+      }
+      data.status = body.status as PoStatus;
+    }
     if (body.etaAt !== undefined) data.etaAt = body.etaAt ? new Date(body.etaAt) : null;
     if (body.orderedAt !== undefined) data.orderedAt = body.orderedAt ? new Date(body.orderedAt) : null;
 
     if (body.lines) {
-      const linesInput = body.lines.map(l => ({
-        description: l.description,
-        releaseId: l.releaseId ?? null,
-        qtyOrdered: l.qtyOrdered,
-        qtyReceived: 0,
-        unitCostIdr: l.unitCostIdr,
-        totalIdr: l.qtyOrdered * l.unitCostIdr,
-      }));
-      const { subtotalIdr, taxIdr, totalIdr } = this.totals(body.lines);
-      data.subtotalIdr = subtotalIdr;
-      data.taxIdr = taxIdr;
-      data.totalIdr = totalIdr;
-      // Replace lines atomically with the update.
-      await tx.purchaseOrderLine.deleteMany({ where: { purchaseOrderId: id } });
-      data.lines = { create: linesInput };
+      if (po.status === PoStatus.CANCELLED && body.status !== PoStatus.DRAFT) {
+        throw new BadRequestException('A cancelled PO cannot change. Reopen it first.');
+      }
+      // Lines are edited in place: received goods keep their line (see po-lines.ts).
+      const plan = planLineChanges(po.lines, body.lines);
+      if (!plan.ok) throw new BadRequestException(plan.error);
+      if (plan.remove.length) await tx.purchaseOrderLine.deleteMany({ where: { id: { in: plan.remove }, purchaseOrderId: id } });
+      for (const { id: lineId, ...fields } of plan.update) {
+        await tx.purchaseOrderLine.update({ where: { id: lineId }, data: fields });
+      }
+      if (plan.create.length) {
+        await tx.purchaseOrderLine.createMany({ data: plan.create.map(f => ({ ...f, purchaseOrderId: id, qtyReceived: 0 })) });
+      }
+      const lines = [
+        ...plan.update.map(u => ({ ...u, qtyReceived: po.lines.find(l => l.id === u.id)?.qtyReceived ?? 0 })),
+        ...plan.create.map(c => ({ ...c, qtyReceived: 0 })),
+      ];
+      Object.assign(data, this.totals(lines));
+      // Ordering more of a delivered PO reopens it for receiving; trimming to what arrived closes it.
+      if (po.status === PoStatus.RECEIVED || po.status === PoStatus.PARTIAL) {
+        const anyReceived = lines.some(l => l.qtyReceived > 0);
+        const allFull = lines.length > 0 && lines.every(l => l.qtyReceived >= l.qtyOrdered);
+        data.status = allFull ? PoStatus.RECEIVED : anyReceived ? PoStatus.PARTIAL : PoStatus.SENT;
+        data.receivedAt = allFull ? po.receivedAt ?? new Date() : null;
+      }
     }
 
     return tx.purchaseOrder.update({
       where: { id },
       data,
       include: { lines: true },
+    });
+  }
+
+  /** Delete a PO that never received goods (a mistake or an abandoned draft). */
+  async remove(id: string) {
+    return this.prisma.$transaction(async tx => {
+      const po = await this.lock(tx, id);
+      if (po.lines.some(l => l.qtyReceived > 0)) {
+        throw new BadRequestException('Goods were received on this PO; cancel it instead of deleting.');
+      }
+      await tx.purchaseOrder.delete({ where: { id } });
+      return { deleted: true };
     });
   }
 

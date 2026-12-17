@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize, ArrayMinSize, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString,
+  ArrayMaxSize, ArrayMinSize, IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsOptional, IsString,
   Matches, MaxLength, Min, Max, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
 
@@ -50,6 +50,30 @@ export class CreateBackofficeOrderDto {
   @ArrayMinSize(1) @ArrayMaxSize(MAX_LINES)
   @ValidateNested({ each: true }) @Type(() => WebOrderLineDto)
   lines!: WebOrderLineDto[];
+}
+
+export class UpdateWebOrderLineDto {
+  @IsString() @MinLength(1) @MaxLength(64) id!: string;
+  @IsInt() @Min(0) @Max(1_000_000_000) unitPriceIdr!: number;
+}
+
+/** Admin: correct an order after it was placed. Quantities stay (they reserved stock). Empty string clears an optional field. */
+export class UpdateWebOrderDto {
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(120) customerName?: string;
+  @IsOptional() @ValidateIf((_, v) => v !== '') @IsEmail() @MaxLength(160) email?: string;
+  @IsOptional() @ValidateIf((_, v) => v !== '')
+  @Matches(/^\+?[0-9 ()-]{8,20}$/, { message: 'phone must be a valid phone number' }) phone?: string;
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(40) channel?: string;
+  @IsOptional() @IsIn(['PICKUP', 'DELIVERY']) fulfilment?: 'PICKUP' | 'DELIVERY';
+  @IsOptional() @IsString() @MaxLength(400) address?: string;
+  @IsOptional() @IsString() @MaxLength(80) city?: string;
+  @IsOptional() @IsString() @MaxLength(10) postalCode?: string;
+  @IsOptional() @IsString() @MaxLength(600) notes?: string;
+  /** Back-date the order (when it was really placed). */
+  @IsOptional() @IsDateString() placedAt?: string;
+  @IsOptional() @ArrayMaxSize(MAX_LINES) @ValidateNested({ each: true }) @Type(() => UpdateWebOrderLineDto) lines?: UpdateWebOrderLineDto[];
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000_000) discountIdr?: number;
+  @IsOptional() @IsInt() @Min(0) @Max(100_000_000) shippingIdr?: number;
 }
 
 export class UpdateWebOrderStatusDto {
