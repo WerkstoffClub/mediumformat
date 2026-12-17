@@ -97,6 +97,11 @@
 		reverse_proxy api:3001
 	}
 
+	# Product images saved by the API (public; also read by the Meta catalogue feed)
+	handle /uploads/* {
+		reverse_proxy api:3001
+	}
+
 	# ── Old back-office address: /backoffice/orders?tab=x → office./orders?tab=x ──
 	# Assets stay, so tabs opened before the move keep working until reloaded.
 	handle /backoffice/assets/* {

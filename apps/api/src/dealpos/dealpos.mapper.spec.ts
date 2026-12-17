@@ -5,6 +5,7 @@ import {
   mapVariantToRelease,
   normalizeBarcode,
   splitArtistTitle,
+  withoutBlanks,
 } from './dealpos.mapper';
 
 describe('splitArtistTitle', () => {
@@ -140,5 +141,17 @@ describe('mapVariantToRelease', () => {
     expect(release.stock).toBe(0);
     expect(release.priceIdr).toBe(0);
     expect(release.costIdr).toBeNull();
+  });
+});
+
+describe('withoutBlanks', () => {
+  test('omits a missing cost and image so a sync keeps the values we already have', () => {
+    const fields = withoutBlanks({ title: 'Give Up', costIdr: null, imageUrl: null });
+    expect(fields).toEqual({ title: 'Give Up' });
+  });
+
+  test('keeps the cost and image DealPOS does send', () => {
+    const fields = withoutBlanks({ title: 'Give Up', costIdr: 90000, imageUrl: 'https://cdn.dealpos.app/a.jpg' });
+    expect(fields).toEqual({ title: 'Give Up', costIdr: 90000, imageUrl: 'https://cdn.dealpos.app/a.jpg' });
   });
 });
