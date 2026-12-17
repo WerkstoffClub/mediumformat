@@ -23,6 +23,7 @@ export const CHANNELS = [
   ['tokopedia', 'Tokopedia', 'via marketplace listing'],
   ['shopee', 'Shopee', 'via marketplace listing'],
   ['discogs', 'Discogs', 'not connected yet'],
+  ['meta', 'Meta', 'FB · IG · WhatsApp catalogue'],
 ] as const;
 
 export const condLabel = (c?: string | null) =>

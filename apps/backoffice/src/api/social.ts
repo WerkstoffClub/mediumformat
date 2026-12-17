@@ -19,11 +19,16 @@ export interface ListingRow {
   imageUrl: string | null;
   waPreviewUrl: string | null;
   warnings: string[];
+  onMeta: boolean;
+  eligible: boolean;
+  ineligibleReason: 'no stock' | 'no photo' | 'no slug' | 'no category' | null;
 }
 
 export interface ListingsResponse {
   items: ListingRow[];
   exportedCount: number;
+  onMetaCount: number;
+  eligibleCount: number;
 }
 
 export type SocialSettingsUpdate = Partial<
@@ -42,5 +47,10 @@ export async function updateSocialSettings(data: SocialSettingsUpdate): Promise<
 
 export async function getListings(): Promise<ListingsResponse> {
   const res = await api.get<ListingsResponse>('/social/listings');
+  return res.data;
+}
+
+export async function setMetaListing(releaseIds: string[], on: boolean): Promise<{ updated: number; unknown: number }> {
+  const res = await api.patch<{ updated: number; unknown: number }>('/social/listings/meta', { releaseIds, on });
   return res.data;
 }
