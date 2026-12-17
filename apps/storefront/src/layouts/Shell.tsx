@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AnnouncementBar } from '../components/AnnouncementBar';
 import { Nav } from '../components/Nav';
@@ -15,9 +15,12 @@ import { trackPageView } from '../lib/track';
  */
 export function Shell() {
   const { pathname } = useLocation();
+  const firstRun = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Medium Format® — Storefront';
+    // Keep the server-rendered per-release <title> on first load; reset it on client-side navigation.
+    if (!firstRun.current) document.title = 'Medium Format® — Storefront';
+    firstRun.current = false;
     trackPageView(pathname);
   }, [pathname]);
 
