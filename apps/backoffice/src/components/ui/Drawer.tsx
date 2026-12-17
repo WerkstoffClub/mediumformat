@@ -3,16 +3,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const ANIM_MS = 220;
 
 export const inputCls =
-  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
+  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]';
 export const btnPrimary =
-  'whitespace-nowrap text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-40';
+  'whitespace-nowrap text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-40';
 export const btnGhost =
-  'whitespace-nowrap text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-40';
+  'whitespace-nowrap text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-40';
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -22,7 +22,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mx-4 mb-4 border border-[var(--border)] rounded-[8px] overflow-hidden">
-      <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">{title}</div>
+      <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">{title}</div>
       <div className="p-4 space-y-3 bg-[var(--bg-surface)]">{children}</div>
     </section>
   );
@@ -39,7 +39,7 @@ export function Segmented<T extends string>({ value, options, onChange }: {
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`text-[11px] font-medium px-3 py-1 rounded-[4px] transition-colors ${
+          className={`text-micro font-medium px-3 py-1 rounded-[4px] transition-colors ${
             value === o.value ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
@@ -82,8 +82,8 @@ export function Drawer({ eyebrow, title, onClose, footer, children }: {
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{eyebrow}</p>
-            <h2 className="text-[16px] font-semibold text-[var(--text-primary)] mt-1 truncate">{title}</h2>
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">{eyebrow}</p>
+            <h2 className="text-body-lg font-semibold text-[var(--text-primary)] mt-1 truncate">{title}</h2>
           </div>
           <button onClick={close} aria-label="Close" className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]">
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -111,7 +111,7 @@ export function useToast(): [React.ReactNode, (kind: 'ok' | 'err', text: string)
     setTimeout(() => setToast(t => (t?.text === text ? null : t)), 4000);
   }, []);
   const node = toast ? (
-    <div role="status" className={`mb-3 text-[12px] px-3 py-2 rounded-[6px] border ${
+    <div role="status" className={`mb-3 text-meta px-3 py-2 rounded-[6px] border ${
       toast.kind === 'ok' ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]' : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
     }`}>{toast.text}</div>
   ) : null;

@@ -99,21 +99,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onKey}
             placeholder="Search releases or jump to a page…"
-            className="bg-transparent outline-none border-none text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
+            className="bg-transparent outline-none border-none text-body text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
             aria-label="Search"
           />
-          <span className="text-[10px] text-[var(--text-muted)] border border-[var(--border)] rounded px-1.5 py-px">Esc</span>
+          <span className="text-micro text-[var(--text-muted)] border border-[var(--border)] rounded px-1.5 py-px">Esc</span>
         </div>
         <div className="max-h-[340px] overflow-y-auto py-1.5">
           {rows.length === 0 && (
-            <p className="px-4 py-6 text-center text-[12px] text-[var(--text-faint)]">No matches.</p>
+            <p className="px-4 py-6 text-center text-meta text-[var(--text-faint)]">No matches.</p>
           )}
           {rows.map((row, i) => (
             <button
               key={row.kind === 'page' ? row.page.to : row.release.id}
               onClick={() => pick(row)}
               onMouseEnter={() => setActive(i)}
-              className={`w-full flex items-center gap-3 px-4 py-2 text-left text-[13px] ${
+              className={`w-full flex items-center gap-3 px-4 py-2 text-left text-small ${
                 i === active ? 'bg-[var(--bg-overlay)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -122,12 +122,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   <span className="flex-1 truncate">
                     <span className="text-[var(--text-primary)]">{row.release.artist}</span> – {row.release.title}
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)] whitespace-nowrap">{fmtIdr(row.release.priceIdr)}</span>
+                  <span className="font-mono text-micro text-[var(--text-muted)] whitespace-nowrap">{fmtIdr(row.release.priceIdr)}</span>
                 </>
               ) : (
                 <>
                   <span className="flex-1">{row.page.label}</span>
-                  <span className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">{row.page.hint}</span>
+                  <span className="text-micro uppercase tracking-wide text-[var(--text-faint)]">{row.page.hint}</span>
                 </>
               )}
             </button>

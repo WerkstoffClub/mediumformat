@@ -50,8 +50,8 @@ export function Channels({ value, onChange }: SectionProps) {
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </span>
-              <span className="text-[13px] text-[var(--text-primary)] flex-1">{name}</span>
-              <span className="text-[11px] text-[var(--text-muted)]">{priceLabel}</span>
+              <span className="text-small text-[var(--text-primary)] flex-1">{name}</span>
+              <span className="text-micro text-[var(--text-muted)]">{priceLabel}</span>
             </label>
           );
         })}

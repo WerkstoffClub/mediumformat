@@ -57,7 +57,7 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
               setMode(m);
               setResults(null);
             }}
-            className={`text-[12px] px-3 py-1.5 rounded-full border transition-colors ${
+            className={`text-meta px-3 py-1.5 rounded-full border transition-colors ${
               mode === m
                 ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-overlay)]'
                 : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
@@ -70,7 +70,7 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
 
       {mode === 'id' ? (
         <div>
-          <label className="text-[11px] uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
+          <label className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
             Discogs release ID
           </label>
           <div className="flex gap-2">
@@ -84,12 +84,12 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
               type="button"
               onClick={() => runLookup({ discogsId: idValue.trim() })}
               disabled={busy || !idValue.trim()}
-              className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50 whitespace-nowrap"
+              className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50 whitespace-nowrap"
             >
               {busy ? 'Fetching…' : 'Fetch'}
             </button>
           </div>
-          <p className="text-[11px] text-[var(--text-muted)] mt-1.5">
+          <p className="text-micro text-[var(--text-muted)] mt-1.5">
             Paste the numeric ID from a Discogs release URL (e.g. /release/1234567-…).
           </p>
         </div>
@@ -97,13 +97,13 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
         <div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
+              <label className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
                 Artist
               </label>
               <input className={inputCls} value={artist} onChange={(e) => setArtist(e.target.value)} />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
+              <label className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] block mb-1.5">
                 Title
               </label>
               <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -113,13 +113,13 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
             type="button"
             onClick={() => runLookup({ artist: artist.trim(), title: title.trim() })}
             disabled={busy || (!artist.trim() && !title.trim())}
-            className="mt-3 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+            className="mt-3 px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
           >
             {busy ? 'Searching…' : 'Search Discogs'}
           </button>
 
           {results && results.length === 0 && (
-            <p className="text-[12px] text-[var(--text-muted)] mt-3">
+            <p className="text-meta text-[var(--text-muted)] mt-3">
               No results — try a different combination.
             </p>
           )}
@@ -143,14 +143,14 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
                       <span className="w-10 h-10 rounded-[4px] bg-[var(--bg-overlay)] flex-shrink-0" />
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12.5px] text-[var(--text-primary)] truncate">
+                      <span className="block text-small text-[var(--text-primary)] truncate">
                         {r.title}
                       </span>
-                      <span className="block text-[11px] text-[var(--text-muted)] truncate">
+                      <span className="block text-micro text-[var(--text-muted)] truncate">
                         {[r.year, r.country, r.format?.join(', ')].filter(Boolean).join(' · ')}
                       </span>
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">{r.id}</span>
+                    <span className="font-mono text-micro text-[var(--text-muted)]">{r.id}</span>
                   </button>
                 </li>
               ))}
@@ -160,7 +160,7 @@ export function DiscogsLookupPopover({ seedArtist, seedTitle, onResolved, onClos
       )}
 
       {error && (
-        <p className="text-[12px] text-[var(--danger)] mt-3 border border-[var(--danger)] rounded-md px-3 py-2">
+        <p className="text-meta text-[var(--danger)] mt-3 border border-[var(--danger)] rounded-md px-3 py-2">
           {error}
         </p>
       )}

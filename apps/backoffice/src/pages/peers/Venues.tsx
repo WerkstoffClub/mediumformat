@@ -64,7 +64,7 @@ export function Venues() {
                 <tr key={v.id} onClick={() => nav(`/peers/${v.id}`)} className="border-b border-[var(--border-sub)] hover:bg-[var(--bg-hover)] cursor-pointer">
                   <td className={tdCls}>
                     <p className="font-medium text-[var(--text-primary)]">{v.name}</p>
-                    <p className="text-[10.5px] text-[var(--text-muted)]">{[v.area, v.city].filter(Boolean).join(', ')}</p>
+                    <p className="text-micro text-[var(--text-muted)]">{[v.area, v.city].filter(Boolean).join(', ')}</p>
                   </td>
                   <td className={`${tdCls} text-[var(--text-secondary)]`}>{v.kind ?? '—'}</td>
                   <td className={`${tdCls} font-mono text-right`}>{fmtNum(v.upcomingCount)}</td>

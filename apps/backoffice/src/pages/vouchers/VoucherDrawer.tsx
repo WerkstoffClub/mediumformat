@@ -16,7 +16,7 @@ interface Props {
 
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -205,15 +205,15 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isNew ? 'New voucher' : 'Voucher'}
             </p>
             <div className="flex items-center gap-2 mt-1">
-              <h2 className="font-mono text-[16px] font-semibold text-[var(--text-primary)]">
+              <h2 className="font-mono text-body-lg font-semibold text-[var(--text-primary)]">
                 {voucher?.code ?? code.trim().toUpperCase() ?? 'NEW'}
               </h2>
               {voucher && (
-                <span className="text-[10px] text-[var(--text-muted)]">
+                <span className="text-micro text-[var(--text-muted)]">
                   {voucher.usageCount} use{voucher.usageCount === 1 ? '' : 's'}
                 </span>
               )}
@@ -232,8 +232,8 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
         </div>
 
         <div className="flex-1 overflow-y-auto pt-4">
-          {error && <p className="mx-4 mb-4 text-[12px] text-[var(--danger)]">{error}</p>}
-          {!error && !isNew && !voucher && <p className="mx-4 mb-4 text-[12px] text-[var(--text-faint)]">Loading…</p>}
+          {error && <p className="mx-4 mb-4 text-meta text-[var(--danger)]">{error}</p>}
+          {!error && !isNew && !voucher && <p className="mx-4 mb-4 text-meta text-[var(--text-faint)]">Loading…</p>}
           {(isNew || voucher) && !error && (
             <>
               <Section title="Code">
@@ -244,12 +244,12 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                       value={code}
                       onChange={e => setCode(e.target.value.toUpperCase())}
                       placeholder="SUMMER25"
-                      className="flex-1 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono uppercase"
+                      className="flex-1 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono uppercase"
                     />
                     <button
                       type="button"
                       onClick={() => setCode(autoCode())}
-                      className="text-[11px] px-2 py-1.5 rounded-[5px] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      className="text-micro px-2 py-1.5 rounded-[5px] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       Auto-generate
                     </button>
@@ -265,7 +265,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                         key={k}
                         type="button"
                         onClick={() => setKind(k)}
-                        className={`text-[11px] font-medium px-3 py-1 rounded-[4px] transition-colors ${
+                        className={`text-micro font-medium px-3 py-1 rounded-[4px] transition-colors ${
                           kind === k
                             ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -286,9 +286,9 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                       max={kind === 'PERCENT' ? 100 : undefined}
                       value={value}
                       onChange={e => setValue(Number(e.target.value))}
-                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono pr-10 text-right"
+                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono pr-10 text-right"
                     />
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-muted)] font-mono">
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-micro text-[var(--text-muted)] font-mono">
                       {kind === 'PERCENT' ? '%' : 'Rp'}
                     </span>
                   </div>
@@ -301,7 +301,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                     min={0}
                     value={minOrderIdr}
                     onChange={e => setMinOrderIdr(Number(e.target.value))}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono text-right"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono text-right"
                   />
                 </Field>
               </Section>
@@ -313,7 +313,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                       type="datetime-local"
                       value={startsAt}
                       onChange={e => setStartsAt(e.target.value)}
-                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                     />
                   </Field>
                   <Field label="Expires (optional)">
@@ -321,7 +321,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                       type="datetime-local"
                       value={expiresAt}
                       onChange={e => setExpiresAt(e.target.value)}
-                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                     />
                   </Field>
                 </div>
@@ -333,13 +333,13 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                     value={usageLimit}
                     onChange={e => setUsageLimit(e.target.value)}
                     placeholder="∞"
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono text-right placeholder:text-[var(--text-faint)]"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono text-right placeholder:text-[var(--text-faint)]"
                   />
                 </Field>
               </Section>
 
               <Section title="Settings">
-                <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+                <label className="flex items-center gap-2 text-meta text-[var(--text-secondary)]">
                   <input
                     type="checkbox"
                     checked={active}
@@ -353,7 +353,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                     rows={2}
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
                   />
                 </Field>
               </Section>
@@ -368,7 +368,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                 type="button"
                 onClick={doDisable}
                 disabled={saving || !voucher.active}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Disable
               </button>
@@ -378,7 +378,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
                 type="button"
                 onClick={doDelete}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Delete
               </button>
@@ -388,7 +388,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
               type="button"
               onClick={close}
               disabled={saving}
-              className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+              className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
             >
               Cancel
             </button>
@@ -396,7 +396,7 @@ export function VoucherDrawer({ voucherId, onClose, onSaved, onToast }: Props) {
               type="button"
               onClick={save}
               disabled={saving}
-              className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+              className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
             >
               {saving ? 'Saving…' : isNew ? 'Create' : 'Save changes'}
             </button>

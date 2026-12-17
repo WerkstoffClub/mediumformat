@@ -17,7 +17,7 @@ export function Badge({
   variant?: Variant;
 }) {
   return (
-    <span className={`inline-block px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide ${styles[variant]}`}>
+    <span className={`inline-block px-1.5 py-px rounded text-micro font-bold uppercase tracking-wide ${styles[variant]}`}>
       {children}
     </span>
   );

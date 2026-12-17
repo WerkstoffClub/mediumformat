@@ -69,7 +69,7 @@ export default function NewsDetail() {
   if (loading) {
     return (
       <div
-        className="max-w-[820px] mx-auto px-6 py-16 text-[14px]"
+        className="max-w-[820px] mx-auto px-6 py-16 text-body"
         style={{ color: 'var(--mute)' }}
       >
         Loading…
@@ -79,10 +79,10 @@ export default function NewsDetail() {
   if (error === 'Not found') {
     return (
       <div className="max-w-[600px] mx-auto px-6 py-24 text-center">
-        <h1 className="text-[24px] font-semibold mb-3" style={{ color: 'var(--ink)' }}>
+        <h1 className="text-h1 font-semibold mb-3" style={{ color: 'var(--ink)' }}>
           Post not found
         </h1>
-        <p className="text-[14px] mb-6" style={{ color: 'var(--body)' }}>
+        <p className="text-body mb-6" style={{ color: 'var(--body)' }}>
           That URL doesn't match a post.
         </p>
         <Link to="/news" className="btn-primary">← Back to journal</Link>
@@ -92,7 +92,7 @@ export default function NewsDetail() {
   if (error || !post) {
     return (
       <div className="max-w-[1200px] mx-auto px-6 py-16">
-        <div className="text-[13px] py-6 px-4 rcard" style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}>
+        <div className="text-small py-6 px-4 rcard" style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}>
           Could not load: {error ?? 'unknown error'}
         </div>
       </div>

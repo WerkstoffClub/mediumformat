@@ -68,19 +68,19 @@ function ForwarderPanel({
           />
         </Field>
 
-        {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-micro text-[var(--danger)]">{error}</p>}
         <div className="flex items-center gap-2">
           <button
             onClick={onSave}
             disabled={saving}
-            className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
-          {savedAt && !saving && <span className="text-[11px] text-[var(--success)]">Saved.</span>}
+          {savedAt && !saving && <span className="text-micro text-[var(--success)]">Saved.</span>}
         </div>
 
-        <div className="border-t border-[var(--border-sub)] pt-3 mt-1 space-y-1.5 text-[12px]">
+        <div className="border-t border-[var(--border-sub)] pt-3 mt-1 space-y-1.5 text-meta">
           <div className="flex justify-between text-[var(--text-secondary)]"><span>Orders</span><span className="font-mono">{detail.totals.orderCount}</span></div>
           <div className="flex justify-between text-[var(--text-secondary)]"><span>Units</span><span className="font-mono">{detail.totals.totalUnits}</span></div>
           <div className="flex justify-between text-[var(--text-secondary)]"><span>Total weight</span><span className="font-mono">{detail.totals.totalWeightKg.toFixed(2)} kg</span></div>
@@ -172,7 +172,7 @@ function AttachedOrdersPanel({
                   <button
                     onClick={() => onDetach(order)}
                     disabled={detachingId === order.id}
-                    className="text-[11px] px-2.5 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger)] transition-colors disabled:opacity-50"
+                    className="text-micro px-2.5 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger)] transition-colors disabled:opacity-50"
                   >
                     {detachingId === order.id ? 'Removing…' : 'Remove'}
                   </button>
@@ -182,14 +182,14 @@ function AttachedOrdersPanel({
           })}
         </tbody>
       </table>
-      {detachError && <p className="px-3.5 py-2 text-[11px] text-[var(--danger)]">{detachError}</p>}
+      {detachError && <p className="px-3.5 py-2 text-micro text-[var(--danger)]">{detachError}</p>}
 
       <div className="border-t border-[var(--border-sub)] p-3.5 flex items-center gap-2 flex-wrap">
         <select
           value={selectedId}
           onChange={e => setSelectedId(e.target.value)}
           disabled={loadingCandidates || candidates.length === 0}
-          className="flex-1 min-w-[200px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[11.5px] text-[var(--text-primary)] outline-none disabled:opacity-50"
+          className="flex-1 min-w-[200px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none disabled:opacity-50"
         >
           <option value="">
             {loadingCandidates ? 'Loading orders…' : candidates.length === 0 ? 'No unattached international orders' : 'Select an order to add…'}
@@ -201,12 +201,12 @@ function AttachedOrdersPanel({
         <button
           onClick={onAttach}
           disabled={!selectedId || attaching}
-          className="text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {attaching ? 'Adding…' : 'Add order'}
         </button>
       </div>
-      {attachError && <p className="px-3.5 pb-3 text-[11px] text-[var(--danger)]">{attachError}</p>}
+      {attachError && <p className="px-3.5 pb-3 text-micro text-[var(--danger)]">{attachError}</p>}
     </Panel>
   );
 }
@@ -217,7 +217,7 @@ function AllocationPanel({ detail }: { detail: ConsolidationDetailData }) {
   return (
     <Panel title="Freight allocation by line" note={`${rows.length} line${rows.length === 1 ? '' : 's'}`}>
       {rows.length === 0 ? (
-        <p className="px-3.5 py-4 text-[11px] text-[var(--text-faint)]">No lines yet — attach an order to see its lines here.</p>
+        <p className="px-3.5 py-4 text-micro text-[var(--text-faint)]">No lines yet — attach an order to see its lines here.</p>
       ) : (
         <table className="w-full border-collapse">
           <thead>
@@ -292,30 +292,30 @@ export function ConsolidationDetail() {
     }
   };
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">Consolidation not found.</p>;
-  if (!detail) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">Consolidation not found.</p>;
+  if (!detail) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   return (
     <div className="space-y-4 max-w-5xl">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mb-1.5">
+          <div className="flex items-center gap-2 text-micro text-[var(--text-muted)] mb-1.5">
             <Link to="/purchase-orders?tab=consolidations" className="hover:text-[var(--text-primary)]">Consolidations</Link>
             <span className="text-[var(--text-faint)]">/</span>
             <span className="font-mono text-[var(--text-secondary)]">{detail.number}</span>
           </div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{detail.number}</h1>
+            <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{detail.number}</h1>
             <StatusPill value={CONSOLIDATION_STATUS_LABEL[detail.status]} />
           </div>
-          <p className="text-[13px] text-[var(--text-muted)] mt-1">
+          <p className="text-small text-[var(--text-muted)] mt-1">
             {detail.forwarderName} · {fmtDate(detail.createdAt)} · {totalWeightKg.toFixed(2)} kg total
           </p>
         </div>
         <div className="flex flex-col items-end gap-2.5">
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Forwarder invoice</p>
-            <p className="font-mono text-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">Forwarder invoice</p>
+            <p className="font-mono text-h1 font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">
               {fmtIdr(detail.forwarderInvoiceIdr)}
             </p>
           </div>
@@ -323,18 +323,18 @@ export function ConsolidationDetail() {
             onClick={onAllocate}
             disabled={!canAllocate || allocating}
             title={!canAllocate ? 'Attach at least one order and set a forwarder invoice above 0 before allocating.' : undefined}
-            className="flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12px] font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-meta font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
             {allocating ? 'Allocating…' : 'Allocate freight'}
           </button>
           {!canAllocate && (
-            <p className="text-[11px] text-[var(--text-faint)] max-w-[260px] text-right">
+            <p className="text-micro text-[var(--text-faint)] max-w-[260px] text-right">
               Attach at least one order and set the forwarder invoice above.
             </p>
           )}
-          {allocateError && <p className="text-[11px] text-[var(--danger)] max-w-[260px] text-right">{allocateError}</p>}
-          {allocateMessage && <p className="text-[11px] text-[var(--success)] max-w-[280px] text-right">{allocateMessage}</p>}
+          {allocateError && <p className="text-micro text-[var(--danger)] max-w-[260px] text-right">{allocateError}</p>}
+          {allocateMessage && <p className="text-micro text-[var(--success)] max-w-[280px] text-right">{allocateMessage}</p>}
         </div>
       </div>
 

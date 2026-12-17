@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-small text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
 
 /* API expects the Prisma enum values; labels follow the prototype */
 export const FORMATS = [
@@ -52,7 +52,7 @@ export function Field({
       <div className="flex items-center justify-between mb-1.5">
         <label
           htmlFor={htmlFor}
-          className="block text-[12px] font-medium text-[var(--text-muted)] uppercase tracking-[0.04em]"
+          className="block text-meta font-medium text-[var(--text-muted)] uppercase tracking-[0.04em]"
         >
           {label}
           {required && <span className="text-[var(--danger)] ml-0.5">*</span>}
@@ -78,7 +78,7 @@ export function AiButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className={`inline-flex items-center gap-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors ${small ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2 py-1'}`}
+      className={`inline-flex items-center gap-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors ${small ? 'text-micro px-1.5 py-0.5' : 'text-micro px-2 py-1'}`}
     >
       <svg viewBox="0 0 24 24" className="w-3 h-3" fill="currentColor">
         <path d="M12 2l1.7 5.3L19 9l-5.3 1.7L12 16l-1.7-5.3L5 9l5.3-1.7z" />

@@ -48,7 +48,7 @@ function presetRange(key: PresetKey): { from: string; to: string } {
 }
 
 const selectCls =
-  'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2.5 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] transition-colors';
+  'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2.5 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] transition-colors';
 
 /* ── Panel shell ─────────────────────────────────────────────── */
 function Panel({
@@ -59,9 +59,9 @@ function Panel({
   return (
     <section className={`bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden flex flex-col ${className}`}>
       <div className="flex items-center justify-between gap-2.5 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-overlay)]">
-        <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">{title}</h3>
+        <h3 className="text-meta font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">{title}</h3>
         <div className="flex items-center gap-2">
-          {note && <span className="text-[11px] font-mono text-[var(--text-muted)]">{note}</span>}
+          {note && <span className="text-micro font-mono text-[var(--text-muted)]">{note}</span>}
           {actions}
         </div>
       </div>
@@ -74,7 +74,7 @@ function ExportBtn({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="text-[11px] px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+      className="text-micro px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
     >
       Export CSV
     </button>
@@ -93,14 +93,14 @@ function KpiStrip({ summary }: { summary: FinanceSummary | null }) {
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] grid grid-cols-[1.4fr_1fr_1fr_1fr] max-md:grid-cols-2 divide-x divide-[var(--border-sub)] max-md:divide-x-0 max-md:divide-y">
       {cells.map(c => (
         <div key={c.label} className="px-4 py-3.5 min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{c.label}</p>
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">{c.label}</p>
           <p
-            className={`font-mono font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2 whitespace-nowrap overflow-hidden text-ellipsis ${c.hero ? 'text-[27px]' : 'text-[19px]'}`}
+            className={`font-mono font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2 whitespace-nowrap overflow-hidden text-ellipsis ${c.hero ? 'text-kpi' : 'text-h2'}`}
             title={c.value}
           >
             {c.value}
           </p>
-          {c.sub && <p className="text-[11px] text-[var(--text-faint)] mt-1.5">{c.sub}</p>}
+          {c.sub && <p className="text-micro text-[var(--text-faint)] mt-1.5">{c.sub}</p>}
         </div>
       ))}
     </div>
@@ -110,7 +110,7 @@ function KpiStrip({ summary }: { summary: FinanceSummary | null }) {
 /* ── Revenue over time: revenue bars with a margin overlay ─────── */
 function RevenueChart({ rows }: { rows: TimeseriesRow[] }) {
   if (rows.length === 0) {
-    return <div className="h-40 flex items-center justify-center text-[11px] text-[var(--text-faint)]">No sales in this range</div>;
+    return <div className="h-40 flex items-center justify-center text-micro text-[var(--text-faint)]">No sales in this range</div>;
   }
   const W = 760, H = 168, PADX = 6, TOP = 14, BASE = 20;
   const max = Math.max(...rows.map(r => r.revenue), 1);
@@ -138,7 +138,7 @@ function RevenueChart({ rows }: { rows: TimeseriesRow[] }) {
           );
         })}
       </svg>
-      <div className="flex justify-between items-center mt-2 text-[10px] font-mono text-[var(--text-faint)]">
+      <div className="flex justify-between items-center mt-2 text-micro font-mono text-[var(--text-faint)]">
         <span>{rows[0].period}</span>
         <span className="flex items-center gap-3.5">
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 inline-block rounded-sm bg-[var(--text-faint)]" /> Revenue</span>
@@ -158,8 +158,8 @@ function ShareBar({ value, max, color }: { value: number; max: number; color?: s
   );
 }
 
-const th = 'text-left text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)] font-semibold px-4 pb-2 pt-1';
-const td = 'px-4 py-2 text-[11.5px] border-t border-[var(--border-sub)]';
+const th = 'text-left text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] font-semibold px-4 pb-2 pt-1';
+const td = 'px-4 py-2 text-meta border-t border-[var(--border-sub)]';
 const tdNum = `${td} font-mono text-right tabular-nums`;
 
 const MARGIN_GROUPS: Array<{ key: MarginGroup; label: string; head: string }> = [
@@ -269,7 +269,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
             <button
               key={p.key}
               onClick={() => { setRange(presetRange(p.key)); setActivePreset(p.key); setEvent(''); }}
-              className={`px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              className={`px-3 py-1.5 text-meta font-medium transition-colors ${
                 activePreset === p.key
                   ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]'
@@ -280,7 +280,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
           ))}
         </div>
         <input type="date" value={range.from} max={range.to} onChange={e => { setRange(r => ({ ...r, from: e.target.value })); setActivePreset(null); setEvent(''); }} className={selectCls} />
-        <span className="text-[11px] text-[var(--text-muted)]">to</span>
+        <span className="text-micro text-[var(--text-muted)]">to</span>
         <input type="date" value={range.to} min={range.from} onChange={e => { setRange(r => ({ ...r, to: e.target.value })); setActivePreset(null); setEvent(''); }} className={selectCls} />
         <select value={outlet} onChange={e => setOutlet(e.target.value)} className={selectCls}>
           <option value="">All outlets</option>
@@ -296,19 +296,19 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
             {events.map(ev => <option key={ev.id} value={ev.id}>{ev.name}</option>)}
           </select>
         )}
-        {loading && <span className="text-[10px] text-[var(--text-faint)] animate-pulse">Loading…</span>}
+        {loading && <span className="text-micro text-[var(--text-faint)] animate-pulse">Loading…</span>}
         <div className="flex-1" />
         {!sync?.retired && <button
           onClick={onSync}
           disabled={sync?.running}
-          className="text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors flex items-center gap-1.5"
+          className="text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors flex items-center gap-1.5"
         >
           <svg viewBox="0 0 24 24" className={`w-3.5 h-3.5 ${sync?.running ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M21 2v6h-6M3 22v-6h6" /><path d="M21 8a9 9 0 00-15-3.5L3 8M3 16a9 9 0 0015 3.5l3-3.5" /></svg>
           {sync?.running ? 'Syncing…' : 'Sync now'}
         </button>}
       </div>
 
-      {error && <div className="text-[11px] text-[var(--danger)] border border-[var(--danger)] rounded-[6px] px-3 py-2 bg-[var(--danger-t)]">{error}</div>}
+      {error && <div className="text-micro text-[var(--danger)] border border-[var(--danger)] rounded-[6px] px-3 py-2 bg-[var(--danger-t)]">{error}</div>}
 
       {/* KPI strip */}
       <KpiStrip summary={summary} />
@@ -334,15 +334,15 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
       <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
         <Panel title="Revenue by channel" note={`${channels.length} channels`}>
           <div className="p-4 space-y-3.5">
-            {channels.length === 0 && <p className="text-[11px] text-[var(--text-faint)]">No channel sales in range.</p>}
+            {channels.length === 0 && <p className="text-micro text-[var(--text-faint)]">No channel sales in range.</p>}
             {channels.map(c => (
               <div key={c.tag}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-primary)]">
+                  <span className="inline-flex items-center gap-1.5 text-meta text-[var(--text-primary)]">
                     <span className="w-2 h-2 rounded-full" style={{ background: channelColor(c.tag) }} />{channelLabel(c.tag)}
-                    <span className="text-[10px] text-[var(--text-muted)]">· {c.orders} orders</span>
+                    <span className="text-micro text-[var(--text-muted)]">· {c.orders} orders</span>
                   </span>
-                  <span className="font-mono text-[12px] text-[var(--text-primary)]">{fmtRp(c.revenue)}</span>
+                  <span className="font-mono text-meta text-[var(--text-primary)]">{fmtRp(c.revenue)}</span>
                 </div>
                 <ShareBar value={c.revenue} max={chMax} color={channelColor(c.tag)} />
               </div>
@@ -352,14 +352,14 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
 
         <Panel title="Payments" note="reconciliation" actions={<ExportBtn onClick={() => exportCsv('payments')} />}>
           <div className="p-4 space-y-3 max-h-[320px] overflow-y-auto">
-            {payments.length === 0 && <p className="text-[11px] text-[var(--text-faint)]">No payments in range.</p>}
+            {payments.length === 0 && <p className="text-micro text-[var(--text-faint)]">No payments in range.</p>}
             {payments.map(p => (
               <div key={p.method}>
                 <div className="flex items-center justify-between mb-1.5 gap-2">
-                  <span className="text-[12px] text-[var(--text-primary)] truncate">{p.method}<span className="text-[10px] text-[var(--text-muted)]"> · {p.count} txns</span></span>
+                  <span className="text-meta text-[var(--text-primary)] truncate">{p.method}<span className="text-micro text-[var(--text-muted)]"> · {p.count} txns</span></span>
                   <span className="flex items-center gap-2.5 flex-shrink-0">
-                    <span className="font-mono text-[12px] text-[var(--text-primary)]">{fmtRp(p.amount)}</span>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)] w-9 text-right">{fmtPct(p.share)}</span>
+                    <span className="font-mono text-meta text-[var(--text-primary)]">{fmtRp(p.amount)}</span>
+                    <span className="font-mono text-micro text-[var(--text-muted)] w-9 text-right">{fmtPct(p.share)}</span>
                   </span>
                 </div>
                 <ShareBar value={p.amount} max={payTotal} />
@@ -380,7 +380,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
                 <button
                   key={g.key}
                   onClick={() => setGroupBy(g.key)}
-                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  className={`px-2.5 py-1 text-micro font-medium transition-colors ${
                     groupBy === g.key ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -425,7 +425,7 @@ export function SalesOverview({ onLastSync }: { onLastSync?: (label: string | nu
 
       {/* Sync status */}
       {sync && (
-        <div className="text-[10px] text-[var(--text-muted)] flex flex-wrap gap-x-4 gap-y-1 px-1">
+        <div className="text-micro text-[var(--text-muted)] flex flex-wrap gap-x-4 gap-y-1 px-1">
           {sync.entities.map(e => (
             <span key={e.entity} className={e.status === 'error' ? 'text-[var(--danger)]' : undefined}>
               {e.entity}: {e.status}{e.lastRunAt ? ` · ${new Date(e.lastRunAt).toLocaleString('en-GB')}` : ''}

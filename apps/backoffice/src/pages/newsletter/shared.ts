@@ -12,8 +12,8 @@ export const SOURCE_LABEL: Record<NewsletterSource, string> = {
 };
 
 /** Mockup table cells — 13px rows, 11px uppercase headers. */
-export const th = 'text-left px-4 pt-[11px] pb-[9px] text-[11px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold whitespace-nowrap';
-export const td = 'px-4 py-3 text-[13px] text-[var(--text-secondary)] border-t border-[var(--border)] align-middle';
+export const th = 'text-left px-4 pt-[11px] pb-[9px] text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold whitespace-nowrap';
+export const td = 'px-4 py-3 text-small text-[var(--text-secondary)] border-t border-[var(--border)] align-middle';
 
 export function useDebounced<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);

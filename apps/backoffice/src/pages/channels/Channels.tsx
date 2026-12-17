@@ -18,7 +18,7 @@ const STATUS_STYLE: Record<Status, [string, string]> = {
 function StatusPill({ status }: { status: Status }) {
   const [label, cls] = STATUS_STYLE[status];
   return (
-    <span className={`inline-flex items-center gap-[5px] text-[11px] font-medium px-[9px] py-[2px] rounded-full whitespace-nowrap ${cls}`}>
+    <span className={`inline-flex items-center gap-[5px] text-micro font-medium px-[9px] py-[2px] rounded-full whitespace-nowrap ${cls}`}>
       <span className="w-[6px] h-[6px] rounded-full bg-current" />{label}
     </span>
   );
@@ -169,7 +169,7 @@ export function Channels() {
           <button
             onClick={onSyncNow}
             disabled={syncRunning}
-            className="flex items-center gap-1.5 px-3.5 py-[9px] rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-[9px] rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors"
           >
             <svg viewBox="0 0 24 24" className="w-[14px] h-[14px]" fill="none" stroke="currentColor" strokeWidth={1.6}><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
             {syncRunning ? 'Syncing…' : 'Sync all'}
@@ -186,8 +186,8 @@ export function Channels() {
           ['Sync errors', String(syncErrors.length)],
         ].map(([label, value]) => (
           <div key={label} className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-4 py-3.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-2">{label}</p>
-            <p className="text-[20px] font-medium tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{value}</p>
+            <p className="text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-2">{label}</p>
+            <p className="text-h2 font-medium tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{value}</p>
           </div>
         ))}
       </div>
@@ -205,8 +205,8 @@ export function Channels() {
                   {card.icon}
                 </div>
                 <div>
-                  <p className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{card.name}</p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-[2px]">{card.kind}</p>
+                  <p className="text-body-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{card.name}</p>
+                  <p className="text-micro text-[var(--text-muted)] mt-[2px]">{card.kind}</p>
                 </div>
               </div>
               <StatusPill status={card.status} />
@@ -214,8 +214,8 @@ export function Channels() {
             <div className="grid grid-cols-2 gap-2.5 py-3 border-y border-[var(--border)]">
               {card.metrics.map(([label, value]) => (
                 <div key={label}>
-                  <p className="text-[10px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-medium mb-1">{label}</p>
-                  <p className={`text-[14px] ${value === '—' ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>{value}</p>
+                  <p className="text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-medium mb-1">{label}</p>
+                  <p className={`text-body ${value === '—' ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>{value}</p>
                 </div>
               ))}
             </div>
@@ -224,13 +224,13 @@ export function Channels() {
                 <button
                   onClick={card.action.onClick}
                   disabled={card.action.busy}
-                  className="flex-1 text-[12px] font-medium px-2.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors"
+                  className="flex-1 text-meta font-medium px-2.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors"
                 >
                   {card.action.label}
                 </button>
               ) : <span className="flex-1" />}
               {card.configureTo && (
-                <Link to={card.configureTo} className="text-[12px] font-medium px-2.5 py-2 rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors">
+                <Link to={card.configureTo} className="text-meta font-medium px-2.5 py-2 rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors">
                   Configure
                 </Link>
               )}
@@ -256,10 +256,10 @@ export function Channels() {
       {/* sync activity log */}
       {!retired && <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden">
         <div className="flex items-center justify-between gap-2.5 px-4 py-[13px] bg-[var(--bg-overlay)] border-b border-[var(--border)]">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">Sync activity log</span>
-          <span className="text-[11px] text-[var(--text-muted)]">DealPOS entities · latest run</span>
+          <span className="text-meta font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">Sync activity log</span>
+          <span className="text-micro text-[var(--text-muted)]">DealPOS entities · latest run</span>
         </div>
-        {sync.length === 0 && <p className="px-4 py-6 text-[12px] text-[var(--text-faint)]">No sync has run yet.</p>}
+        {sync.length === 0 && <p className="px-4 py-6 text-meta text-[var(--text-faint)]">No sync has run yet.</p>}
         {sync.map(entity => (
           <div key={entity.entity} className="flex gap-3 px-4 py-3 border-t border-[var(--border)] first:border-t-0 items-start">
             <span className={`w-7 h-7 rounded-[6px] flex items-center justify-center flex-shrink-0 ${entity.status === 'error' ? 'bg-[var(--danger-t)] text-[var(--danger)]' : 'bg-[var(--success-t)] text-[var(--success)]'}`}>
@@ -268,10 +268,10 @@ export function Channels() {
                 : <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>}
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-[13px] text-[var(--text-primary)] capitalize">{entity.entity} — {entity.status}</span>
-              <span className="block text-[12px] text-[var(--text-muted)] mt-[3px] truncate">{entity.message ?? '—'}</span>
+              <span className="block text-small text-[var(--text-primary)] capitalize">{entity.entity} — {entity.status}</span>
+              <span className="block text-meta text-[var(--text-muted)] mt-[3px] truncate">{entity.message ?? '—'}</span>
             </span>
-            <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">{ago(entity.lastRunAt)}</span>
+            <span className="text-micro text-[var(--text-muted)] whitespace-nowrap">{ago(entity.lastRunAt)}</span>
           </div>
         ))}
       </div>}

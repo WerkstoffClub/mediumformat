@@ -85,7 +85,7 @@ export function ImportsList() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setStatus(t.key)}
-                className={`text-[12px] font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
+                className={`text-meta font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
                   on ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -98,7 +98,7 @@ export function ImportsList() {
         <SearchBox value={qInput} onChange={v => { setQInput(v); setPage(1); }} placeholder="Search import # or vendor…" />
         <button
           onClick={() => navigate('/imports/new')}
-          className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
+          className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
         >
           + New Import
         </button>

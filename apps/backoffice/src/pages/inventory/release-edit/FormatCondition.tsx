@@ -48,7 +48,7 @@ export function FormatCondition({ value, onChange }: SectionProps) {
                 key={v}
                 type="button"
                 onClick={() => onChange({ condition: v as Release['condition'] })}
-                className={`text-[12px] font-mono px-3.5 py-1.5 rounded-full border transition-colors ${
+                className={`text-meta font-mono px-3.5 py-1.5 rounded-full border transition-colors ${
                   value.condition === v
                     ? 'border-[var(--accent)] text-[var(--text-primary)]'
                     : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'

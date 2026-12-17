@@ -95,21 +95,21 @@ export function TrackRow({ track, artist, onChange, onRemove, index }: Props) {
         ⋮⋮
       </span>
       <input
-        className="w-11 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-1.5 py-[7px] text-[11px] font-mono text-center text-[var(--text-secondary)] outline-none focus:border-[var(--accent)]"
+        className="w-11 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-1.5 py-[7px] text-micro font-mono text-center text-[var(--text-secondary)] outline-none focus:border-[var(--accent)]"
         value={track.position ?? ''}
         onChange={(e) => onChange({ position: e.target.value })}
         placeholder={`${index + 1}`}
         aria-label="Track number"
       />
       <input
-        className="flex-1 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2.5 py-[7px] text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+        className="flex-1 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2.5 py-[7px] text-small text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
         value={track.title}
         onChange={(e) => onChange({ title: e.target.value })}
         placeholder="Track title"
         aria-label="Track title"
       />
       <input
-        className="w-[64px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-1.5 py-[7px] text-[11px] font-mono text-center text-[var(--text-secondary)] outline-none focus:border-[var(--accent)]"
+        className="w-[64px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-1.5 py-[7px] text-micro font-mono text-center text-[var(--text-secondary)] outline-none focus:border-[var(--accent)]"
         value={track.duration ?? ''}
         onChange={(e) => onChange({ duration: e.target.value })}
         placeholder="0:00"
@@ -160,7 +160,7 @@ export function TrackRow({ track, artist, onChange, onRemove, index }: Props) {
       <button
         type="button"
         onClick={() => setPopoverOpen(true)}
-        className="text-[11px] px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] flex-shrink-0 whitespace-nowrap"
+        className="text-micro px-2 py-1 rounded-[5px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] flex-shrink-0 whitespace-nowrap"
       >
         Preview source ▾
       </button>

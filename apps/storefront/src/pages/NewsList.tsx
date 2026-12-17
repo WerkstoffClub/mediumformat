@@ -104,7 +104,7 @@ export default function NewsList() {
           </div>
         ) : error ? (
           <div
-            className="text-[13px] py-6 px-4 rcard mt-8"
+            className="text-small py-6 px-4 rcard mt-8"
             style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}
           >
             Could not load posts: {error}
@@ -114,10 +114,10 @@ export default function NewsList() {
             className="text-center py-16 rcard mt-8"
             style={{ color: 'var(--mute)' }}
           >
-            <div className="text-[14px] mb-2" style={{ color: 'var(--ink)', fontWeight: 500 }}>
+            <div className="text-body mb-2" style={{ color: 'var(--ink)', fontWeight: 500 }}>
               Nothing here yet
             </div>
-            <div className="text-[13px]">
+            <div className="text-small">
               {activeCategory === 'all'
                 ? 'No posts have been published yet — check back soon.'
                 : 'No posts in this category yet.'}

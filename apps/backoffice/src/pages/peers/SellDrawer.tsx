@@ -59,7 +59,7 @@ export function SellDrawer({ eventId, tiers, onClose, onSold, onToast }: {
         </>
       ) : (
         <>
-          <span className="font-mono text-[14px] text-[var(--text-primary)]">{fmtRp(total)}</span>
+          <span className="font-mono text-body text-[var(--text-primary)]">{fmtRp(total)}</span>
           <div className="flex-1" />
           <button className={btnGhost} onClick={close}>Cancel</button>
           <button className={btnPrimary} disabled={busy || !tier || qty > left} onClick={sell}>{busy ? 'Issuing…' : comp ? 'Issue comp' : 'Take payment & issue'}</button>
@@ -68,18 +68,18 @@ export function SellDrawer({ eventId, tiers, onClose, onSold, onToast }: {
     >
       {issued ? (
         <Section title="Ticket codes">
-          <p className="text-[12px] text-[var(--text-muted)]">Write these on the wristband or read them out — the door scans or types the code.</p>
+          <p className="text-meta text-[var(--text-muted)]">Write these on the wristband or read them out — the door scans or types the code.</p>
           <ul className="space-y-1.5">
             {issued.map(t => (
               <li key={t.id} className="flex items-center justify-between border border-[var(--border)] rounded-[6px] px-3 py-2">
-                <span className="font-mono text-[14px] tracking-[0.04em] text-[var(--text-primary)]">{t.code}</span>
-                <span className="text-[11px] text-[var(--text-muted)]">{t.tier.name}{t.holderName ? ` · ${t.holderName}` : ''}</span>
+                <span className="font-mono text-body tracking-[0.04em] text-[var(--text-primary)]">{t.code}</span>
+                <span className="text-micro text-[var(--text-muted)]">{t.tier.name}{t.holderName ? ` · ${t.holderName}` : ''}</span>
               </li>
             ))}
           </ul>
         </Section>
       ) : open.length === 0 ? (
-        <p className="mx-4 text-[12px] text-[var(--text-muted)]">Every tier is sold out or no tiers exist yet.</p>
+        <p className="mx-4 text-meta text-[var(--text-muted)]">Every tier is sold out or no tiers exist yet.</p>
       ) : (
         <>
           <Section title="Tickets">
@@ -91,18 +91,18 @@ export function SellDrawer({ eventId, tiers, onClose, onSold, onToast }: {
             <Field label={`Quantity (max ${Math.min(left, MAX_QTY)})`}>
               <div className="flex items-center gap-2">
                 <button type="button" className={btnGhost} onClick={() => setQty(n => Math.max(1, n - 1))}>−</button>
-                <span className="font-mono text-[16px] w-10 text-center">{qty}</span>
+                <span className="font-mono text-body-lg w-10 text-center">{qty}</span>
                 <button type="button" className={btnGhost} onClick={() => setQty(n => Math.min(Math.min(left, MAX_QTY), n + 1))}>+</button>
               </div>
             </Field>
-            <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+            <label className="flex items-center gap-2 text-meta text-[var(--text-secondary)]">
               <input type="checkbox" checked={comp} onChange={e => setComp(e.target.checked)} /> Complimentary (guest list, Rp 0)
             </label>
           </Section>
           {!comp && (
             <Section title="Payment">
               <Segmented value={payment} options={PAYMENTS} onChange={setPayment} />
-              <p className="text-[11px] text-[var(--text-faint)]">Record what the buyer paid with at the counter. Online Xendit sales come later via the public ticket page.</p>
+              <p className="text-micro text-[var(--text-faint)]">Record what the buyer paid with at the counter. Online Xendit sales come later via the public ticket page.</p>
             </Section>
           )}
           <Section title="Buyer (optional)">

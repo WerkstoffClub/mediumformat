@@ -44,9 +44,9 @@ export function ModalShell({
       >
         <div className="mf-panel-hdr flex items-start gap-3 px-4 py-2.5 bg-[var(--accent)] text-[var(--accent-text)] rounded-t-[10px]">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[13px] font-semibold tracking-[0.02em] truncate">{title}</h2>
+            <h2 className="text-small font-semibold tracking-[0.02em] truncate">{title}</h2>
             {subtitle && (
-              <p className="text-[11px] opacity-80 mt-0.5 truncate">{subtitle}</p>
+              <p className="text-micro opacity-80 mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
           <button

@@ -93,6 +93,7 @@ labels.
 |---|---|---|---|
 | `display-xl` | 40 / 600 / 48 | Geist | Storefront hero, marketing headlines |
 | `display-lg` | 32 / 600 / 40 | Geist | Page hero, campaign titles |
+| `kpi` | 28 / 500 / 32 | Geist · tabular | KPI tiles, POS totals |
 | `h1` | 24 / 600 / 32 | Geist | Page titles |
 | `h2` | 20 / 600 / 28 | Geist | Section headings, modal titles |
 | `h3` | 16 / 600 / 24 | Geist | Sub-headings, release title on cards |
@@ -103,6 +104,13 @@ labels.
 | `label` | 12 / 500 / 16 · UPPERCASE · +0.04em | Geist | Field labels, table headers, badges |
 | `mono-price` | 14 / 500 / 20 | Geist · tabular | IDR price (USD secondary, in `small` mute) |
 | `mono-meta` | 12 / 400 / 16 | Geist · tabular | Catalogue no., SKU, barcode, order ID |
+| `micro` | 11 / 500 / 14 | Geist | **Floor.** Dense meta, chips, timestamps |
+
+**11px is the floor.** Nothing in either app renders smaller: on a phone at
+arm's length 9–10px is unreadable. In code, use the Tailwind names
+(`text-micro`, `text-meta`, `text-small`, `text-body`, `text-body-lg`,
+`text-h2`, `text-h1`, `text-kpi`, `text-display`, `text-display-xl`), not
+arbitrary `text-[Npx]` values. `text-meta` is the 12px `label`/`mono-meta` size.
 
 ---
 

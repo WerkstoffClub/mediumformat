@@ -97,11 +97,11 @@ export default function CategoryPage() {
   if (notFound || !page) {
     return (
       <div className="max-w-[1200px] mx-auto px-6 py-24 text-center">
-        <div className="text-[13px] uppercase tracking-[0.14em]" style={{ color: 'var(--mute)' }}>
+        <div className="text-small uppercase tracking-[0.14em]" style={{ color: 'var(--mute)' }}>
           Page not found
         </div>
         <h1
-          className="text-[28px] mt-3 font-semibold"
+          className="text-kpi mt-3 font-semibold"
           style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}
         >
           We couldn't find that page.
@@ -137,10 +137,10 @@ export default function CategoryPage() {
             field="title"
             value={page.title}
             as="h2"
-            className="text-[22px] md:text-[26px] font-semibold text-[color:var(--ink)] tracking-[-0.03em]"
+            className="text-h1 md:text-kpi font-semibold text-[color:var(--ink)] tracking-[-0.03em]"
             placeholder="Section title"
           />
-          <div className="text-[12px] mono" style={{ color: 'var(--mute)' }}>
+          <div className="text-meta mono" style={{ color: 'var(--mute)' }}>
             {isNews
               ? `${posts.length} post${posts.length === 1 ? '' : 's'}`
               : `${releases.length} record${releases.length === 1 ? '' : 's'}`}
@@ -150,7 +150,7 @@ export default function CategoryPage() {
         {isNews ? (
           posts.length === 0 ? (
             <div
-              className="text-center text-[13px] py-16 rcard"
+              className="text-center text-small py-16 rcard"
               style={{ color: 'var(--mute)' }}
             >
               No posts in this category yet.
@@ -164,14 +164,14 @@ export default function CategoryPage() {
           )
         ) : error ? (
           <div
-            className="text-[13px] py-6 px-4 rcard"
+            className="text-small py-6 px-4 rcard"
             style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}
           >
             Could not load records: {error}
           </div>
         ) : releases.length === 0 ? (
           <div
-            className="text-center text-[13px] py-16 rcard"
+            className="text-center text-small py-16 rcard"
             style={{ color: 'var(--mute)' }}
           >
             No records in this category just now — check back soon.

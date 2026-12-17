@@ -89,7 +89,7 @@ export function CampaignsPanel({ reloadKey, onOpen, onChanged, onToast }: Props)
             role="tab"
             aria-selected={on}
             onClick={() => pickFilter(f.key)}
-            className={`text-[12px] font-medium px-2.5 py-1 rounded-[4px] transition-colors ${
+            className={`text-meta font-medium px-2.5 py-1 rounded-[4px] transition-colors ${
               on
                 ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -130,9 +130,9 @@ export function CampaignsPanel({ reloadKey, onOpen, onChanged, onToast }: Props)
                   <div className="text-[var(--text-primary)] font-medium truncate">
                     {c.subject || <span className="text-[var(--text-faint)]">(no subject)</span>}
                   </div>
-                  <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">{c.previewText || META_FALLBACK[c.status]}</div>
+                  <div className="text-micro text-[var(--text-muted)] mt-0.5 truncate">{c.previewText || META_FALLBACK[c.status]}</div>
                 </td>
-                <td className={`${td} text-[12px] text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{sendDate(c)}</td>
+                <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{sendDate(c)}</td>
                 <td className={`${td} text-right text-[var(--text-primary)] [font-variant-numeric:tabular-nums]`}>
                   {c.status === 'DRAFT' && c.recipientCount === 0 ? '—' : c.recipientCount.toLocaleString('id-ID')}
                 </td>
@@ -140,9 +140,9 @@ export function CampaignsPanel({ reloadKey, onOpen, onChanged, onToast }: Props)
                 <td className={`${td} text-right text-[var(--text-faint)] max-md:hidden`} title="Click tracking starts once an email provider is connected">—</td>
                 <td className={td}><StatusPill value={STATUS_LABEL[c.status]} /></td>
                 <td className={`${td} text-right whitespace-nowrap`} onClick={e => e.stopPropagation()}>
-                  <button onClick={() => onDuplicate(c)} className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Duplicate</button>
+                  <button onClick={() => onDuplicate(c)} className="text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)]">Duplicate</button>
                   <span className="text-[var(--text-faint)] mx-1.5">·</span>
-                  <button onClick={() => onDelete(c)} className="text-[11px] text-[var(--danger)] hover:opacity-80">Delete</button>
+                  <button onClick={() => onDelete(c)} className="text-micro text-[var(--danger)] hover:opacity-80">Delete</button>
                 </td>
               </tr>
             ))}

@@ -33,7 +33,7 @@ const MARKETPLACE_STEPS = ['Placed', 'Packed', 'Shipped', 'Delivered', 'Settled'
 function LifecycleStepper({ order }: { order: Order }) {
   if (order.fulfillment === 'Returned') {
     return (
-      <div className="bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[8px] px-4 py-3 flex items-center gap-2 text-[13px] text-[var(--danger)]">
+      <div className="bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[8px] px-4 py-3 flex items-center gap-2 text-small text-[var(--danger)]">
         <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
         Order returned — reversed in DealPOS.
       </div>
@@ -75,14 +75,14 @@ function LifecycleStepper({ order }: { order: Order }) {
                   ? <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                   : <span className="w-1.5 h-1.5 rounded-full bg-current" />}
               </span>
-              <span className={`text-[12px] font-medium text-center whitespace-nowrap ${done || current ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{label}</span>
-              <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap">{subtitle(i, done, current)}</span>
+              <span className={`text-meta font-medium text-center whitespace-nowrap ${done || current ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{label}</span>
+              <span className="text-micro text-[var(--text-muted)] whitespace-nowrap">{subtitle(i, done, current)}</span>
             </div>
           );
         })}
       </div>
       {order.paymentStatus === 'Unpaid' && order.source !== 'mf' && (
-        <p className="text-[11px] text-[var(--warning)] mt-3">Awaiting settlement — {order.channel ?? (channelLabel(order.tag) || 'the marketplace')} pays out on its own schedule.</p>
+        <p className="text-micro text-[var(--warning)] mt-3">Awaiting settlement — {order.channel ?? (channelLabel(order.tag) || 'the marketplace')} pays out on its own schedule.</p>
       )}
     </div>
   );
@@ -165,7 +165,7 @@ function TrackingPanel({ order, onSaved }: { order: Order; onSaved: (t: OrderTra
                 key={s.key}
                 type="button"
                 onClick={() => setStage(on ? null : s.key)}
-                className={`text-[12px] font-medium py-1.5 rounded-[6px] border transition-colors ${
+                className={`text-meta font-medium py-1.5 rounded-[6px] border transition-colors ${
                   on ? 'bg-[var(--accent)] text-[var(--accent-text)] border-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]'
                 }`}
               >
@@ -176,23 +176,23 @@ function TrackingPanel({ order, onSaved }: { order: Order; onSaved: (t: OrderTra
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">Courier</span>
+            <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">Courier</span>
             <input className={inputCls} value={courier} onChange={e => setCourier(e.target.value)} placeholder="JNE, SiCepat, GoSend…" />
           </label>
           <label className="block">
-            <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">Tracking no.</span>
+            <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">Tracking no.</span>
             <input className={`${inputCls} font-mono`} value={trackingNo} onChange={e => setTrackingNo(e.target.value)} />
           </label>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-[11px] flex-1 ${msg ? (msg.ok ? 'text-[var(--success)]' : 'text-[var(--danger)]') : 'text-[var(--text-muted)]'}`}>
+          <span className={`text-micro flex-1 ${msg ? (msg.ok ? 'text-[var(--success)]' : 'text-[var(--danger)]') : 'text-[var(--text-muted)]'}`}>
             {msg?.text ?? 'Click a stage again to clear it.'}
           </span>
           <button
             type="button"
             disabled={!dirty || saving}
             onClick={save}
-            className="text-[12px] px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-40"
+            className="text-meta px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-40"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
@@ -242,9 +242,9 @@ function OrderActions({ order, onChanged, onEdit }: { order: Order; onChanged: (
   };
 
   if (!actions.length && !posOpen && !editable) return null;
-  const danger = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--danger)] hover:bg-[var(--danger-t)] disabled:opacity-50 transition-colors';
-  const primary = 'flex items-center px-3 py-[7px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12px] font-semibold hover:opacity-90 disabled:opacity-50';
-  const ghost = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors';
+  const danger = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-meta font-medium text-[var(--danger)] hover:bg-[var(--danger-t)] disabled:opacity-50 transition-colors';
+  const primary = 'flex items-center px-3 py-[7px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-meta font-semibold hover:opacity-90 disabled:opacity-50';
+  const ghost = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-meta font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors';
   return (
     <div className="flex flex-col items-end gap-1.5">
       <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -266,7 +266,7 @@ function OrderActions({ order, onChanged, onEdit }: { order: Order; onChanged: (
           </button>
         )}
       </div>
-      {err && <p role="alert" className="text-[11px] text-[var(--danger)] max-w-[320px] text-right">{err}</p>}
+      {err && <p role="alert" className="text-micro text-[var(--danger)] max-w-[320px] text-right">{err}</p>}
     </div>
   );
 }
@@ -282,8 +282,8 @@ export function OrderDetail() {
     if (id) getOrder(id).then(setOrder).catch(() => setError(true));
   }, [id]);
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">Order not found.</p>;
-  if (!order) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">Order not found.</p>;
+  if (!order) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   const mf = order.source === 'mf';
   const pos = order.source === 'pos';
@@ -330,29 +330,29 @@ export function OrderDetail() {
       {/* header — number + state on the left, the total figure leads on the right */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mb-1.5">
+          <div className="flex items-center gap-2 text-micro text-[var(--text-muted)] mb-1.5">
             <Link to="/orders" className="hover:text-[var(--text-primary)]">Orders</Link>
             <span className="text-[var(--text-faint)]">/</span>
             <span className="font-mono text-[var(--text-secondary)]">{order.number}</span>
           </div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{order.number}</h1>
+            <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{order.number}</h1>
             <ChannelTag channel={order.channel ?? order.tag ?? 'POS'} />
             <OrderStatusPill status={order.status} />
           </div>
-          <p className="text-[13px] text-[var(--text-muted)] mt-1">
+          <p className="text-small text-[var(--text-muted)] mt-1">
             {fmtDate(order.date)} · {mf ? 'entered in Medium Format' : order.outlet ?? 'MF Store'} · {mf ? (order.fulfilment === 'PICKUP' ? 'pick up in store' : 'to ship') : isWalkIn ? 'in-store sale' : 'marketplace order'}
           </p>
         </div>
         <div className="flex flex-col items-end gap-2.5">
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Order total</p>
-            <p className="font-mono text-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">{fmtIdr(order.amount)}</p>
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">Order total</p>
+            <p className="font-mono text-h1 font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">{fmtIdr(order.amount)}</p>
           </div>
           <OrderActions order={order} onChanged={reload} onEdit={() => setEditing(true)} />
           <button
             onClick={() => setShowReceipt(true)}
-            className="flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-meta font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6}><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
             Receipt
@@ -387,7 +387,7 @@ export function OrderDetail() {
                           ) : (
                             <span className="block text-[var(--text-primary)] truncate max-w-[280px]">{line.name}</span>
                           )}
-                          {line.code && <span className="block font-mono text-[10px] text-[var(--text-muted)]">{line.code}</span>}
+                          {line.code && <span className="block font-mono text-micro text-[var(--text-muted)]">{line.code}</span>}
                         </span>
                       </span>
                     </td>
@@ -402,10 +402,10 @@ export function OrderDetail() {
               </tbody>
             </table>
             {/* totals — no shipping rows: this is an over-the-counter sale */}
-            <div className="px-3.5 py-3 space-y-1.5 text-[12px]">
+            <div className="px-3.5 py-3 space-y-1.5 text-meta">
               <div className="flex justify-between text-[var(--text-secondary)]"><span>Subtotal</span><span className="font-mono">{fmtIdr(subtotal)}</span></div>
               {discount > 0 && <div className="flex justify-between text-[var(--warning)]"><span>Discount</span><span className="font-mono">−{fmtIdr(discount)}</span></div>}
-              <div className="flex justify-between text-[14px] font-semibold text-[var(--text-primary)] pt-1.5 border-t border-[var(--border-sub)]">
+              <div className="flex justify-between text-body font-semibold text-[var(--text-primary)] pt-1.5 border-t border-[var(--border-sub)]">
                 <span>Total</span><span className="font-mono">{fmtIdr(order.amount)}</span>
               </div>
             </div>
@@ -434,7 +434,7 @@ export function OrderDetail() {
               </tbody>
             </table>
             {paid > 0 && paid < Number(order.amount) && (
-              <p className="px-3.5 py-2 text-[11px] text-[var(--warning)]">Paid {fmtIdr(paid)} of {fmtIdr(order.amount)}.</p>
+              <p className="px-3.5 py-2 text-micro text-[var(--warning)]">Paid {fmtIdr(paid)} of {fmtIdr(order.amount)}.</p>
             )}
           </Panel>
         </div>
@@ -444,16 +444,16 @@ export function OrderDetail() {
           {trackable && !closed && <TrackingPanel key={order.tracking?.stage ?? 'none'} order={order} onSaved={reload} />}
           <Panel title="Customer">
             <div className="p-3.5">
-              <p className="text-[14px] font-medium text-[var(--text-primary)]">{customerLabel(order.customerName) || 'Walk-in customer'}</p>
+              <p className="text-body font-medium text-[var(--text-primary)]">{customerLabel(order.customerName) || 'Walk-in customer'}</p>
               {(mf || pos) && (order.email || order.phone || order.address) && (
-                <div className="mt-2 space-y-0.5 text-[12px] text-[var(--text-secondary)]">
+                <div className="mt-2 space-y-0.5 text-meta text-[var(--text-secondary)]">
                   {order.email && <p>{order.email}</p>}
                   {order.phone && <p className="[font-variant-numeric:tabular-nums]">{order.phone}</p>}
                   {order.address && <p className="text-[var(--text-muted)]">{order.address}</p>}
                 </div>
               )}
-              {mf && order.notes && <p className="mt-2 text-[12px] text-[var(--text-muted)] whitespace-pre-line">{order.notes}</p>}
-              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+              {mf && order.notes && <p className="mt-2 text-meta text-[var(--text-muted)] whitespace-pre-line">{order.notes}</p>}
+              <p className="text-micro text-[var(--text-muted)] mt-1">
                 {order.customerName
                   ? <Link to={`/customers?q=${encodeURIComponent(order.customerName)}`} className="underline hover:text-[var(--text-primary)]">View profile →</Link>
                   : 'no account attached — paid at the counter'}
@@ -462,7 +462,7 @@ export function OrderDetail() {
           </Panel>
 
           <Panel title="Sale summary">
-            <div className="p-3.5 space-y-2 text-[12px]">
+            <div className="p-3.5 space-y-2 text-meta">
               {[
                 ['Channel', order.channel ?? (channelLabel(order.tag) || 'POS')],
                 ['Outlet', mf ? 'Medium Format' : order.outlet ?? 'MF Store'],
@@ -485,8 +485,8 @@ export function OrderDetail() {
                   {i < events.length - 1 && <span className="absolute left-[7px] top-4 bottom-0 w-px bg-[var(--border)]" />}
                   <span className={`w-[15px] h-[15px] rounded-full border-2 flex-shrink-0 mt-0.5 ${ev.ok ? 'bg-[var(--success-t)] border-[var(--success)]' : 'bg-[var(--warning-t)] border-[var(--warning)]'}`} />
                   <span className="min-w-0">
-                    <span className="block text-[12.5px] text-[var(--text-primary)] leading-tight">{ev.title}</span>
-                    <span className="block text-[11px] text-[var(--text-muted)] mt-0.5">{ev.meta}</span>
+                    <span className="block text-small text-[var(--text-primary)] leading-tight">{ev.title}</span>
+                    <span className="block text-micro text-[var(--text-muted)] mt-0.5">{ev.meta}</span>
                   </span>
                 </div>
               ))}

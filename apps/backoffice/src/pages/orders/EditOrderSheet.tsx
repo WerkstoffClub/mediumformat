@@ -104,8 +104,8 @@ export function EditOrderSheet({ order, onClose, onSaved }: {
       onClose={onClose}
       footer={close => (
         <>
-          {error && <p role="alert" className="text-[11px] text-[var(--danger)] flex-1 min-w-0">{error}</p>}
-          {!error && <p className="text-[11px] text-[var(--text-muted)] flex-1">Total {fmtRp(total)}</p>}
+          {error && <p role="alert" className="text-micro text-[var(--danger)] flex-1 min-w-0">{error}</p>}
+          {!error && <p className="text-micro text-[var(--text-muted)] flex-1">Total {fmtRp(total)}</p>}
           <button type="button" className={btnGhost} onClick={close}>Cancel</button>
           <button type="button" className={btnPrimary} disabled={!dirty || saving} onClick={() => save(close)}>
             {saving ? 'Saving…' : 'Save changes'}
@@ -121,14 +121,14 @@ export function EditOrderSheet({ order, onClose, onSaved }: {
           <Field label="Email"><input type="email" className={inputCls} value={f.email} onChange={e => set('email', e.target.value)} /></Field>
           <Field label="Phone"><input type="tel" className={inputCls} value={f.phone} onChange={e => set('phone', e.target.value)} /></Field>
         </div>
-        <p className="text-[11px] text-[var(--text-muted)]">Orders are linked to customers by name: renaming moves this order to that customer.</p>
+        <p className="text-micro text-[var(--text-muted)]">Orders are linked to customers by name: renaming moves this order to that customer.</p>
       </Section>
 
       <Section title="Date">
         <Field label={mf ? 'Placed (WIB)' : 'Sold (WIB)'}>
           <input type="datetime-local" className={inputCls} value={f.date} max={toWibInput(new Date())} onChange={e => set('date', e.target.value)} />
         </Field>
-        <p className="text-[11px] text-[var(--text-muted)]">Back-date an order rung up late; reports count it on this day.</p>
+        <p className="text-micro text-[var(--text-muted)]">Back-date an order rung up late; reports count it on this day.</p>
       </Section>
 
       {mf && (
@@ -158,7 +158,7 @@ export function EditOrderSheet({ order, onClose, onSaved }: {
 
       <Section title="Prices">
         {moneyLocked && (
-          <p className="text-[11px] text-[var(--warning)]">
+          <p className="text-micro text-[var(--warning)]">
             {mf
               ? 'A Xendit invoice is open for this total — amounts can change once it is paid or cancelled.'
               : 'Paid through Xendit — the amounts are fixed there. Void the sale and ring it up again to change them.'}
@@ -166,9 +166,9 @@ export function EditOrderSheet({ order, onClose, onSaved }: {
         )}
         <div className={moneyLocked ? 'opacity-50 pointer-events-none space-y-2' : 'space-y-2'}>
           {order.lines.map(l => (
-            <div key={l.id} className="grid grid-cols-[1fr_auto_120px] gap-2 items-center text-[12px]">
+            <div key={l.id} className="grid grid-cols-[1fr_auto_120px] gap-2 items-center text-meta">
               <span className="truncate text-[var(--text-primary)]" title={l.name}>{l.name}</span>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">× {Number(l.quantity)}</span>
+              <span className="font-mono text-micro text-[var(--text-muted)]">× {Number(l.quantity)}</span>
               <input
                 aria-label={`Unit price for ${l.name}`}
                 inputMode="numeric"
@@ -189,13 +189,13 @@ export function EditOrderSheet({ order, onClose, onSaved }: {
             )}
           </div>
         </div>
-        <div className="pt-2 mt-1 border-t border-[var(--border-sub)] space-y-1 text-[12px]">
+        <div className="pt-2 mt-1 border-t border-[var(--border-sub)] space-y-1 text-meta">
           <div className="flex justify-between text-[var(--text-secondary)]"><span>Subtotal</span><span className="font-mono">{fmtRp(subtotal)}</span></div>
           {discount > 0 && <div className="flex justify-between text-[var(--text-muted)]"><span>Discount</span><span className="font-mono">−{fmtRp(discount)}</span></div>}
           {shipping > 0 && <div className="flex justify-between text-[var(--text-muted)]"><span>Delivery</span><span className="font-mono">{fmtRp(shipping)}</span></div>}
           <div className="flex justify-between font-semibold text-[var(--text-primary)]"><span>Total</span><span className="font-mono">{fmtRp(total)}</span></div>
           {total !== Number(order.amount) && (
-            <p className="text-[11px] text-[var(--warning)]">Was {fmtRp(Number(order.amount))}. {mf ? '' : 'The payment is updated to the new total.'}</p>
+            <p className="text-micro text-[var(--warning)]">Was {fmtRp(Number(order.amount))}. {mf ? '' : 'The payment is updated to the new total.'}</p>
           )}
         </div>
       </Section>

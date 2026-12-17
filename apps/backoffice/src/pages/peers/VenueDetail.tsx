@@ -26,8 +26,8 @@ export function VenueDetail() {
   }, [id]);
   useEffect(load, [load]);
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">{error}</p>;
-  if (!venue) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">{error}</p>;
+  if (!venue) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   const now = Date.now();
   const upcoming = (shows ?? []).filter(s => new Date(s.endsAt ?? s.startsAt).getTime() >= now && s.status !== 'CANCELLED');
@@ -41,11 +41,11 @@ export function VenueDetail() {
 
   return (
     <div>
-      <Link to="/peers" className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Venues</Link>
+      <Link to="/peers" className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Venues</Link>
       <div className="flex items-start justify-between gap-3 mt-2 mb-4 flex-wrap">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{venue.name}</h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+          <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{venue.name}</h1>
+          <p className="text-small text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
             Peers venue{venue.kind ? ` · ${venue.kind}` : ''} · {[venue.area, venue.city].filter(Boolean).join(', ')}
             {venue.capacity ? ` · capacity ~${fmtNum(venue.capacity)}` : ''}
             <StatusPill value={VENUE_STATUS_LABEL[venue.status]} />
@@ -77,7 +77,7 @@ export function VenueDetail() {
                   <td className={`${tdCls} whitespace-nowrap text-[var(--text-secondary)]`}>{fmtShowTime(s.startsAt)}</td>
                   <td className={tdCls}>
                     <p className="font-medium text-[var(--text-primary)]">{s.title}</p>
-                    {s.lineup && <p className="text-[10.5px] text-[var(--text-muted)]">{s.lineup}</p>}
+                    {s.lineup && <p className="text-micro text-[var(--text-muted)]">{s.lineup}</p>}
                   </td>
                   <td className={`${tdCls} font-mono text-right`}>{s.priceFrom != null ? fmtRp(s.priceFrom) : '—'}</td>
                   <td className={`${tdCls} font-mono text-right`}>{fmtNum(s.sold)} / {fmtNum(s.quota)}</td>
@@ -90,8 +90,8 @@ export function VenueDetail() {
         </div>
       </Widget>
 
-      {venue.notes && <p className="mt-4 text-[12px] text-[var(--text-muted)] whitespace-pre-line">{venue.notes}</p>}
-      <button onClick={remove} className="mt-6 text-[11px] text-[var(--text-faint)] hover:text-[var(--danger)]">Delete venue</button>
+      {venue.notes && <p className="mt-4 text-meta text-[var(--text-muted)] whitespace-pre-line">{venue.notes}</p>}
+      <button onClick={remove} className="mt-6 text-micro text-[var(--text-faint)] hover:text-[var(--danger)]">Delete venue</button>
 
       {editing && <VenueDrawer venue={venue} onClose={() => setEditing(false)} onToast={showToast} onSaved={load} />}
       {adding && <EventDrawer event={null} venueId={venue.id} onClose={() => setAdding(false)} onToast={showToast} onSaved={eid => nav(`/events/${eid}`)} />}

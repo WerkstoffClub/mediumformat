@@ -13,7 +13,7 @@
   --text-primary:   #FFFFFF;   /* ink  */
   --text-secondary: #B4B4B4;   /* body */
   --text-muted:     #858585;   /* mute · AA 5.2:1 on canvas */
-  --text-faint:     #4A4A4A;
+  --text-faint:     #6E6E6E;   /* 3.4–3.8:1: tertiary hints only, never body copy */
   --accent:         #FFFFFF;
   --accent-text:    #000000;
   --brand:          var(--accent);
@@ -44,7 +44,7 @@
   --text-primary:   #000000;
   --text-secondary: #525252;
   --text-muted:     #6B6B6B;   /* AA 5.3:1 on white */
-  --text-faint:     #B4B4B4;
+  --text-faint:     #858585;   /* 3.2–3.7:1: tertiary hints only, never body copy */
   --accent:         #000000;
   --accent-text:    #FFFFFF;
   --brand:          var(--accent);

@@ -455,7 +455,7 @@ export function Nav() {
         }
         .mf-mega-hero .mh-eyebrow {
           font-family: var(--ui);
-          font-size: 10px;
+          font-size: 11px;
           letter-spacing: 0.08em;
           text-transform: uppercase;
           color: var(--mute);
@@ -503,12 +503,12 @@ export function Nav() {
           pointer-events: none;
           position: absolute;
           top: 4px; right: 4px;
-          min-width: 15px; height: 15px;
-          padding: 0 3px;
+          min-width: 18px; height: 18px;
+          padding: 0 4px;
           border-radius: var(--r-pill);
           background: var(--accent);
           color: var(--accent-text);
-          font-size: 9px;
+          font-size: 11px;
           font-weight: 600;
           display: flex;
           align-items: center;

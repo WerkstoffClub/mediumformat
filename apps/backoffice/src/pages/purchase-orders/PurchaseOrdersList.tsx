@@ -55,9 +55,9 @@ function exportCsv(rows: PurchaseOrder[]) {
   URL.revokeObjectURL(a.href);
 }
 
-const btnSec = 'flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors';
-const th = 'px-4 pt-[11px] pb-[9px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left whitespace-nowrap';
-const td = 'px-4 py-[13px] text-[13px] text-[var(--text-secondary)] align-middle';
+const btnSec = 'flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors';
+const th = 'px-4 pt-[11px] pb-[9px] text-micro font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left whitespace-nowrap';
+const td = 'px-4 py-[13px] text-small text-[var(--text-secondary)] align-middle';
 
 export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
   const [params, setParams] = useSearchParams();
@@ -160,7 +160,7 @@ export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
               <svg viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth={1.6}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
               Export
             </button>
-            <button onClick={() => setSelected('new')} className="flex items-center gap-1.5 px-4 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[14px] font-medium hover:opacity-90 transition-opacity">
+            <button onClick={() => setSelected('new')} className="flex items-center gap-1.5 px-4 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-body font-medium hover:opacity-90 transition-opacity">
               <svg viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               Create PO
             </button>
@@ -195,7 +195,7 @@ export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
               key={c.key}
               aria-pressed={on}
               onClick={() => setStatus(c.key)}
-              className={`text-[13px] font-medium px-[13px] py-[5px] rounded-full border transition-colors ${
+              className={`text-small font-medium px-[13px] py-[5px] rounded-full border transition-colors ${
                 on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
               }`}
             >
@@ -210,7 +210,7 @@ export function PurchaseOrdersList({ tabs }: { tabs?: React.ReactNode }) {
       {toast && (
         <div
           role="status"
-          className={`mb-3 text-[13px] px-3 py-2 rounded-[6px] border ${
+          className={`mb-3 text-small px-3 py-2 rounded-[6px] border ${
             toast.kind === 'ok'
               ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]'
               : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
@@ -274,7 +274,7 @@ function PoStatusPill({ status }: { status: PoStatus }) {
   const tone = STATUS_TONE[status];
   return (
     <span
-      className="inline-flex items-center gap-[5px] text-[11px] font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap tracking-[0.01em]"
+      className="inline-flex items-center gap-[5px] text-micro font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap tracking-[0.01em]"
       style={{ background: `var(--${tone}-t)`, color: `var(--${tone})` }}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current flex-shrink-0" />
@@ -298,16 +298,16 @@ function PoRow({ po, open, onToggle, onOpen }: { po: PurchaseOrder; open: boolea
         <td className={td}>
           <div className="flex items-center gap-[9px]">
             <svg viewBox="0 0 24 24" className={`w-[15px] h-[15px] text-[var(--text-muted)] flex-shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            <span className="font-mono text-[12px] font-medium text-[var(--text-primary)] whitespace-nowrap">{po.poNumber}</span>
+            <span className="font-mono text-meta font-medium text-[var(--text-primary)] whitespace-nowrap">{po.poNumber}</span>
           </div>
         </td>
         <td className={`${td} max-w-[260px]`}>
           <div className="font-medium text-[var(--text-primary)] truncate">{po.supplierName || '—'}</div>
-          <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{source}{po.orderedAt ? ` · ordered ${fmtShort(po.orderedAt)}` : ''}</div>
+          <div className="text-micro text-[var(--text-muted)] mt-0.5">{source}{po.orderedAt ? ` · ordered ${fmtShort(po.orderedAt)}` : ''}</div>
         </td>
         <td className={`${td} text-right font-mono font-medium text-[var(--text-primary)] max-md:hidden`}>{units(po).toLocaleString('id-ID')}</td>
         <td className={`${td} text-right font-mono font-medium text-[var(--text-primary)] whitespace-nowrap`}>{fmtIdr(po.totalIdr)}</td>
-        <td className={`${td} font-mono text-[12px] whitespace-nowrap max-md:hidden ${isOverdue(po) ? 'text-[var(--danger)]' : 'text-[var(--text-muted)]'}`}>{fmtShort(po.etaAt)}</td>
+        <td className={`${td} font-mono text-meta whitespace-nowrap max-md:hidden ${isOverdue(po) ? 'text-[var(--danger)]' : 'text-[var(--text-muted)]'}`}>{fmtShort(po.etaAt)}</td>
         <td className={td}><PoStatusPill status={po.status} /></td>
       </tr>
       {open && (
@@ -324,14 +324,14 @@ function PoDetail({ po, onOpen }: { po: PurchaseOrder; onOpen: () => void }) {
   const received = po.lines.reduce((s, l) => s + l.qtyReceived, 0);
   const pct = ordered > 0 ? Math.min(100, Math.round((received / ordered) * 100)) : 0;
   const canReceive = po.status !== 'CANCELLED' && po.status !== 'RECEIVED';
-  const mini = 'text-[12px] font-medium px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors';
-  const lth = 'px-3 py-[9px] text-[10px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left bg-[var(--bg-surface)]';
-  const ltd = 'px-3 py-[9px] text-[12px] text-[var(--text-secondary)] border-t border-[var(--border)]';
+  const mini = 'text-meta font-medium px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors';
+  const lth = 'px-3 py-[9px] text-micro font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left bg-[var(--bg-surface)]';
+  const ltd = 'px-3 py-[9px] text-meta text-[var(--text-secondary)] border-t border-[var(--border)]';
   return (
     <div className="p-4 bg-[var(--bg-base)]">
       <div className="flex items-center justify-between gap-3 mb-3.5 flex-wrap">
         <div className="flex-1 min-w-[200px]">
-          <div className="flex justify-between text-[11px] text-[var(--text-muted)] mb-1.5">
+          <div className="flex justify-between text-micro text-[var(--text-muted)] mb-1.5">
             <span>Receiving progress</span>
             <span className="font-mono text-[var(--text-primary)]">{received} / {ordered} units</span>
           </div>
@@ -366,7 +366,7 @@ function PoDetail({ po, onOpen }: { po: PurchaseOrder; onOpen: () => void }) {
                 <td className={`${ltd} text-right font-mono whitespace-nowrap`}>{fmtIdr(l.unitCostIdr)}</td>
                 <td className={`${ltd} text-right font-mono whitespace-nowrap`}>{fmtIdr(l.totalIdr)}</td>
                 <td className={`${ltd} text-right`}>
-                  <span className={`font-mono text-[10px] px-[7px] py-px rounded-[4px] border ${
+                  <span className={`font-mono text-micro px-[7px] py-px rounded-[4px] border ${
                     l.qtyReceived >= l.qtyOrdered && l.qtyOrdered > 0
                       ? 'border-[var(--success)] text-[var(--success)]'
                       : 'border-[var(--border)] text-[var(--text-secondary)]'
@@ -377,7 +377,7 @@ function PoDetail({ po, onOpen }: { po: PurchaseOrder; onOpen: () => void }) {
           </tbody>
         </table>
       </div>
-      {po.notes && <p className="mt-3 text-[12px] text-[var(--text-secondary)] leading-normal"><strong className="text-[var(--text-primary)]">Notes:</strong> {po.notes}</p>}
+      {po.notes && <p className="mt-3 text-meta text-[var(--text-secondary)] leading-normal"><strong className="text-[var(--text-primary)]">Notes:</strong> {po.notes}</p>}
     </div>
   );
 }

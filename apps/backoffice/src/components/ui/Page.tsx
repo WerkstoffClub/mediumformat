@@ -4,8 +4,8 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
   return (
     <div className="flex items-start justify-between mb-4">
       <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{title}</h1>
-        {sub && <p className="text-[13px] text-[var(--text-muted)] mt-0.5">{sub}</p>}
+        <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{title}</h1>
+        {sub && <p className="text-small text-[var(--text-muted)] mt-0.5">{sub}</p>}
       </div>
       {actions}
     </div>
@@ -18,9 +18,9 @@ export function Panel({ title, note, actions, children }: {
   return (
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
       <div className="px-3.5 py-2.5 border-b border-[var(--border-sub)] flex items-center justify-between gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">{title}</h3>
+        <h3 className="text-micro font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">{title}</h3>
         <div className="flex items-center gap-2">
-          {note && <span className="text-[10px] text-[var(--text-faint)]">{note}</span>}
+          {note && <span className="text-micro text-[var(--text-faint)]">{note}</span>}
           {actions}
         </div>
       </div>
@@ -31,9 +31,9 @@ export function Panel({ title, note, actions, children }: {
 
 /** v2.1 channel indicator — coloured dot + text on a neutral pill. */
 export function ChannelPill({ tag }: { tag: string | null }) {
-  if (!tag) return <span className="text-[10px] text-[var(--text-faint)]">—</span>;
+  if (!tag) return <span className="text-micro text-[var(--text-faint)]">—</span>;
   return (
-    <span className="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 text-micro px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: channelColor(tag) }} />
       {channelLabel(tag)}
     </span>
@@ -63,18 +63,18 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export function StatusPill({ value }: { value: string | null }) {
-  if (!value) return <span className="text-[10px] text-[var(--text-faint)]">—</span>;
+  if (!value) return <span className="text-micro text-[var(--text-faint)]">—</span>;
   const color = STATUS_COLORS[value] ?? 'var(--text-muted)';
   return (
-    <span className="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] whitespace-nowrap" style={{ color }}>
+    <span className="inline-flex items-center gap-1.5 text-micro px-2 py-0.5 rounded-full border border-[var(--border)] whitespace-nowrap" style={{ color }}>
       <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
       {value}
     </span>
   );
 }
 
-export const thCls = 'text-left px-3.5 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] whitespace-nowrap';
-export const tdCls = 'px-3.5 py-2.5 text-[11.5px]';
+export const thCls = 'text-left px-3.5 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] whitespace-nowrap';
+export const tdCls = 'px-3.5 py-2.5 text-meta';
 
 export interface TabDef { key: string; label: string; count?: number | null; }
 
@@ -90,7 +90,7 @@ export function Tabs({ tabs, active, onChange }: { tabs: TabDef[]; active: strin
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.key)}
-            className={`relative -mb-px flex items-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors ${
+            className={`relative -mb-px flex items-center gap-1.5 px-3.5 py-2.5 text-small font-medium whitespace-nowrap border-b-2 transition-colors ${
               on
                 ? 'border-[var(--accent)] text-[var(--text-primary)]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -98,7 +98,7 @@ export function Tabs({ tabs, active, onChange }: { tabs: TabDef[]; active: strin
           >
             {t.label}
             {t.count != null && (
-              <span className={`font-mono text-[11px] ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-faint)]'}`}>{t.count}</span>
+              <span className={`font-mono text-micro ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-faint)]'}`}>{t.count}</span>
             )}
           </button>
         );
@@ -114,7 +114,7 @@ export function SearchBox({ value, onChange, placeholder }: {
     <div className="flex items-center gap-2 bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-3 py-1.5 flex-1 max-w-xs">
       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[var(--text-faint)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input
-        className="bg-transparent text-[11px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] w-full"
+        className="bg-transparent text-micro outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] w-full"
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
@@ -127,7 +127,7 @@ export function Paginator({ page, limit, total, shown, onPage }: {
   page: number; limit: number; total: number; shown: number; onPage: (p: number) => void;
 }) {
   return (
-    <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-[10px] text-[var(--text-faint)] gap-2">
+    <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-micro text-[var(--text-faint)] gap-2">
       <span>Showing {shown > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, total)} of {total}</span>
       <div className="flex-1" />
       <button disabled={page === 1} onClick={() => onPage(page - 1)} className="px-2 py-0.5 border border-[var(--border)] rounded disabled:opacity-30">‹</button>
@@ -138,7 +138,7 @@ export function Paginator({ page, limit, total, shown, onPage }: {
 
 export function EmptyRow({ cols, children }: { cols: number; children: React.ReactNode }) {
   return (
-    <tr><td colSpan={cols} className="px-3.5 py-8 text-center text-[11px] text-[var(--text-faint)]">{children}</td></tr>
+    <tr><td colSpan={cols} className="px-3.5 py-8 text-center text-micro text-[var(--text-faint)]">{children}</td></tr>
   );
 }
 
@@ -146,9 +146,9 @@ export function EmptyRow({ cols, children }: { cols: number; children: React.Rea
 export function Stat({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
   return (
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-[18px] py-4">
-      <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</p>
-      <p className="font-mono text-[24px] font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2.5">{value}</p>
-      {children && <p className="text-[12px] text-[var(--text-secondary)] mt-2.5 flex items-center gap-1.5">{children}</p>}
+      <p className="text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</p>
+      <p className="font-mono text-h1 font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2.5">{value}</p>
+      {children && <p className="text-meta text-[var(--text-secondary)] mt-2.5 flex items-center gap-1.5">{children}</p>}
     </div>
   );
 }
@@ -158,9 +158,9 @@ export function Widget({ title, note, actions, children }: { title: string; note
   return (
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden">
       <div className="flex items-center justify-between gap-2.5 px-4 py-3 border-b border-[var(--border)] bg-[var(--bg-overlay)]">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">{title}</span>
+        <span className="text-meta font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)]">{title}</span>
         <div className="flex items-center gap-2">
-          {note && <span className="text-[11px] font-mono text-[var(--text-muted)]">{note}</span>}
+          {note && <span className="text-micro font-mono text-[var(--text-muted)]">{note}</span>}
           {actions}
         </div>
       </div>
@@ -172,9 +172,9 @@ export function Widget({ title, note, actions, children }: { title: string; note
 /** Mockup `.channel-tag` (v2.1): neutral 4px-radius tag, small square dot in
  *  the channel colour. Takes an already-resolved channel label or a raw tag. */
 export function ChannelTag({ channel, empty = '—' }: { channel: string | null | undefined; empty?: string }) {
-  if (!channel) return <span className="text-[11px] text-[var(--text-faint)]">{empty}</span>;
+  if (!channel) return <span className="text-micro text-[var(--text-faint)]">{empty}</span>;
   return (
-    <span className="inline-flex items-center gap-[5px] text-[11px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+    <span className="inline-flex items-center gap-[5px] text-micro px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
       <span className="w-[5px] h-[5px] rounded-[1.5px] flex-shrink-0" style={{ background: channelColor(channel) }} />
       {channelLabel(channel)}
     </span>
@@ -202,10 +202,10 @@ export function TableFoot({ page, limit, total, noun, note, onPage }: {
   const from = total > 0 ? (page - 1) * limit + 1 : 0;
   const to = Math.min(page * limit, total);
   const nf = new Intl.NumberFormat('id-ID');
-  const btn = 'min-w-[30px] h-[30px] px-2 rounded-[6px] border text-[12px] [font-variant-numeric:tabular-nums] transition-colors';
+  const btn = 'min-w-[30px] h-[30px] px-2 rounded-[6px] border text-meta [font-variant-numeric:tabular-nums] transition-colors';
   return (
     <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-t border-[var(--border)]">
-      <span className="text-[12px] text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]">
+      <span className="text-meta text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]">
         {nf.format(from)}–{nf.format(to)} of {nf.format(total)} {noun}{note ? ` · ${note}` : ''}
       </span>
       <div className="flex gap-1" role="navigation" aria-label="Pagination">

@@ -21,7 +21,7 @@ interface Props {
 
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -39,7 +39,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -184,14 +184,14 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
       >
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isNew ? 'New campaign' : 'Campaign'}
             </p>
             <div className="flex items-center gap-2 mt-1 min-w-0">
-              <h2 className="text-[16px] font-semibold text-[var(--text-primary)] truncate">
+              <h2 className="text-body-lg font-semibold text-[var(--text-primary)] truncate">
                 {subject || 'Untitled campaign'}
               </h2>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+              <span className="text-micro px-1.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
                 {STATUS_LABEL[status]}
               </span>
             </div>
@@ -209,14 +209,14 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
         </div>
 
         <div className="flex-1 overflow-y-auto pt-4">
-          {error && <p className="mx-4 mb-4 text-[12px] text-[var(--danger)]">{error}</p>}
-          {!error && !isNew && !campaign && <p className="mx-4 mb-4 text-[12px] text-[var(--text-faint)]">Loading…</p>}
+          {error && <p className="mx-4 mb-4 text-meta text-[var(--danger)]">{error}</p>}
+          {!error && !isNew && !campaign && <p className="mx-4 mb-4 text-meta text-[var(--text-faint)]">Loading…</p>}
           {(isNew || campaign) && !error && (
             <>
               {readonly && (
                 <div className="mx-4 mb-4 p-3 rounded-[6px] border border-[var(--border)] bg-[var(--bg-overlay)]">
-                  <p className="text-[12px] font-semibold text-[var(--text-primary)] mb-0.5">Sent</p>
-                  <p className="text-[11.5px] text-[var(--text-secondary)]">
+                  <p className="text-meta font-semibold text-[var(--text-primary)] mb-0.5">Sent</p>
+                  <p className="text-meta text-[var(--text-secondary)]">
                     Sent{campaign?.sentAt ? ` on ${new Date(campaign.sentAt).toLocaleString()}` : ''} to {campaign?.recipientCount ?? 0} recipient{campaign?.recipientCount === 1 ? '' : 's'}. This campaign is read-only.
                   </p>
                 </div>
@@ -229,7 +229,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                     value={subject}
                     onChange={e => setSubject(e.target.value)}
                     disabled={readonly}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] disabled:opacity-70"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] disabled:opacity-70"
                   />
                 </Field>
                 <Field label="Preview text (optional)">
@@ -239,7 +239,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                     onChange={e => setPreviewText(e.target.value)}
                     disabled={readonly}
                     placeholder="Shown after the subject in the inbox…"
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] disabled:opacity-70"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] placeholder:text-[var(--text-faint)] disabled:opacity-70"
                   />
                 </Field>
                 <Field label="Body (Markdown)">
@@ -247,7 +247,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                     value={body}
                     onChange={e => setBody(e.target.value)}
                     disabled={readonly}
-                    className="w-full font-mono text-[12px] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-y disabled:opacity-70"
+                    className="w-full font-mono text-meta bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-y disabled:opacity-70"
                     style={{ minHeight: 240 }}
                   />
                 </Field>
@@ -260,7 +260,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                     value={scheduledAt}
                     onChange={e => setScheduledAt(e.target.value)}
                     disabled={readonly}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] disabled:opacity-70"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] disabled:opacity-70"
                   />
                 </Field>
               </Section>
@@ -275,7 +275,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                 type="button"
                 onClick={doDelete}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Delete
               </button>
@@ -286,7 +286,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
               type="button"
               disabled
               title={PROVIDER_UNCONNECTED}
-              className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-muted)] opacity-50 cursor-not-allowed"
+              className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-muted)] opacity-50 cursor-not-allowed"
             >
               Send now
             </button>
@@ -296,7 +296,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                 type="button"
                 onClick={close}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
               >
                 Cancel
               </button>
@@ -308,7 +308,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                   type="button"
                   onClick={() => doSave('DRAFT')}
                   disabled={saving}
-                  className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                  className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
                 >
                   Save draft
                 </button>
@@ -317,7 +317,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                   onClick={() => doSave('SCHEDULED')}
                   disabled={saving || !scheduledAt}
                   title={!scheduledAt ? 'Pick a scheduled-for time first' : undefined}
-                  className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                  className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
                 >
                   Schedule
                 </button>
@@ -330,7 +330,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                   type="button"
                   onClick={() => doSave('DRAFT')}
                   disabled={saving}
-                  className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                  className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
                 >
                   Unschedule
                 </button>
@@ -338,7 +338,7 @@ export function CampaignDrawer({ campaignId, onClose, onSaved, onToast }: Props)
                   type="button"
                   onClick={() => doSave('SCHEDULED')}
                   disabled={saving}
-                  className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                  className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
                 >
                   Save changes
                 </button>

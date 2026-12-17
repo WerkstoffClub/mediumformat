@@ -18,14 +18,14 @@ export function PanelHeader({ number, title, note, actions, children }: PanelHea
     <section className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] overflow-hidden">
       <div className="mf-panel-hdr flex items-center gap-3 px-4 py-2.5 bg-[var(--accent)] text-[var(--accent-text)]">
         <span
-          className="inline-flex items-center justify-center w-5 h-5 text-[11px] font-semibold rounded-full bg-[var(--accent-text)] text-[var(--accent)] [font-variant-numeric:tabular-nums]"
+          className="inline-flex items-center justify-center w-5 h-5 text-micro font-semibold rounded-full bg-[var(--accent-text)] text-[var(--accent)] [font-variant-numeric:tabular-nums]"
           aria-hidden="true"
         >
           {number}
         </span>
-        <h2 className="text-[13px] font-semibold tracking-[0.02em] flex-1">{title}</h2>
+        <h2 className="text-small font-semibold tracking-[0.02em] flex-1">{title}</h2>
         {note && (
-          <span className="text-[11px] font-normal opacity-80 whitespace-nowrap normal-case">
+          <span className="text-micro font-normal opacity-80 whitespace-nowrap normal-case">
             {note}
           </span>
         )}

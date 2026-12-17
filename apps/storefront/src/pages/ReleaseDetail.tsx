@@ -88,7 +88,7 @@ export default function ReleaseDetail() {
 
   if (loading) {
     return (
-      <div className="max-w-[1200px] mx-auto px-6 py-16 text-[14px]" style={{ color: 'var(--mute)' }}>
+      <div className="max-w-[1200px] mx-auto px-6 py-16 text-body" style={{ color: 'var(--mute)' }}>
         Loading release…
       </div>
     );
@@ -96,10 +96,10 @@ export default function ReleaseDetail() {
   if (error === 'Not found') {
     return (
       <div className="max-w-[600px] mx-auto px-6 py-24 text-center">
-        <h1 className="text-[24px] font-semibold mb-3" style={{ color: 'var(--ink)' }}>
+        <h1 className="text-h1 font-semibold mb-3" style={{ color: 'var(--ink)' }}>
           Release not found
         </h1>
-        <p className="text-[14px] mb-6" style={{ color: 'var(--body)' }}>
+        <p className="text-body mb-6" style={{ color: 'var(--body)' }}>
           We couldn't find a record at that URL. It may have sold out or been removed.
         </p>
         <Link to="/catalog" className="btn-primary">← Back to catalog</Link>
@@ -109,7 +109,7 @@ export default function ReleaseDetail() {
   if (error || !release) {
     return (
       <div className="max-w-[1200px] mx-auto px-6 py-16">
-        <div className="text-[13px] py-6 px-4 rcard" style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}>
+        <div className="text-small py-6 px-4 rcard" style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}>
           Could not load release: {error ?? 'unknown error'}
         </div>
       </div>
@@ -122,7 +122,7 @@ export default function ReleaseDetail() {
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-10">
-      <nav className="text-[12px] mb-6" style={{ color: 'var(--mute)' }}>
+      <nav className="text-meta mb-6" style={{ color: 'var(--mute)' }}>
         <Link to="/catalog" style={{ color: 'var(--body)' }}>Catalog</Link>
         <span className="mx-2">/</span>
         <span>{release.artist}</span>
@@ -140,29 +140,29 @@ export default function ReleaseDetail() {
 
         <div>
           <div
-            className="text-[12px] font-medium uppercase tracking-wider mb-2"
+            className="text-meta font-medium uppercase tracking-wider mb-2"
             style={{ color: 'var(--mute)' }}
           >
             {release.label ?? 'Independent'}
             {release.year && <> · <span className="mono">{release.year}</span></>}
           </div>
           <h1
-            className="text-[32px] md:text-[40px] font-semibold leading-[1.1] mb-2"
+            className="text-display md:text-display-xl font-semibold leading-[1.1] mb-2"
             style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}
           >
             {release.artist}
           </h1>
           <h2
-            className="text-[20px] md:text-[24px] mb-6"
+            className="text-h2 md:text-h1 mb-6"
             style={{ color: 'var(--body)', letterSpacing: '-0.01em' }}
           >
             {release.title}
           </h2>
 
-          <div className="mono text-[24px] font-semibold mb-6" style={{ color: 'var(--ink)' }}>
+          <div className="mono text-h1 font-semibold mb-6" style={{ color: 'var(--ink)' }}>
             {formatIDR(release.priceIdr)}
             {release.compareAtIdr && release.compareAtIdr > release.priceIdr && (
-              <span className="ml-3 text-[14px] font-normal line-through" style={{ color: 'var(--mute)' }}>
+              <span className="ml-3 text-body font-normal line-through" style={{ color: 'var(--mute)' }}>
                 {formatIDR(release.compareAtIdr)}
               </span>
             )}
@@ -183,7 +183,7 @@ export default function ReleaseDetail() {
           <AddToCart release={release} />
 
           {release.notes && (
-            <p className="text-[13px] leading-relaxed" style={{ color: 'var(--body)' }}>
+            <p className="text-small leading-relaxed" style={{ color: 'var(--body)' }}>
               {release.notes}
             </p>
           )}
@@ -196,7 +196,7 @@ export default function ReleaseDetail() {
             <div className="mf-panel-hdr" style={{ borderRadius: 'var(--r-lg) var(--r-lg) 0 0' }}>
               <span className="mf-panel-title">Tracklist</span>
               <span
-                className="mono text-[11px]"
+                className="mono text-micro"
                 style={{ color: 'var(--accent-text)', opacity: 0.75 }}
               >
                 {tracks.length} tracks
@@ -231,13 +231,13 @@ export default function ReleaseDetail() {
                         </svg>
                       )}
                     </button>
-                    <div className="mono text-[12px] w-8" style={{ color: 'var(--mute)' }}>
+                    <div className="mono text-meta w-8" style={{ color: 'var(--mute)' }}>
                       {t.position ?? String(i + 1).padStart(2, '0')}
                     </div>
-                    <div className="flex-1 text-[14px]" style={{ color: 'var(--ink)' }}>
+                    <div className="flex-1 text-body" style={{ color: 'var(--ink)' }}>
                       {t.title}
                     </div>
-                    <div className="mono text-[12px]" style={{ color: 'var(--mute)' }}>
+                    <div className="mono text-meta" style={{ color: 'var(--mute)' }}>
                       {t.duration ?? formatDuration(t.durationSec)}
                     </div>
                   </li>
@@ -271,13 +271,13 @@ function MetaRow({ label, value, mono }: { label: string; value: string; mono?: 
   return (
     <>
       <dt
-        className="text-[12px] font-medium uppercase tracking-wider"
+        className="text-meta font-medium uppercase tracking-wider"
         style={{ color: 'var(--mute)' }}
       >
         {label}
       </dt>
       <dd
-        className={`text-[13px] ${mono ? 'mono' : ''}`}
+        className={`text-small ${mono ? 'mono' : ''}`}
         style={{ color: 'var(--ink)' }}
       >
         {value}

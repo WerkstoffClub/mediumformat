@@ -159,14 +159,14 @@ export function ApplyFromDiscogsModal({ payload, onApply, onCancel }: Props) {
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-[9px] rounded-[6px] text-[12.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)]"
+            className="px-3.5 py-[9px] rounded-[6px] text-small font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={applySelection}
-            className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88]"
+            className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88]"
           >
             Apply selected
           </button>
@@ -174,17 +174,17 @@ export function ApplyFromDiscogsModal({ payload, onApply, onCancel }: Props) {
       }
     >
       <div className="mb-3 p-2.5 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)]">
-        <p className="text-[12.5px] font-semibold text-[var(--warning)]">
+        <p className="text-small font-semibold text-[var(--warning)]">
           Nothing is applied until you confirm.
         </p>
-        <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+        <p className="text-micro text-[var(--text-secondary)] mt-0.5">
           Uncheck any row you want to leave untouched.
         </p>
       </div>
 
-      <table className="w-full text-[12.5px] border-collapse">
+      <table className="w-full text-small border-collapse">
         <thead>
-          <tr className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+          <tr className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">
             <th className="text-left py-1.5 pl-1 pr-2 w-8"></th>
             <th className="text-left py-1.5 pr-2 w-[130px]">Field</th>
             <th className="text-left py-1.5 pr-2">Value</th>
@@ -211,7 +211,7 @@ export function ApplyFromDiscogsModal({ payload, onApply, onCancel }: Props) {
                   {row.value}
                 </span>
                 {row.hint && (
-                  <p className="text-[10.5px] text-[var(--text-faint)] mt-0.5">{row.hint}</p>
+                  <p className="text-micro text-[var(--text-faint)] mt-0.5">{row.hint}</p>
                 )}
               </td>
             </tr>

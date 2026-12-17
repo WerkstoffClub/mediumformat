@@ -13,11 +13,11 @@ export const ORDER_STATUS: Record<OrderStatus, { label: string; color: string; t
 };
 
 export function OrderStatusPill({ status }: { status: OrderStatus | null | undefined }) {
-  if (!status) return <span className="text-[11px] text-[var(--text-faint)]">—</span>;
+  if (!status) return <span className="text-micro text-[var(--text-faint)]">—</span>;
   const s = ORDER_STATUS[status];
   return (
     <span
-      className="inline-flex items-center gap-[5px] text-[11px] font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap tracking-[0.01em]"
+      className="inline-flex items-center gap-[5px] text-micro font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap tracking-[0.01em]"
       style={{ background: s.tint, color: s.color }}
     >
       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: s.color }} />
@@ -32,7 +32,7 @@ export function SegmentBadge({ segment }: { segment: 'wholesale' | 'vip' | 'new'
   const vip = segment === 'vip';
   return (
     <span
-      className={`inline-flex items-center text-[10px] font-semibold uppercase tracking-[0.04em] px-[7px] py-px rounded-[4px] border ${
+      className={`inline-flex items-center text-micro font-semibold uppercase tracking-[0.04em] px-[7px] py-px rounded-[4px] border ${
         vip ? 'text-[var(--text-primary)] border-[var(--accent)]' : 'text-[var(--text-muted)] border-[var(--border)]'
       }`}
     >
