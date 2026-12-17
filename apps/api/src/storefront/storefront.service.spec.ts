@@ -42,6 +42,19 @@ describe('StorefrontService public release select', () => {
     for (const k of PRIVATE) expect(select[k]).toBeFalsy();
   };
 
+  it('PUBLIC_RELEASE_SELECT is exactly the 25 public fields and none of the 14 internal ones', () => {
+    expect(Object.keys(PUBLIC_RELEASE_SELECT).sort()).toEqual([
+      'artist', 'catNumber', 'compareAtIdr', 'condition', 'featured', 'format', 'gallery', 'genre', 'id',
+      'imageUrl', 'label', 'mediaGrade', 'notes', 'onSale', 'preorder', 'preorderEta', 'priceIdr',
+      'seoDescription', 'seoTitle', 'sleeveGrade', 'slug', 'stock', 'title', 'tracks', 'year',
+    ]);
+    const EXCLUDED = [
+      'costIdr', 'barcode', 'dealposProductId', 'dealposVariantId', 'channelListings', 'storeLocation',
+      'shelfLocation', 'lowStockThreshold', 'weightG', 'discogsId', 'country', 'sizing', 'createdAt', 'updatedAt',
+    ];
+    for (const k of EXCLUDED) expect(PUBLIC_RELEASE_SELECT).not.toHaveProperty(k);
+  });
+
   it('releaseBySlug selects only public fields', async () => {
     const findUnique = jest.fn(async () => ({ id: 'r1' }));
     const svc = new StorefrontService({ release: { findUnique } } as any);
