@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  channelLabel, customerLabel, fmtDate, fmtIdr, getOrder, setOrderTracking,
+  channelLabel, fmtDate, fmtIdr, getOrder, setOrderBuyer, setOrderTracking,
   type OrderDetail as Order, type OrderTracking, type TrackingStage,
 } from '../../api/ops';
 import { ChannelTag, Panel, tdCls, thCls } from '../../components/ui/Page';
@@ -111,7 +111,7 @@ function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
     address: [STORE_ADDRESS[0], STORE_ADDRESS[1], `${STORE_ADDRESS[2]} · ${order.outlet ?? 'MF Store'}`],
     number: order.number,
     datetime: fmtStamp(order.date),
-    customer: isWalkIn ? undefined : customerLabel(order.customerName) || undefined,
+    customer: isWalkIn ? undefined : order.customerName || undefined,
     lines: order.lines.map(l => ({
       name: l.name,
       meta: [fmtFormat(l.release?.format), l.code, `×${Number(l.quantity)}`].filter(Boolean).join(' · '),
@@ -271,6 +271,51 @@ function OrderActions({ order, onChanged, onEdit }: { order: Order; onChanged: (
   );
 }
 
+/** Who bought a marketplace order. DealPOS books these to the platform, so staff
+ *  copy the name from Seller Center. */
+function BuyerForm({ order, onSaved }: { order: Order; onSaved: () => void }) {
+  const [name, setName] = useState(order.customerName ?? '');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const value = name.trim();
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setMsg(null);
+    try {
+      await setOrderBuyer(order.id, value || null);
+      setMsg({ ok: true, text: 'Saved.' });
+      onSaved();
+    } catch (err) {
+      setMsg({ ok: false, text: errMsg(err, 'Could not save the buyer.') });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="mt-2.5">
+      <label className="block">
+        <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">Buyer name</span>
+        <input className={inputCls} value={name} maxLength={120} onChange={e => setName(e.target.value)} placeholder="As shown in Seller Center" />
+      </label>
+      <div className="flex items-center gap-2 mt-2">
+        <span role="status" className={`text-micro flex-1 ${msg ? (msg.ok ? 'text-[var(--success)]' : 'text-[var(--danger)]') : 'text-[var(--text-muted)]'}`}>
+          {msg?.text ?? `DealPOS only says ${order.channel ?? 'marketplace'}.`}
+        </span>
+        <button
+          type="submit"
+          disabled={saving || value === (order.customerName ?? '') || value.length === 1}
+          className="text-meta px-3 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-40"
+        >
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
@@ -287,7 +332,7 @@ export function OrderDetail() {
 
   const mf = order.source === 'mf';
   const pos = order.source === 'pos';
-  const isWalkIn = pos || !mf && (!order.tag || /normal|offline|pos|store/i.test(order.tag));
+  const isWalkIn = pos || !mf && !order.buyerEditable && (!order.tag || /normal|offline|pos|store/i.test(order.tag));
   const reload = () => { if (id) getOrder(id).then(setOrder).catch(() => {}); };
   const trackable = !isWalkIn || Boolean(order.tracking);
   const closed = order.status === 'returned' || order.status === 'cancelled' || (mf && order.webStatus === 'PENDING');
@@ -444,7 +489,8 @@ export function OrderDetail() {
           {trackable && !closed && <TrackingPanel key={order.tracking?.stage ?? 'none'} order={order} onSaved={reload} />}
           <Panel title="Customer">
             <div className="p-3.5">
-              <p className="text-body font-medium text-[var(--text-primary)]">{customerLabel(order.customerName) || 'Walk-in customer'}</p>
+              <p className="text-body font-medium text-[var(--text-primary)]">{order.customerName || (order.marketplace ? 'Buyer name missing' : 'Walk-in customer')}</p>
+              {order.buyerEditable && <BuyerForm key={order.id} order={order} onSaved={reload} />}
               {(mf || pos) && (order.email || order.phone || order.address) && (
                 <div className="mt-2 space-y-0.5 text-meta text-[var(--text-secondary)]">
                   {order.email && <p>{order.email}</p>}
@@ -453,11 +499,11 @@ export function OrderDetail() {
                 </div>
               )}
               {mf && order.notes && <p className="mt-2 text-meta text-[var(--text-muted)] whitespace-pre-line">{order.notes}</p>}
-              <p className="text-micro text-[var(--text-muted)] mt-1">
+              {!order.buyerEditable && <p className="text-micro text-[var(--text-muted)] mt-1">
                 {order.customerName
                   ? <Link to={`/customers?q=${encodeURIComponent(order.customerName)}`} className="underline hover:text-[var(--text-primary)]">View profile →</Link>
                   : 'no account attached — paid at the counter'}
-              </p>
+              </p>}
             </div>
           </Panel>
 

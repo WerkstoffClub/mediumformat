@@ -7,6 +7,9 @@ import { Drawer, Field, Section, Segmented, btnGhost, btnPrimary, errMsg, inputC
 import { ENTRY_CHANNELS } from '../../components/ui/OrderStatus';
 import { fmtRp } from '../../lib/idFormat';
 
+/** Channels where staff copy the buyer from Seller Center; the API refuses the platform as a name. */
+const MARKETPLACES = ['Tokopedia', 'Shopee'];
+
 type Line = { release: Release; qty: number };
 
 /** Debounced value — keeps the lookups below to one request per pause. */
@@ -142,7 +145,7 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
               className={inputCls}
               value={customerName}
               onChange={e => { setCustomerName(e.target.value); setPicked(null); }}
-              placeholder="Search customers or type a new name"
+              placeholder={MARKETPLACES.includes(channel) ? 'Buyer name from Seller Center' : 'Search customers or type a new name'}
               autoFocus
             />
             {custMatches.length > 0 && (

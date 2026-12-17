@@ -18,7 +18,7 @@ import { fmtNum, fmtRp, fmtRpShort } from '../../lib/idFormat';
 /* mockup-orders.html — MF retail view. Status is derived server-side from the
    two DealPOS fields (payment + fulfilment); marketplace placeholder customers
    ("TikTok", "Shopee") are remapped to their channel, so those orders carry a
-   channel and no customer. */
+   channel, and no customer until staff fill in the buyer on the order page. */
 
 const LIMIT = 10; // mockup: 10 rows per page
 
@@ -43,12 +43,13 @@ const fmtWhen = (iso: string) => {
   return `${date} · ${time}`;
 };
 
-/** Customer cell: buyer name + email (or phone). Marketplace orders have no
- *  buyer in DealPOS — show which platform they came through instead. */
+/** Customer cell: buyer name + email (or phone). DealPOS
+ *  does not know the buyer of a marketplace order: say the name is missing,
+ *  never show the platform as if it were a person. */
 function Customer({ o, compact = false }: { o: OrderRow; compact?: boolean }) {
   const name = o.customerName?.trim();
   const sub = o.marketplace
-    ? 'buyer not in DealPOS'
+    ? 'open the order to add it'
     : name
       ? o.customerEmail || o.customerMobile || 'no contact on file'
       : 'walk-in · POS';
@@ -56,7 +57,7 @@ function Customer({ o, compact = false }: { o: OrderRow; compact?: boolean }) {
   return (
     <span className="flex flex-col gap-0.5 min-w-0">
       <span className={`${compact ? 'font-medium' : ''} text-small truncate ${name ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
-        {name || (o.marketplace ? `${o.channel} buyer` : 'Walk-in')}
+        {name || (o.marketplace ? 'Buyer name missing' : 'Walk-in')}
       </span>
       <span className="text-micro text-[var(--text-muted)] truncate">{ship ? `${sub} · ${ship}` : sub}</span>
     </span>

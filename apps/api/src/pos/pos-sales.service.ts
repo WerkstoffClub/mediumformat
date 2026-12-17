@@ -3,6 +3,8 @@ import {
   NotFoundException, NotImplementedException,
 } from '@nestjs/common';
 import { Prisma, PosSaleStatus } from '@prisma/client';
+import { isMarketplaceMethod } from '../ops/dealpos-channels';
+import { BUYER_NAME_MESSAGE } from '../ops/dto/not-marketplace-name';
 import { rememberCustomer } from '../ops/remember-customer';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateVoucher } from '../vouchers/vouchers.validator';
@@ -40,6 +42,11 @@ export class PosSalesService {
       const bad = checkSoldAt(soldAt);
       if (bad) throw new BadRequestException(bad);
       if (p.method === 'XENDIT') throw new BadRequestException('A back-dated sale cannot be paid through Xendit. Record how it was paid (cash, EDC or another method).');
+    }
+    // Money from a marketplace balance means the buyer ordered there: record who it was.
+    // Consignment reports (noTax) carry the partner's name as the method, and no buyer.
+    if (!opts.noTax && p.method === 'OTHER' && isMarketplaceMethod(p.otherMethodName) && !dto.customer?.name?.trim()) {
+      throw new BadRequestException(BUYER_NAME_MESSAGE);
     }
     const locationId = dto.locationId ?? null;
     if (locationId && !(await this.prisma.location.findUnique({ where: { id: locationId } }))) {
@@ -219,6 +226,10 @@ export class PosSalesService {
       const data: Prisma.PosSaleUpdateInput = {};
       if (dto.customer) {
         const c = dto.customer;
+        const clearsName = c.name !== undefined && !c.name.trim() && Boolean(sale.customerName);
+        if (clearsName && sale.payments.some(p => isMarketplaceMethod(p.otherMethodName))) {
+          throw new BadRequestException(BUYER_NAME_MESSAGE);
+        }
         if (c.name !== undefined) data.customerName = c.name.trim() || null;
         if (c.phone !== undefined) data.customerPhone = c.phone.trim() || null;
         if (c.email !== undefined) data.customerEmail = c.email.trim().toLowerCase() || null;

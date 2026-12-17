@@ -5,7 +5,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role, STAFF_ROLES } from '@mf/shared';
 import { OpsService } from './ops.service';
 import {
-  ChannelsQueryDto, CreateCustomerDto, CustomersQueryDto, OrdersQueryDto, UpdateCustomerDto, UpdateTrackingDto,
+  ChannelsQueryDto, CreateCustomerDto, CustomersQueryDto, OrdersQueryDto, UpdateBuyerDto, UpdateCustomerDto, UpdateTrackingDto,
 } from './dto/ops-query.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -32,6 +32,11 @@ export class OpsController {
   @Patch('orders/:id/tracking')
   setTracking(@Param('id') id: string, @Body() body: UpdateTrackingDto) {
     return this.ops.setTracking(id, body);
+  }
+
+  @Patch('orders/:id/buyer')
+  setBuyer(@Param('id') id: string, @Body() body: UpdateBuyerDto) {
+    return this.ops.setBuyer(id, body.name);
   }
 
   @Post('customers')

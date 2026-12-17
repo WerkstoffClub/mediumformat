@@ -7,7 +7,7 @@ import {
 import { isAfterCutover } from '../dealpos/cutover';
 import { saleDateFrom, saleDateTo, salesCtes } from '../sales/sales-sql';
 import { fillMonths } from './customer-analytics';
-import { invoiceChannelSql, placeholderChannel, realCustomer, tagChannelSql } from './dealpos-channels';
+import { invoiceChannelSql, invoiceCustomerSql, placeholderChannel, placeholderList, realCustomer, tagChannelSql } from './dealpos-channels';
 import { shapePosOrder } from './pos-order';
 import { ORDER_STATUSES, type OrderStatus, type Segment, customerSegment, trackingTimes } from './order-status';
 
@@ -69,8 +69,9 @@ export class OpsService {
    *  a free-text customer name, not a FK — the name is the join key. */
   private readonly ordCte = Prisma.sql`
     ord AS (
-      SELECT i."customerName" AS cname, i."date", i."amount"::numeric AS amount,
-             ${tagChannelSql(Prisma.sql`i."tag"`)} AS channel
+      SELECT ${invoiceCustomerSql} AS cname, i."date", i."amount"::numeric AS amount,
+             CASE WHEN lower(btrim(i."customerName")) IN (${placeholderList}) THEN ${invoiceChannelSql('i')}
+                  ELSE ${tagChannelSql(Prisma.sql`i."tag"`)} END AS channel
       FROM "DpInvoice" i
       WHERE i."isVoid" = false
       UNION ALL
@@ -91,7 +92,8 @@ export class OpsService {
    *  wins over what DealPOS can say; see order-status.ts for the rules. */
   private readonly inboxCte = Prisma.sql`
     inbox AS (
-      SELECT i."id", i."number", 'dealpos'::text AS source, i."outlet", i."customerName", i."tag",
+      SELECT i."id", i."number", 'dealpos'::text AS source, i."outlet",
+             ${invoiceCustomerSql} AS "customerName", i."tag",
              i."date", i."amount"::numeric AS amount, i."paymentStatus", i."fulfillment",
              ${invoiceChannelSql('i')} AS channel,
              (SELECT COUNT(*) FROM "DpInvoiceLine" l WHERE l."invoiceId" = i."id")::int AS lines,
@@ -175,7 +177,8 @@ export class OpsService {
 
   /** Orders inbox: DealPOS invoices, back-office/web orders and register sales in one queue.
    *  Marketplace placeholder customers ("TikTok", "Shopee") are remapped to
-   *  their channel — such orders carry the channel and no customer. */
+   *  their channel — such orders carry the channel, and no customer until
+   *  staff fill in the buyer (setBuyer). */
   async orders(query: OrdersQueryDto) {
     const { page = 1, limit = 50 } = query;
     const where = this.orderFilter(query);
@@ -191,6 +194,8 @@ export class OpsService {
         SELECT c."email", c."mobile" FROM "DpCustomer" c
         WHERE o."source" = 'dealpos'
           AND lower(btrim(c."name")) = lower(btrim(o."customerName")) AND ${realCustomer('c')}
+          -- A buyer typed in by staff may only share a name with this customer.
+          AND NOT EXISTS (SELECT 1 FROM "DpInvoice" d WHERE d."id" = o."id" AND d."customerName" <> o."customerName")
         LIMIT 1
       ) cu ON TRUE
       WHERE ${where}
@@ -292,15 +297,32 @@ export class OpsService {
         releases.find(r => r.catNumber && r.catNumber === line.code) ??
         null,
     }));
+    const placeholder = Boolean(placeholderChannel(invoice.customerName));
     const row = (await this.orders({ q: invoice.number, page: 1, limit: 5 })).data.find(r => r.id === id);
     return {
       ...invoice,
+      // Never the raw DealPOS name: on marketplace orders that is the platform.
+      customerName: placeholder ? invoice.buyerName : invoice.customerName,
+      marketplace: placeholder && !invoice.buyerName,
+      buyerEditable: placeholder,
       lines,
       source: 'dealpos' as const,
       channel: row?.channel ?? null,
       status: row?.status ?? null,
       tracking: await this.tracking(id),
     };
+  }
+
+  /** The buyer of a marketplace order that DealPOS booked to the platform. */
+  async setBuyer(id: string, name: string | null) {
+    const invoice = await this.prisma.dpInvoice.findUnique({ where: { id }, select: { customerName: true } });
+    if (!invoice) throw new NotFoundException('Order not found');
+    if (!placeholderChannel(invoice.customerName)) {
+      throw new BadRequestException('This order already has its customer from DealPOS.');
+    }
+    const buyerName = name?.trim() || null;
+    await this.prisma.dpInvoice.update({ where: { id }, data: { buyerName } });
+    return { customerName: buyerName };
   }
 
   private async mfOrder(id: string) {
@@ -688,10 +710,12 @@ export class OpsService {
             SELECT 1 FROM "DpCustomer" WHERE lower(btrim("name")) = lower(${name})
             LIMIT 1`;
           if (taken.length > 0) throw new BadRequestException(`Another customer is already called "${name}".`);
-          // Carry the order history over to the new name (MF orders and register sales; DealPOS stays read-only).
+          // Carry the order history over to the new name (MF orders, register sales and
+          // buyers staff recorded on marketplace orders; what DealPOS synced stays read-only).
           const old = own.name.trim();
           await tx.$executeRaw`UPDATE "WebOrder" SET "customerName" = ${name} WHERE lower(btrim("customerName")) = lower(${old})`;
           await tx.$executeRaw`UPDATE "PosSale" SET "customerName" = ${name} WHERE lower(btrim("customerName")) = lower(${old})`;
+          await tx.$executeRaw`UPDATE "DpInvoice" SET "buyerName" = ${name} WHERE lower(btrim("buyerName")) = lower(${old})`;
         }
         await tx.customerProfile.update({
           where: { id },
@@ -746,6 +770,7 @@ export class OpsService {
         (SELECT COUNT(*) FROM "WebOrder" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
         + (SELECT COUNT(*) FROM "PosSale" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
         + (SELECT COUNT(*) FROM "DpInvoice" WHERE lower(btrim("customerName")) = lower(btrim(${own.name})))
+        + (SELECT COUNT(*) FROM "DpInvoice" WHERE lower(btrim("buyerName")) = lower(btrim(${own.name})))
       ) AS n`;
     if (Number(n) > 0) {
       throw new BadRequestException(`${own.name} has ${Number(n)} order${Number(n) === 1 ? '' : 's'} on record. Rename the customer instead of deleting.`);

@@ -41,6 +41,25 @@ export function placeholderChannel(name: string | null | undefined): string | nu
   return MARKETPLACE_CUSTOMERS[name.trim().toLowerCase()] ?? null;
 }
 
+const PLATFORM = /tik[\s-]*tok|tokopedia|tokped|shopee|lazada|blibli/g;
+/** Words that say nothing about who the buyer is. */
+const FILLER = /\b(shop|toko|buyer|pembeli|customer|pelanggan|order|pesanan|penjualan|saldo|seller|user|marketplace|online|indonesia|id|by|dan|and)\b/g;
+
+/** True when a typed customer name is only a marketplace ("Tokopedia/Tiktok",
+ *  "Shopee buyer"), so it does not say who bought. Looser than placeholderChannel,
+ *  which matches the exact records DealPOS uses. */
+export function isMarketplaceName(name: string | null | undefined): boolean {
+  const text = (name ?? '').toLowerCase().replace(/_/g, ' ');
+  const rest = text.replace(PLATFORM, ' ');
+  return rest !== text && !/\p{L}/u.test(rest.replace(FILLER, ' '));
+}
+
+/** True for a payment method that is a marketplace balance ("Saldo Tiktok",
+ *  "Shopee"). ShopeePay is a wallet anyone can pay with. */
+export function isMarketplaceMethod(method: string | null | undefined): boolean {
+  return /tik[\s_-]*tok|tokopedia|tokped|shopee(?!\s*pay)|lazada|blibli/i.test(method ?? '');
+}
+
 /** Display channel for an invoice tag (mirrors the SQL expression below). */
 export function tagChannel(tag: string | null | undefined): string | null {
   if (!tag) return null;
@@ -62,6 +81,12 @@ export const placeholderList = Prisma.join(PLACEHOLDER_NAMES);
 /** SQL predicate: this DpCustomer row is a real person (not a placeholder). */
 export const realCustomer = (alias: string) =>
   Prisma.sql`lower(btrim(${Prisma.raw(`${alias}."name"`)})) NOT IN (${placeholderList})`;
+
+/** SQL expression: who an invoice row aliased `i` was sold to. The buyer staff
+ *  filled in counts only while DealPOS still says the platform. */
+export const invoiceCustomerSql = Prisma.sql`
+  CASE WHEN lower(btrim(i."customerName")) IN (${placeholderList})
+       THEN COALESCE(i."buyerName", i."customerName") ELSE i."customerName" END`;
 
 /** SQL expression: normalised channel of a raw invoice tag (NULL stays NULL). */
 export function tagChannelSql(tagCol: Prisma.Sql): Prisma.Sql {

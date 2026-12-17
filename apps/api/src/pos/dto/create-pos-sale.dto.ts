@@ -3,6 +3,7 @@ import {
   ArrayMaxSize, ArrayMinSize, IsDateString, IsEmail, IsIn, IsInt, IsOptional, IsString,
   Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
+import { NotMarketplaceName } from '../../ops/dto/not-marketplace-name';
 
 export class PosSaleLineDto {
   @IsString() @MinLength(1) @MaxLength(64) releaseId!: string;
@@ -17,7 +18,7 @@ export class PosDiscountDto {
 }
 
 export class PosCustomerDto {
-  @IsOptional() @IsString() @MaxLength(120) name?: string;
+  @IsOptional() @IsString() @MaxLength(120) @NotMarketplaceName() name?: string;
   @IsOptional() @Matches(/^\+?[0-9 ()-]{6,20}$/, { message: 'phone must be a valid phone number' }) phone?: string;
   @IsOptional() @IsEmail() @MaxLength(160) email?: string;
 }
@@ -63,7 +64,7 @@ export class CreatePosSaleDto {
 
 /** Like PosCustomerDto, but an empty string clears the field. */
 export class PosCustomerEditDto {
-  @IsOptional() @IsString() @MaxLength(120) name?: string;
+  @IsOptional() @IsString() @MaxLength(120) @NotMarketplaceName() name?: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @Matches(/^\+?[0-9 ()-]{6,20}$/, { message: 'phone must be a valid phone number' }) phone?: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @IsEmail() @MaxLength(160) email?: string;
 }

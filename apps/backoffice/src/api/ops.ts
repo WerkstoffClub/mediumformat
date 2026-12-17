@@ -25,7 +25,7 @@ export interface OrderRow {
   /** Back-office status derived from payment + fulfilment. */
   status?: OrderStatus;
   /** True when DealPOS booked the order against a marketplace placeholder
-   *  customer — the buyer is unknown, customerName is null. */
+   *  customer and staff have not filled in the buyer: customerName is null. */
   marketplace?: boolean;
   customerEmail?: string | null;
   customerMobile?: string | null;
@@ -83,6 +83,8 @@ export interface OrderDetail extends OrderRow {
   lines: OrderLine[];
   payments: OrderPayment[];
   tracking: OrderTracking | null;
+  /** DealPOS booked this order to the marketplace: staff record the buyer here. */
+  buyerEditable?: boolean;
   /** Discount on the whole order (register sales and MF orders). */
   discountTotal?: string | number | null;
   /** MF orders and register sales */
@@ -270,6 +272,11 @@ export async function deleteCustomer(id: string): Promise<void> {
   await api.delete(`/customers/${id}`);
 }
 
+/** Record who bought a marketplace order; null clears it. */
+export async function setOrderBuyer(id: string, name: string | null): Promise<void> {
+  await api.patch(`/orders/${id}/buyer`, { name });
+}
+
 /** Record packing/shipping progress; stage null clears it. */
 export async function setOrderTracking(
   id: string, input: { stage: TrackingStage | null; courier?: string; trackingNo?: string },
@@ -304,17 +311,6 @@ export function channelLabel(tag: string | null | undefined): string {
   if (/^normal$/i.test(t)) return 'POS';
   if (/^web(site)?$/i.test(t)) return 'Website';
   return t;
-}
-
-/** Display name for a customer. DealPOS uses a placeholder customer named
- *  "TikTok" for marketplace orders that are actually Tokopedia. Display-only;
- *  the stored record and search still use the raw name. */
-export function customerLabel(name: string | null | undefined): string {
-  if (!name) return '';
-  const key = name.trim().toLowerCase();
-  if (key === 'tiktok') return 'Tokopedia';
-  if (key === 'shopee') return 'Shopee';
-  return name;
 }
 
 /* v2.1 channel colour key — the ONLY non-status colour in the system.
