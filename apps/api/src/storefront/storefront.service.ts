@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { NewsletterSource, Prisma, RecordFormat } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { PUBLIC_RELEASE_SELECT } from './public-release';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 
 const KNOWN_SOURCES: readonly NewsletterSource[] = [
@@ -47,11 +48,12 @@ export class StorefrontService {
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
+      select: PUBLIC_RELEASE_SELECT,
     });
   }
 
   async releaseBySlug(slug: string) {
-    const r = await this.prisma.release.findUnique({ where: { slug } });
+    const r = await this.prisma.release.findUnique({ where: { slug }, select: PUBLIC_RELEASE_SELECT });
     if (!r) throw new NotFoundException();
     return r;
   }
@@ -60,6 +62,7 @@ export class StorefrontService {
     return this.prisma.release.findMany({
       where: { preorder: true },
       orderBy: { preorderEta: 'asc' },
+      select: PUBLIC_RELEASE_SELECT,
     });
   }
 
