@@ -8,7 +8,7 @@
 #
 # Routing (2026-07 layout):
 #     /api/*         → NestJS API
-#     /backoffice/*  → back-office SPA (dist under /srv/backoffice/)
+#     /backoffice/*  → redirect to office. (old address)
 #     /prototype/*   → static design prototype (under /srv/prototype/)
 #     /*             → storefront SPA (dist at /srv/, with SPA fallback)
 # Hosts with their own root:
@@ -76,12 +76,6 @@
 			}
 		}
 	}
-	# When office.mediumformat.info answers publicly, move the old address over:
-	# @oldOffice {
-	# 	host mediumformat.info
-	# 	path_regexp office ^/backoffice(/.*)?$
-	# }
-	# redir @oldOffice https://office.mediumformat.info{re.office.1}
 
 	# ── Peers page ──
 	@peers host peers.mediumformat.info
@@ -103,11 +97,15 @@
 		reverse_proxy api:3001
 	}
 
-	# ── Real app: back-office SPA (built with --base=/backoffice/) ──
-	handle /backoffice* {
+	# ── Old back-office address: /backoffice/orders?tab=x → office./orders?tab=x ──
+	# Assets stay, so tabs opened before the move keep working until reloaded.
+	handle /backoffice/assets/* {
 		root * /srv
-		try_files {path} /backoffice/index.html
 		file_server
+	}
+	redir /backoffice https://office.mediumformat.info/
+	handle_path /backoffice/* {
+		redir https://office.mediumformat.info{uri}
 	}
 
 	# ── Static design prototype (design reference — full mockups) ──
