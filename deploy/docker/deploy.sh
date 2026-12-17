@@ -70,7 +70,7 @@ if [ "${DRY:-0}" = "1" ]; then
 fi
 
 echo ">> Bringing the stack up"
-$SSH "cd '${STACK_DIR}' && (docker network inspect dd-ecosystem >/dev/null 2>&1 || docker network create dd-ecosystem >/dev/null) && docker compose up -d"
+$SSH "cd '${STACK_DIR}' && docker compose up -d"
 $SSH "docker exec mediumformat-web caddy reload --config /etc/caddy/Caddyfile 2>/dev/null || true"
 
 echo ">> Smoke test https://${DOMAIN}/"
