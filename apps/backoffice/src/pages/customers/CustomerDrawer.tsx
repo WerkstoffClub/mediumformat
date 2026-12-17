@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  channelColor, channelLabel, customerLabel, fmtDate, fmtIdr, fmtIdrCompact,
+  channelColor, channelLabel, fmtDate, fmtIdr, fmtIdrCompact,
   deleteCustomer, getCustomerDetail, updateCustomer, type CustomerDetail,
 } from '../../api/ops';
 import { ENTRY_CHANNELS } from '../../components/ui/OrderStatus';
@@ -111,7 +111,7 @@ export function CustomerDrawer({ customerId, onClose, onChanged }: {
     return () => window.removeEventListener('keydown', onKey);
   }, [close]);
 
-  const name = detail ? customerLabel(detail.name) : '';
+  const name = detail?.name ?? '';
   const chMax = Math.max(...(detail?.channels.map(c => c.revenue) ?? [1]), 1);
 
   return (

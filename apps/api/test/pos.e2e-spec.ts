@@ -108,7 +108,7 @@ describe('POS sales (e2e)', () => {
 
   it('voids a sale and returns the stock', async () => {
     const before = await stockOf('lp');
-    const res = await sale({ method: 'OTHER', otherMethodName: 'Penjualan Shopee' }).expect(201);
+    const res = await sale({ method: 'OTHER', otherMethodName: 'Penjualan Shopee' }, { customer: { name: 'E2E Buyer' } }).expect(201);
     expect(await stockOf('lp')).toBe(before - 1);
     const voided = await api().post(`/api/v1/pos/sales/${res.body.id}/void`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(voided.body.status).toBe('VOIDED');

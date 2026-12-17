@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsBoolean, IsEmail, IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { ORDER_STATUSES } from '../order-status';
+import { NotMarketplaceName } from './not-marketplace-name';
 
 export class PagedQueryDto {
   @IsOptional() @IsString() q?: string;
@@ -33,7 +34,7 @@ export class ChannelsQueryDto {
 const PHONE = /^\+?[0-9 ()-]{8,20}$/;
 
 export class CreateCustomerDto {
-  @IsString() @MinLength(2) @MaxLength(120) name!: string;
+  @IsString() @MinLength(2) @MaxLength(120) @NotMarketplaceName() name!: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @IsEmail() @MaxLength(160) email?: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @Matches(PHONE, { message: 'phone must be a valid phone number' }) phone?: string;
   @IsOptional() @IsString() @MaxLength(40) channel?: string;
@@ -42,12 +43,18 @@ export class CreateCustomerDto {
 }
 
 export class UpdateCustomerDto {
-  @IsOptional() @IsString() @MinLength(2) @MaxLength(120) name?: string;
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(120) @NotMarketplaceName() name?: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @IsEmail() @MaxLength(160) email?: string;
   @IsOptional() @ValidateIf((_, v) => v !== '') @Matches(PHONE, { message: 'phone must be a valid phone number' }) phone?: string;
   @IsOptional() @IsString() @MaxLength(40) channel?: string;
   @IsOptional() @IsBoolean() wholesale?: boolean;
   @IsOptional() @IsString() @MaxLength(600) notes?: string;
+}
+
+export class UpdateBuyerDto {
+  /** null clears the buyer again. */
+  @ValidateIf((_, v) => v !== null)
+  @IsString() @Matches(/\S\s*\S/, { message: 'name must be at least 2 characters' }) @MaxLength(120) @NotMarketplaceName() name!: string | null;
 }
 
 export class UpdateTrackingDto {
