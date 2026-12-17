@@ -47,6 +47,7 @@ export function SocialMedia() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState<'all' | 'eligible' | 'meta'>('all');
 
   useEffect(() => {
@@ -79,6 +80,8 @@ export function SocialMedia() {
 
   const refetch = () => getListings().then(setListings).catch(() => {});
   const tick = async (ids: string[], on: boolean) => {
+    setMessage(null);
+    setBusy(true);
     try {
       // Chunks of 500 = API limit per request.
       for (let i = 0; i < ids.length; i += 500) await setMetaListing(ids.slice(i, i + 500), on);
@@ -86,6 +89,7 @@ export function SocialMedia() {
       setMessage({ kind: 'err', text: 'Could not update the Meta selection.' });
     }
     await refetch();
+    setBusy(false);
   };
 
   const feedUrl = settings?.feedPath ? `${window.location.origin}${settings.feedPath}` : null;
@@ -211,7 +215,7 @@ export function SocialMedia() {
             <thead>
               <tr>
                 <th className="w-6 pb-1.5">
-                  <input type="checkbox" aria-label="Tick all shown" checked={allShownOn} disabled={shown.length === 0} onChange={e => tick(shown.map(i => i.releaseId), e.target.checked)} />
+                  <input type="checkbox" aria-label="Tick all shown" className="accent-[var(--accent)]" checked={allShownOn} disabled={busy || shown.length === 0} onChange={e => tick(shown.map(i => i.releaseId), e.target.checked)} />
                 </th>
                 {['Release', 'Price', 'Stock', 'Cond.', 'Warnings', ''].map(header => (
                   <th key={header} className="text-left text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] font-semibold pb-1.5">{header}</th>
@@ -222,14 +226,14 @@ export function SocialMedia() {
               {shown.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-2 text-micro text-[var(--text-faint)] border-t border-[var(--border-sub)]">
-                    No releases yet — run a DealPOS sync to populate inventory, and the feed follows.
+                    {!listings ? 'Loading…' : listings.items.length === 0 ? 'No releases yet — run a DealPOS sync to populate inventory, and the feed follows.' : 'Nothing matches this filter.'}
                   </td>
                 </tr>
               )}
               {shown.map(item => (
                 <tr key={item.releaseId}>
                   <td className="py-1.5 border-t border-[var(--border-sub)]">
-                    <input type="checkbox" aria-label={`Put ${item.title} on Meta`} checked={item.onMeta} onChange={e => tick([item.releaseId], e.target.checked)} />
+                    <input type="checkbox" aria-label={`Put ${item.title} on Meta`} className="accent-[var(--accent)]" disabled={busy} checked={item.onMeta} onChange={e => tick([item.releaseId], e.target.checked)} />
                   </td>
                   <td className="py-1.5 text-meta border-t border-[var(--border-sub)] max-w-[280px] truncate" title={item.title}>{item.title}</td>
                   <td className="py-1.5 text-meta border-t border-[var(--border-sub)] font-mono text-right">{idr.format(item.priceIdr)}</td>
