@@ -10,6 +10,11 @@ import { errMsg, inputCls } from '../../components/ui/Drawer';
 import { ReleaseCover } from '../../components/ui/Cover';
 import { ReceiptModal, type ReceiptData } from '../../components/ui/Receipt';
 import { STORE_ADDRESS } from '../../lib/store';
+import { setWebOrderStatus, type WebOrderStatus } from '../../api/webOrders';
+import { voidPosSale } from '../../api/posSales';
+import { useAuth } from '../../hooks/useAuth';
+import { isAdmin } from '../../lib/roles';
+import { EditOrderSheet } from './EditOrderSheet';
 
 const fmtTime = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -197,11 +202,81 @@ function TrackingPanel({ order, onSaved }: { order: Order; onSaved: (t: OrderTra
   );
 }
 
+/** Next steps for an MF order (website / back-office): confirm payment, finish, or cancel (void → stock back). */
+const MF_ACTIONS: Record<WebOrderStatus, Array<{ to: WebOrderStatus; label: string }>> = {
+  PENDING: [{ to: 'PAID', label: 'Confirm payment' }, { to: 'CANCELLED', label: 'Cancel (void)' }],
+  PAID: [{ to: 'COMPLETED', label: 'Mark completed' }, { to: 'CANCELLED', label: 'Cancel (void)' }],
+  SHIPPED: [{ to: 'COMPLETED', label: 'Mark completed' }],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+/** Status actions + admin edit for orders MF owns. DealPOS invoices are a read-only mirror. */
+function OrderActions({ order, onChanged, onEdit }: { order: Order; onChanged: () => void; onEdit: () => void }) {
+  const { user } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const admin = isAdmin(user);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setErr(null);
+    try { await fn(); onChanged(); } catch (e) { setErr(errMsg(e, 'Could not update the order.')); } finally { setBusy(false); }
+  };
+
+  const mfStatus = order.source === 'mf' ? order.webStatus : undefined;
+  const actions = mfStatus ? MF_ACTIONS[mfStatus] : [];
+  const posOpen = order.source === 'pos' && (order.posStatus === 'PAID' || order.posStatus === 'PENDING');
+  const editable = admin && ((order.source === 'mf' && mfStatus !== 'CANCELLED') || posOpen);
+
+  const move = (to: WebOrderStatus) => {
+    const q = to === 'CANCELLED'
+      ? `Cancel (void) ${order.number}? Its items go back into stock. This cannot be undone.`
+      : to === 'PAID' ? `Confirm that ${order.number} is paid (${fmtIdr(order.amount)})?` : null;
+    if (q && !window.confirm(q)) return;
+    void run(() => setWebOrderStatus(order.id, to));
+  };
+  const voidSale = () => {
+    if (!window.confirm(`Void ${order.number}? Its items go back into stock. This cannot be undone.`)) return;
+    void run(() => voidPosSale(order.id));
+  };
+
+  if (!actions.length && !posOpen && !editable) return null;
+  const danger = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--danger)] hover:bg-[var(--danger-t)] disabled:opacity-50 transition-colors';
+  const primary = 'flex items-center px-3 py-[7px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12px] font-semibold hover:opacity-90 disabled:opacity-50';
+  const ghost = 'flex items-center px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-50 transition-colors';
+  return (
+    <div className="flex flex-col items-end gap-1.5">
+      <div className="flex items-center gap-2 flex-wrap justify-end">
+        {editable && <button type="button" className={ghost} disabled={busy} onClick={onEdit}>Edit</button>}
+        {actions.map(a => (
+          <button key={a.to} type="button" disabled={busy} onClick={() => move(a.to)} className={a.to === 'CANCELLED' ? danger : primary}>
+            {a.label}
+          </button>
+        ))}
+        {posOpen && (
+          <button
+            type="button"
+            disabled={busy || order.paidOnline}
+            title={order.paidOnline ? 'Paid through Xendit: refund it in the Xendit dashboard first.' : undefined}
+            onClick={voidSale}
+            className={danger}
+          >
+            Void sale
+          </button>
+        )}
+      </div>
+      {err && <p role="alert" className="text-[11px] text-[var(--danger)] max-w-[320px] text-right">{err}</p>}
+    </div>
+  );
+}
+
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     if (id) getOrder(id).then(setOrder).catch(() => setError(true));
@@ -238,7 +313,7 @@ export function OrderDetail() {
     })),
     ...(order.paymentStatus === 'Unpaid'
       ? [mf
-          ? { title: 'Awaiting payment', meta: 'mark it paid in Web orders once the transfer lands', ok: false }
+          ? { title: 'Awaiting payment', meta: 'confirm the payment here once the transfer lands', ok: false }
           : pos
           ? { title: 'Awaiting payment', meta: 'the customer has not paid at the register yet', ok: false }
           : { title: 'Awaiting settlement', meta: 'marketplace pays out on its own schedule', ok: false }]
@@ -274,6 +349,7 @@ export function OrderDetail() {
             <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Order total</p>
             <p className="font-mono text-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">{fmtIdr(order.amount)}</p>
           </div>
+          <OrderActions order={order} onChanged={reload} onEdit={() => setEditing(true)} />
           <button
             onClick={() => setShowReceipt(true)}
             className="flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors"
@@ -345,7 +421,7 @@ export function OrderDetail() {
               <tbody>
                 {order.payments.length === 0 && (
                   <tr><td colSpan={3} className={`${tdCls} text-[var(--text-faint)]`}>
-                    No payment recorded — {mf ? 'mark it paid in Web orders' : pos ? 'the sale was not paid' : isWalkIn ? 'check the register in DealPOS' : 'settles via the marketplace'}.
+                    No payment recorded — {mf ? 'confirm the payment above once it lands' : pos ? 'the sale was not paid' : isWalkIn ? 'check the register in DealPOS' : 'settles via the marketplace'}.
                   </td></tr>
                 )}
                 {order.payments.map(p => (
@@ -419,6 +495,7 @@ export function OrderDetail() {
         </div>
       </div>
 
+      {editing && <EditOrderSheet order={order} onClose={() => setEditing(false)} onSaved={reload} />}
       {showReceipt && (
         <ReceiptModal
           data={buildReceipt(order, isWalkIn)}

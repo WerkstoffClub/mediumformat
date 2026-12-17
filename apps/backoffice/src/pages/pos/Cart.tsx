@@ -1,5 +1,5 @@
 import { fmtIdr } from '../../api/ops';
-import { TAX_LABEL, type CartLine } from '../../api/pos';
+import { TAX_LABEL, linePrice, type CartLine } from '../../api/pos';
 import { ProductCover } from './Cover';
 
 export interface CartTotals {
@@ -95,8 +95,9 @@ export function Cart({
                 </div>
               </div>
               <div className="text-right flex-shrink-0">
-                <p className="font-mono text-[12.5px] text-[var(--text-primary)]">{fmtIdr(line.product.priceIdr * line.qty)}</p>
-                {line.qty > 1 && <p className="font-mono text-[10px] text-[var(--text-faint)] mt-0.5">{fmtIdr(line.product.priceIdr)} ea</p>}
+                <p className="font-mono text-[12.5px] text-[var(--text-primary)]">{fmtIdr(linePrice(line) * line.qty)}</p>
+                {line.priceOverrideIdr != null && <p className="font-mono text-[10px] text-[var(--text-faint)] mt-0.5 line-through">{fmtIdr(line.product.priceIdr * line.qty)}</p>}
+                {line.qty > 1 && <p className="font-mono text-[10px] text-[var(--text-faint)] mt-0.5">{fmtIdr(linePrice(line))} ea</p>}
               </div>
             </div>
           ))

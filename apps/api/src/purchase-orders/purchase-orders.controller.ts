@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, UseGuards,
+  Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -63,6 +63,12 @@ export class PurchaseOrdersController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() body: UpdatePoDto) {
     return this.svc.update(id, body);
+  }
+
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.svc.remove(id);
   }
 
   @Roles(Role.ADMIN, Role.MANAGER)

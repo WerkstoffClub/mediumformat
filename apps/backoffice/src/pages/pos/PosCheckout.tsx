@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fmtIdr, getChannels } from '../../api/ops';
-import { TAX_LABEL } from '../../api/pos';
+import { TAX_LABEL, linePrice } from '../../api/pos';
+import { useAuth } from '../../hooks/useAuth';
+import { isAdmin } from '../../lib/roles';
+import { fromWibInput, toWibInput } from '../../lib/wib';
 import { validateVoucher } from '../../api/vouchers';
 import { PaymentPanel, type EdcBank, type ImportedMethod, type PaymentSelection } from './PaymentPanel';
 import { EdcOverlay, SuccessModal, XenditOverlay, summaryFromSale, type EdcResult, type SaleSummary } from './Overlays';
@@ -29,8 +32,11 @@ export function PosCheckout() {
     discount, setDiscount,
     voucherCode, setVoucherCode,
     customer, setCustomer,
+    soldAt, setSoldAt,
     clearCart,
   } = usePosStore();
+  const { user } = useAuth();
+  const admin = isAdmin(user);
 
   const [selection, setSelection] = useState<PaymentSelection | null>(null);
   const [cashTender, setCashTender] = useState('');
@@ -67,7 +73,12 @@ export function PosCheckout() {
     };
     try {
       const recorded = await createPosSale({
-        lines: cart.map(l => ({ releaseId: l.product.id, qty: l.qty })),
+        lines: cart.map(l => ({
+          releaseId: l.product.id,
+          qty: l.qty,
+          ...(admin && l.priceOverrideIdr != null ? { unitPriceIdr: l.priceOverrideIdr } : {}),
+        })),
+        soldAt: admin && soldAt ? fromWibInput(soldAt) ?? undefined : undefined,
         voucherCode: voucherCode ?? undefined,
         discount: !voucherCode && discount && discount.value > 0 ? discount : undefined,
         customer: customerInput.name || customerInput.phone || customerInput.email ? customerInput : undefined,
@@ -93,6 +104,10 @@ export function PosCheckout() {
         setEdcOverlay({ bank: selection.bank });
         break;
       case 'xendit':
+        if (admin && soldAt) {
+          setChargeError('A back-dated sale cannot be charged through Xendit — record it as cash, EDC or an imported method.');
+          break;
+        }
         void recordSale({ method: 'XENDIT', channel: XENDIT_CHANNEL[selection.method], ewallet: selection.ewallet });
         break;
       case 'cash':
@@ -167,7 +182,8 @@ export function PosCheckout() {
       <div className="flex-1 min-h-0 grid grid-cols-[minmax(360px,38%)_1fr] gap-3 max-lg:grid-cols-[minmax(320px,42%)_1fr] max-md:grid-cols-1 max-md:h-auto">
         {/* Left — order summary + customer + discount editor */}
         <div className="min-h-0 flex flex-col gap-3 max-md:min-h-0 max-md:h-auto overflow-y-auto max-md:overflow-visible pr-1 max-md:pr-0">
-          <OrderSummaryPanel />
+          <OrderSummaryPanel admin={admin} />
+          {admin && <BackdatePanel soldAt={soldAt} onChange={setSoldAt} />}
           <CustomerPanel customer={customer} onChange={setCustomer} />
           <DiscountVoucherPanel
             discount={discount}
@@ -229,8 +245,10 @@ export function PosCheckout() {
 /* ────────────────────────────────────────────────────────────
  * Order summary — read-only list of cart lines with subtotals.
  * ────────────────────────────────────────────────────────── */
-function OrderSummaryPanel() {
-  const { cart, subtotalIdr, discountIdr, taxIdr, totalIdr } = usePosStore();
+function OrderSummaryPanel({ admin }: { admin: boolean }) {
+  const { cart, subtotalIdr, discountIdr, taxIdr, totalIdr, setLinePrice } = usePosStore();
+  const [pricing, setPricing] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
 
   return (
     <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
@@ -258,8 +276,49 @@ function OrderSummaryPanel() {
             <div className="text-right flex-shrink-0">
               <p className="font-mono text-[11px] text-[var(--text-muted)]">× {line.qty}</p>
               <p className="font-mono text-[12.5px] text-[var(--text-primary)] mt-0.5">
-                {fmtIdr(line.product.priceIdr * line.qty)}
+                {fmtIdr(linePrice(line) * line.qty)}
               </p>
+              {line.priceOverrideIdr != null && (
+                <p className="font-mono text-[10px] text-[var(--text-faint)] line-through">{fmtIdr(line.product.priceIdr * line.qty)}</p>
+              )}
+              {admin && pricing !== line.product.id && (
+                <button
+                  onClick={() => { setPricing(line.product.id); setDraft(String(linePrice(line))); }}
+                  className="text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2 mt-0.5"
+                >
+                  {line.priceOverrideIdr != null ? 'Custom price' : 'Set price'}
+                </button>
+              )}
+              {admin && pricing === line.product.id && (
+                <div className="mt-1 flex items-center gap-1 justify-end">
+                  <input
+                    autoFocus
+                    value={draft}
+                    onChange={e => setDraft(e.target.value.replace(/[^0-9]/g, ''))}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') { setLinePrice(line.product.id, draft === '' ? null : Number(draft)); setPricing(null); }
+                      if (e.key === 'Escape') setPricing(null);
+                    }}
+                    inputMode="numeric"
+                    aria-label="Unit price (Rp)"
+                    className="w-24 h-7 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-2 font-mono text-[11.5px] text-right text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  />
+                  <button
+                    onClick={() => { setLinePrice(line.product.id, draft === '' ? null : Number(draft)); setPricing(null); }}
+                    className="h-7 px-2 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold"
+                  >
+                    OK
+                  </button>
+                  {line.priceOverrideIdr != null && (
+                    <button
+                      onClick={() => { setLinePrice(line.product.id, null); setPricing(null); }}
+                      className="h-7 px-2 rounded-md border border-[var(--border)] text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -401,6 +460,47 @@ function CustomerPanel({
             </div>
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────
+ * Admin only: back-date the sale (e.g. keying in a paper receipt).
+ * Jakarta wall time; the server refuses future dates and > 1 year back.
+ * ────────────────────────────────────────────────────────── */
+function BackdatePanel({ soldAt, onChange }: { soldAt: string | null; onChange: (v: string | null) => void }) {
+  const max = toWibInput(new Date().toISOString());
+  return (
+    <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
+      <header className="px-3.5 py-2.5 bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-between">
+        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Sale date</h2>
+        <span className="text-[10.5px] opacity-80">Admin</span>
+      </header>
+      <div className="p-3.5 space-y-2">
+        <div className="flex items-center gap-2">
+          <input
+            type="datetime-local"
+            value={soldAt ?? ''}
+            max={max}
+            onChange={e => onChange(e.target.value || null)}
+            aria-label="Sale date and time (WIB)"
+            className="flex-1 h-10 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 font-mono text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+          />
+          {soldAt && (
+            <button
+              onClick={() => onChange(null)}
+              className="h-10 px-3 rounded-md border border-[var(--border)] text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Now
+            </button>
+          )}
+        </div>
+        <p className="text-[11px] text-[var(--text-muted)]">
+          {soldAt
+            ? 'Back-dated sale (WIB). Charge it as cash, EDC or an imported method — not Xendit.'
+            : 'Leave empty to record the sale now. Set a past date to key in an earlier sale.'}
+        </p>
       </div>
     </section>
   );

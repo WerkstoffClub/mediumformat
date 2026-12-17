@@ -12,13 +12,16 @@ export type PosPaymentInput =
   | { method: 'OTHER'; otherMethodName: string };
 
 export interface CreatePosSaleInput {
-  lines: Array<{ releaseId: string; qty: number }>;
+  /** unitPriceIdr: admin only — sell at this price instead of the shelf price. */
+  lines: Array<{ releaseId: string; qty: number; unitPriceIdr?: number }>;
   discount?: { kind: 'PERCENT' | 'FIXED_IDR'; value: number };
   voucherCode?: string;
   customer?: { name?: string; phone?: string; email?: string };
   payment: PosPaymentInput;
   /** Where the sale happens; omitted = each item's home store. */
   locationId?: string;
+  /** Admin only: ISO date-time to book the sale on an earlier date. */
+  soldAt?: string;
 }
 
 export interface PosSaleLine { id: string; releaseId: string; artist: string; title: string; format: string; unitPriceIdr: number; qty: number }
@@ -65,6 +68,18 @@ export async function createPosSale(input: CreatePosSaleInput): Promise<PosSale>
 
 export async function getPosSale(id: string): Promise<PosSale> {
   return (await api.get<PosSale>(`/pos/sales/${id}`)).data;
+}
+
+export interface PosSaleEdit {
+  customer?: { name?: string; phone?: string; email?: string };
+  soldAt?: string;
+  lines?: Array<{ id: string; unitPriceIdr: number }>;
+  discountIdr?: number;
+}
+
+/** Admin: correct a recorded sale (customer, date, unit prices, discount). */
+export async function updatePosSale(id: string, input: PosSaleEdit): Promise<PosSale> {
+  return (await api.patch<PosSale>(`/pos/sales/${id}`, input)).data;
 }
 
 export async function voidPosSale(id: string): Promise<PosSale> {

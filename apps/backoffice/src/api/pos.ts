@@ -21,7 +21,12 @@ export type PosCategory = 'vinyl' | 'cd' | 'cassette' | 'merch';
 export interface CartLine {
   product: PosProduct;
   qty: number;
+  /** Admin-only custom unit price for this sale; the shelf price otherwise. */
+  priceOverrideIdr?: number;
 }
+
+/** Unit price the line is charged at: the admin override, else the shelf price. */
+export const linePrice = (l: CartLine): number => l.priceOverrideIdr ?? l.product.priceIdr;
 
 /**
  * Tax added at the register. 0: mediumformat.info runs under KLN, a non-PKP company,

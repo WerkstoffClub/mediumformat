@@ -1,14 +1,14 @@
 import {
-  Body, Controller, Get, Headers, HttpCode, NotImplementedException, Param, Post, Query,
+  Body, Controller, Get, Headers, HttpCode, NotImplementedException, Param, Patch, Post, Query,
   UnauthorizedException, UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { STAFF_ROLES } from '@mf/shared';
+import { Role, STAFF_ROLES } from '@mf/shared';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { ConsignmentReportDto, CreatePosSaleDto, PosSaleFilterDto } from './dto/create-pos-sale.dto';
+import { ConsignmentReportDto, CreatePosSaleDto, PosSaleFilterDto, UpdatePosSaleDto } from './dto/create-pos-sale.dto';
 import { WebOrdersService } from '../web-orders/web-orders.service';
 import { PosSalesService } from './pos-sales.service';
 import { XenditClient, callbackTokenValid, parseInvoiceEvent } from './xendit.client';
@@ -23,14 +23,14 @@ export class PosSalesController {
   @Roles(...STAFF_ROLES)
   @Post()
   create(@Body() body: CreatePosSaleDto, @CurrentUser() user: AuthUser) {
-    return this.svc.create(body, user?.id ?? null);
+    return this.svc.create(body, user?.id ?? null, { actorRole: user?.role });
   }
 
   /** Record items a consignment shop / event sold (no till there). */
   @Roles(...STAFF_ROLES)
   @Post('report')
   report(@Body() body: ConsignmentReportDto, @CurrentUser() user: AuthUser) {
-    return this.svc.consignmentReport(body, user?.id ?? null);
+    return this.svc.consignmentReport(body, user?.id ?? null, user?.role);
   }
 
   @Roles(...STAFF_ROLES)
@@ -44,6 +44,13 @@ export class PosSalesController {
   @Get(':id')
   get(@Param('id') id: string) {
     return this.svc.findOne(id);
+  }
+
+  /** Admin: correct customer, date, prices or discount of a recorded sale. */
+  @Roles(Role.ADMIN)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: UpdatePosSaleDto) {
+    return this.svc.update(id, body);
   }
 
   @Roles(...STAFF_ROLES)

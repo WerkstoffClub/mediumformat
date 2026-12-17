@@ -59,6 +59,10 @@ export const updatePo = (id: string, body: Partial<PurchaseOrder>) =>
 export const receivePo = (id: string, lines: Array<{ id: string; qtyReceived: number; expectedReceived: number }>) =>
   api.post<PurchaseOrder>(`/purchase-orders/${id}/receive`, { lines }).then(r => r.data);
 
+/** Delete a PO that never received goods. */
+export const deletePo = (id: string) =>
+  api.delete<{ deleted: boolean }>(`/purchase-orders/${id}`).then(r => r.data);
+
 export const cancelPo = (id: string) =>
   api.post<PurchaseOrder>(`/purchase-orders/${id}/cancel`).then(r => r.data);
 

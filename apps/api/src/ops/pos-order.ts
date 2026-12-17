@@ -24,6 +24,9 @@ export function shapePosOrder(s: Sale, releases: ReleaseRef[]) {
     phone: s.customerPhone,
     tag: null,
     channel: 'POS',
+    /** Raw register status and whether money went through Xendit (void/edit rules). */
+    posStatus: s.status,
+    paidOnline: s.payments.some(p => p.method === 'XENDIT'),
     status: paid ? 'completed' : s.status === 'PENDING' ? 'pending' : 'cancelled',
     date,
     created: s.createdAt,

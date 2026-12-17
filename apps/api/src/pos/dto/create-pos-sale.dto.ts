@@ -7,6 +7,8 @@ import {
 export class PosSaleLineDto {
   @IsString() @MinLength(1) @MaxLength(64) releaseId!: string;
   @IsInt() @Min(1) @Max(99) qty!: number;
+  /** Admin only: sell at this unit price instead of the shelf price. */
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000_000) unitPriceIdr?: number;
 }
 
 export class PosDiscountDto {
@@ -54,6 +56,30 @@ export class CreatePosSaleDto {
 
   /** Where the sale happens (a Location id). Omitted: each item's home location. */
   @IsOptional() @IsString() @MaxLength(64) locationId?: string;
+
+  /** Admin only: book the sale on an earlier date (a sale rung up late). */
+  @IsOptional() @IsDateString() soldAt?: string;
+}
+
+/** Like PosCustomerDto, but an empty string clears the field. */
+export class PosCustomerEditDto {
+  @IsOptional() @IsString() @MaxLength(120) name?: string;
+  @IsOptional() @ValidateIf((_, v) => v !== '') @Matches(/^\+?[0-9 ()-]{6,20}$/, { message: 'phone must be a valid phone number' }) phone?: string;
+  @IsOptional() @ValidateIf((_, v) => v !== '') @IsEmail() @MaxLength(160) email?: string;
+}
+
+export class UpdatePosSaleLineDto {
+  @IsString() @MinLength(1) @MaxLength(64) id!: string;
+  @IsInt() @Min(0) @Max(1_000_000_000) unitPriceIdr!: number;
+}
+
+/** Admin: correct a recorded sale — customer, sale date, unit prices, discount. Quantities stay (they moved stock). */
+export class UpdatePosSaleDto {
+  @IsOptional() @ValidateNested() @Type(() => PosCustomerEditDto) customer?: PosCustomerEditDto;
+  @IsOptional() @IsDateString() soldAt?: string;
+  @IsOptional() @ArrayMaxSize(60) @ValidateNested({ each: true }) @Type(() => UpdatePosSaleLineDto) lines?: UpdatePosSaleLineDto[];
+  /** Order discount in rupiah (replaces the manual discount; a voucher's amount can be corrected too). */
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000_000) discountIdr?: number;
 }
 
 export class ConsignmentReportDto {

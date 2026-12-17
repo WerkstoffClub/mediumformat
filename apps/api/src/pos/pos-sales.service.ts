@@ -1,5 +1,5 @@
 import {
-  BadGatewayException, BadRequestException, ConflictException, Injectable, Logger,
+  BadGatewayException, BadRequestException, ConflictException, ForbiddenException, Injectable, Logger,
   NotFoundException, NotImplementedException,
 } from '@nestjs/common';
 import { Prisma, PosSaleStatus } from '@prisma/client';
@@ -7,12 +7,15 @@ import { rememberCustomer } from '../ops/remember-customer';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 import { priceLines } from '../web-orders/web-order.pricing';
-import { ConsignmentReportDto, CreatePosSaleDto, PosSaleFilterDto } from './dto/create-pos-sale.dto';
-import { posSaleNumber, saleTotals } from './pos-sale.pricing';
+import { ConsignmentReportDto, CreatePosSaleDto, PosSaleFilterDto, UpdatePosSaleDto } from './dto/create-pos-sale.dto';
+import { applyPriceOverrides, checkSoldAt, posSaleNumber, saleTotals } from './pos-sale.pricing';
 import { LocationStockService } from '../locations/location-stock.service';
 import { XenditClient, XenditInvoiceEvent } from './xendit.client';
 
 const SALE_INCLUDE = { lines: true, payments: { orderBy: { createdAt: 'asc' } } } satisfies Prisma.PosSaleInclude;
+
+/** Only an admin may sell below/above the shelf price or book a sale on an earlier date. */
+export const POS_OVERRIDE_ROLE = 'ADMIN';
 
 @Injectable()
 export class PosSalesService {
@@ -26,8 +29,18 @@ export class PosSalesService {
    * invoice is paid or expires). Cash, EDC and DealPOS methods are PAID on create;
    * Xendit starts PENDING and is settled by the invoice webhook.
    */
-  async create(dto: CreatePosSaleDto, cashierId: string | null, opts: { noTax?: boolean; soldAt?: Date } = {}) {
+  async create(dto: CreatePosSaleDto, cashierId: string | null, opts: { noTax?: boolean; soldAt?: Date; actorRole?: string } = {}) {
     const p = dto.payment;
+    const priceOverride = dto.lines.some(l => l.unitPriceIdr != null);
+    const soldAt = dto.soldAt ? new Date(dto.soldAt) : opts.soldAt;
+    if ((priceOverride || dto.soldAt) && opts.actorRole !== POS_OVERRIDE_ROLE) {
+      throw new ForbiddenException('Only an admin can change prices or the sale date.');
+    }
+    if (soldAt) {
+      const bad = checkSoldAt(soldAt);
+      if (bad) throw new BadRequestException(bad);
+      if (p.method === 'XENDIT') throw new BadRequestException('A back-dated sale cannot be paid through Xendit. Record how it was paid (cash, EDC or another method).');
+    }
     const locationId = dto.locationId ?? null;
     if (locationId && !(await this.prisma.location.findUnique({ where: { id: locationId } }))) {
       throw new BadRequestException('Unknown sale location.');
@@ -42,8 +55,9 @@ export class PosSalesService {
         where: { id: { in: ids } },
         select: { id: true, artist: true, title: true, format: true, priceIdr: true, costIdr: true, stock: true },
       });
-      const priced = priceLines(dto.lines, releases);
-      if (!priced.ok) throw new ConflictException(priced.error);
+      const shelf = priceLines(dto.lines, releases);
+      if (!shelf.ok) throw new ConflictException(shelf.error);
+      const priced = applyPriceOverrides(shelf.lines, dto.lines);
 
       let voucherCode: string | null = null;
       let voucherDiscount: number | null = null;
@@ -76,12 +90,13 @@ export class PosSalesService {
       }
 
       await rememberCustomer(tx, { ...dto.customer, channel: 'POS' });
-      const now = opts.soldAt ?? new Date();
+      const now = soldAt ?? new Date();
       const paidNow = p.method !== 'XENDIT';
       const number = posSaleNumber(now);
       return tx.posSale.create({
         data: {
           number,
+          ...(soldAt ? { createdAt: soldAt } : {}),
           status: paidNow ? 'PAID' : 'PENDING',
           cashierId,
           locationId,
@@ -176,7 +191,7 @@ export class PosSalesService {
    * sale at that location, at retail price, without PPN on top. Stock comes off
    * that location.
    */
-  async consignmentReport(dto: ConsignmentReportDto, cashierId: string | null) {
+  async consignmentReport(dto: ConsignmentReportDto, cashierId: string | null, actorRole?: string) {
     const loc = await this.prisma.location.findUnique({ where: { id: dto.locationId } });
     if (!loc) throw new NotFoundException('Location not found');
     const soldAt = dto.soldAt ? new Date(dto.soldAt) : undefined;
@@ -185,7 +200,84 @@ export class PosSalesService {
       lines: dto.lines,
       locationId: loc.id,
       payment: { method: 'OTHER', otherMethodName: `Sales report · ${loc.name}` },
-    } as CreatePosSaleDto, cashierId, { noTax: true, soldAt });
+    } as CreatePosSaleDto, cashierId, { noTax: true, soldAt, actorRole });
+  }
+
+  /**
+   * Admin: correct a recorded sale. Customer details, the sale date, unit prices
+   * and the order discount; quantities stay as rung up (they moved stock). The
+   * totals are worked out again and the payment follows them, so a sale paid
+   * through Xendit keeps its amounts (the money is fixed there).
+   */
+  async update(id: string, dto: UpdatePosSaleDto) {
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "PosSale" WHERE id = ${id} FOR UPDATE`;
+      const sale = await tx.posSale.findUnique({ where: { id }, include: SALE_INCLUDE });
+      if (!sale) throw new NotFoundException('Sale not found');
+      if (sale.status === 'VOIDED' || sale.status === 'EXPIRED') throw new BadRequestException('A voided sale cannot be edited.');
+
+      const data: Prisma.PosSaleUpdateInput = {};
+      if (dto.customer) {
+        const c = dto.customer;
+        if (c.name !== undefined) data.customerName = c.name.trim() || null;
+        if (c.phone !== undefined) data.customerPhone = c.phone.trim() || null;
+        if (c.email !== undefined) data.customerEmail = c.email.trim().toLowerCase() || null;
+        if (c.name?.trim()) await rememberCustomer(tx, { name: c.name, phone: c.phone, email: c.email, channel: 'POS' });
+      }
+      if (dto.soldAt) {
+        const at = new Date(dto.soldAt);
+        const bad = checkSoldAt(at);
+        if (bad) throw new BadRequestException(bad);
+        data.createdAt = at;
+        if (sale.paidAt) data.paidAt = at;
+        await tx.posPayment.updateMany({ where: { saleId: id, status: 'PAID' }, data: { paidAt: at } });
+      }
+
+      const money = (dto.lines?.length ?? 0) > 0 || dto.discountIdr !== undefined;
+      if (money) {
+        if (sale.payments.some(p => p.method === 'XENDIT')) {
+          throw new BadRequestException('This sale was paid through Xendit: its amounts cannot change. Void it and ring it up again.');
+        }
+        const price = new Map((dto.lines ?? []).map(l => [l.id, l.unitPriceIdr]));
+        for (const lineId of price.keys()) {
+          if (!sale.lines.some(l => l.id === lineId)) throw new BadRequestException('A line does not belong to this sale.');
+        }
+        for (const l of sale.lines) {
+          const next = price.get(l.id);
+          if (next !== undefined && next !== l.unitPriceIdr) {
+            await tx.posSaleLine.update({ where: { id: l.id }, data: { unitPriceIdr: next } });
+          }
+        }
+        const subtotalIdr = sale.lines.reduce((s, l) => s + (price.get(l.id) ?? l.unitPriceIdr) * l.qty, 0);
+        const discount = dto.discountIdr !== undefined
+          ? { kind: 'FIXED_IDR' as const, value: dto.discountIdr }
+          : sale.voucherCode
+            ? null
+            : sale.discountKind ? { kind: sale.discountKind, value: sale.discountValue ?? 0 } : null;
+        const voucherIdr = dto.discountIdr === undefined && sale.voucherCode ? sale.discountIdr : null;
+        const totals = saleTotals(subtotalIdr, discount, voucherIdr);
+        Object.assign(data, totals);
+        if (dto.discountIdr !== undefined) {
+          data.discountKind = dto.discountIdr > 0 ? 'FIXED_IDR' : null;
+          data.discountValue = dto.discountIdr > 0 ? dto.discountIdr : null;
+        }
+        // One payment carries the whole sale; keep it equal to the new total.
+        const paid = sale.payments.filter(p => p.status === 'PAID' || p.status === 'PENDING');
+        if (paid.length === 1) {
+          const p = paid[0];
+          await tx.posPayment.update({
+            where: { id: p.id },
+            data: {
+              amountIdr: totals.totalIdr,
+              ...(p.method === 'CASH' && p.tenderedIdr != null
+                ? { tenderedIdr: Math.max(p.tenderedIdr, totals.totalIdr), changeIdr: Math.max(p.tenderedIdr, totals.totalIdr) - totals.totalIdr }
+                : {}),
+            },
+          });
+        }
+      }
+      return tx.posSale.update({ where: { id }, data, include: SALE_INCLUDE });
+    });
   }
 
   /** Staff: cancel a sale and return its stock. A Xendit payment already received must be refunded in Xendit first. */

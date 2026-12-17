@@ -83,23 +83,32 @@ function LineRow({
   onChange: (patch: Partial<PoLine>) => void;
   onRemove: () => void;
 }) {
+  // Goods already arrived on this line: it stays linked to its release, keeps at least what arrived, and cannot go.
+  const received = (line.qtyReceived ?? 0) > 0;
   return (
     <tr className="border-t border-[var(--border-sub)] align-top">
       <td className="px-3 py-2">
-        <ReleaseAutocomplete
-          description={line.description}
-          releaseId={line.releaseId ?? null}
-          onPick={patch => onChange(patch)}
-          onFreeText={desc => onChange({ description: desc, releaseId: null })}
-        />
+        {received ? (
+          <>
+            <span className="block text-[12px] text-[var(--text-primary)] truncate py-1" title={line.description}>{line.description}</span>
+            <span className="block text-[10px] text-[var(--text-faint)] font-mono">{line.qtyReceived} received · release fixed</span>
+          </>
+        ) : (
+          <ReleaseAutocomplete
+            description={line.description}
+            releaseId={line.releaseId ?? null}
+            onPick={patch => onChange(patch)}
+            onFreeText={desc => onChange({ description: desc, releaseId: null })}
+          />
+        )}
       </td>
       <td className="px-2 py-2">
         <input
           type="number"
           inputMode="numeric"
-          min={0}
+          min={line.qtyReceived || 0}
           value={line.qtyOrdered}
-          onChange={e => onChange({ qtyOrdered: Number(e.target.value) })}
+          onChange={e => onChange({ qtyOrdered: Math.max(line.qtyReceived || 0, Number(e.target.value)) })}
           className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-[12px] outline-none focus:border-[var(--text-muted)]"
         />
       </td>
@@ -120,6 +129,8 @@ function LineRow({
         <button
           type="button"
           onClick={onRemove}
+          disabled={received}
+          title={received ? 'Goods arrived on this line; it cannot be removed.' : undefined}
           aria-label="Remove line"
           className="w-6 h-6 rounded-[5px] text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-overlay)] transition-colors"
         >
