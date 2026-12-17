@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  exportSubscribersCsvUrl, getSubscriberSummary, listSubscribers,
-  type Subscriber, type SubscriberSummary,
+  exportSubscribersCsvUrl, getChannelStatus, getSubscriberSummary, listSubscribers, syncCustomers,
+  type ChannelStatus, type Subscriber, type SubscriberSummary,
 } from '../../api/newsletter';
 import { PageHeader, Stat, Widget } from '../../components/ui/Page';
 import { CampaignsPanel } from './CampaignsPanel';
-import { SubscribersPanel, Avatar } from './SubscribersPanel';
+import { SubscribersPanel, Avatar, contactLabel, fmtPhone } from './SubscribersPanel';
 import { CampaignDrawer } from './CampaignDrawer';
 import { SubscriberDrawer } from './SubscriberDrawer';
 import { SOURCE_LABEL } from './shared';
 
 const RECENT_COUNT = 6;
 const TOAST_MS = 4000;
-const NO_PROVIDER = 'needs email provider';
+const WA_PROVIDER: Record<string, string> = { cloud: 'Cloud API', waha: 'WAHA', evolution: 'Evolution' };
 
 const fmtN = (n: number) => n.toLocaleString('id-ID');
 const fmtSigned = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtN(Math.abs(n))}`;
@@ -21,8 +21,8 @@ const UpArrow = () => (
   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden><path d="M18 15l-6-6-6 6" /></svg>
 );
 
-/** Newsletter dashboard — KPI strip, campaigns, audience. Sending (and open/click
- *  tracking) activates once Resend or Mailchimp is connected. */
+/** Newsletter dashboard — KPI strip, campaigns, audience. Campaigns go out by email (SMTP)
+ *  or WhatsApp (Cloud API / WAHA / Evolution API), whichever the server has configured. */
 export function Newsletter() {
   const [reloadKey, setReloadKey] = useState(0);
   const [summary, setSummary] = useState<SubscriberSummary | null>(null);
@@ -30,6 +30,8 @@ export function Newsletter() {
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [campaignSel, setCampaignSel] = useState<string | 'new' | null>(null);
   const [subscriberSel, setSubscriberSel] = useState<Subscriber | 'new' | null>(null);
+  const [channels, setChannels] = useState<ChannelStatus | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
   const showToast = useCallback((kind: 'ok' | 'err', text: string) => {
     setToast({ kind, text });
@@ -42,13 +44,38 @@ export function Newsletter() {
     listSubscribers({ limit: RECENT_COUNT }).then(r => setRecent(r.items)).catch(() => setRecent([]));
   }, [reloadKey]);
 
+  useEffect(() => { getChannelStatus().then(setChannels).catch(() => setChannels(null)); }, []);
+
+  const onSync = async () => {
+    if (!confirm('Add customers from the back-office and DealPOS to the email list?\n\nExisting subscribers are merged, never duplicated. Nobody who unsubscribed is re-added.')) return;
+    const waOptIn = confirm('Also opt their phone numbers in to WhatsApp broadcasts?\n\nOnly choose OK if these customers agreed to WhatsApp marketing.');
+    setSyncing(true);
+    try {
+      const r = await syncCustomers({ emailOptIn: true, waOptIn });
+      showToast('ok', `Customers synced: ${fmtN(r.added)} added, ${fmtN(r.updated)} updated, ${fmtN(r.skipped)} skipped.`);
+      refresh();
+    } catch {
+      showToast('err', 'Customer sync failed.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
         title="Newsletter"
-        sub="Campaigns, audience & performance — Medium Format list"
+        sub="Email + WhatsApp campaigns to the Medium Format list"
         actions={
           <div className="flex items-center gap-2">
+            <button
+              onClick={onSync}
+              disabled={syncing}
+              title="Add back-office + DealPOS customers to the list"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-50"
+            >
+              {syncing ? 'Syncing…' : 'Sync customers'}
+            </button>
             <a
               href={exportSubscribersCsvUrl()}
               download
@@ -81,7 +108,7 @@ export function Newsletter() {
         </div>
       )}
 
-      <KpiStrip summary={summary} />
+      <KpiStrip summary={summary} channels={channels} />
 
       <div className="grid grid-cols-[2fr_1fr] gap-3.5 items-start mb-3.5 max-lg:grid-cols-1">
         <CampaignsPanel reloadKey={reloadKey} onOpen={setCampaignSel} onChanged={refresh} onToast={showToast} />
@@ -98,7 +125,7 @@ export function Newsletter() {
           key={campaignSel}
           campaignId={campaignSel === 'new' ? null : campaignSel}
           onClose={() => setCampaignSel(null)}
-          onSaved={() => { refresh(); setCampaignSel(null); }}
+          onSaved={refresh}
           onToast={showToast}
         />
       )}
@@ -115,15 +142,25 @@ export function Newsletter() {
   );
 }
 
-function KpiStrip({ summary: s }: { summary: SubscriberSummary | null }) {
+function KpiStrip({ summary: s, channels }: { summary: SubscriberSummary | null; channels: ChannelStatus | null }) {
+  const conn = (ok: boolean | undefined, via: string) => (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: ok ? 'var(--success)' : 'var(--warning)' }} />
+      <span className={ok ? 'text-[var(--text-secondary)]' : 'text-[var(--text-faint)]'}>{ok ? `via ${via}` : 'not connected'}</span>
+    </span>
+  );
   const muted = 'text-[var(--text-faint)]';
   return (
     <div className="grid grid-cols-4 gap-3 mb-3.5 max-lg:grid-cols-2 max-sm:grid-cols-1">
       <Stat label="Subscribers" value={s ? fmtN(s.active) : '—'}>
         {s && <><span className="inline-flex items-center gap-1 text-[var(--success)]"><UpArrow /><span className="font-mono">{fmtN(s.newThisMonth)}</span></span><span className={muted}>this month</span></>}
       </Stat>
-      <Stat label="Open rate" value="—"><span className={muted}>{NO_PROVIDER}</span></Stat>
-      <Stat label="Click rate" value="—"><span className={muted}>{NO_PROVIDER}</span></Stat>
+      <Stat label="Email reach" value={s ? fmtN(s.emailReach) : '—'}>
+        {channels && conn(channels.email.configured, 'SMTP')}
+      </Stat>
+      <Stat label="WhatsApp reach" value={s ? fmtN(s.whatsappReach) : '—'}>
+        {channels && conn(channels.whatsapp.configured, WA_PROVIDER[channels.whatsapp.provider ?? ''] ?? 'gateway')}
+      </Stat>
       <Stat label="Growth · 30d" value={s?.growth30dPct != null ? `${s.growth30dPct >= 0 ? '+' : '−'}${Math.abs(s.growth30dPct).toFixed(1)}%` : '—'}>
         {s && (
           <>
@@ -150,8 +187,8 @@ function RecentSubscribers({ rows, newThisMonth, onOpen }: {
         >
           <Avatar s={s} />
           <span className="flex-1 min-w-0">
-            <span className="block text-[13px] text-[var(--text-primary)] truncate">{s.name ?? s.email}</span>
-            <span className="block text-[11px] text-[var(--text-muted)] truncate">{s.email}</span>
+            <span className="block text-[13px] text-[var(--text-primary)] truncate">{contactLabel(s)}</span>
+            <span className="block text-[11px] text-[var(--text-muted)] truncate">{s.email ?? fmtPhone(s.phone)}</span>
           </span>
           <span className="text-[11px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">{SOURCE_LABEL[s.source]}</span>
         </button>

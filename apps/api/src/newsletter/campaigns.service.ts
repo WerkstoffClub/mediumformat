@@ -93,12 +93,16 @@ export class CampaignsService {
     const ch = this.sender.channels();
     if (c.channel === 'EMAIL' && !ch.email.configured) throw new BadRequestException('Email sending is not set up (SMTP_HOST).');
     if (c.channel === 'WHATSAPP' && !ch.whatsapp.configured) throw new BadRequestException('WhatsApp sending is not set up (WHATSAPP_PROVIDER).');
-    const updated = await this.prisma.newsletterCampaign.update({
-      where: { id },
-      data: { status: 'SCHEDULED', scheduledAt: new Date() },
+    // Straight to SENDING (the sender resumes SENDING campaigns), guarded so a double
+    // click or a concurrent schedule can't start it twice.
+    const now = new Date();
+    const { count } = await this.prisma.newsletterCampaign.updateMany({
+      where: { id, status: { in: ['DRAFT', 'SCHEDULED'] } },
+      data: { status: 'SENDING', scheduledAt: now, startedAt: now },
     });
+    if (!count) throw new ConflictException('This campaign is already sending or sent.');
     void this.sender.tick();
-    return updated;
+    return this.findOne(id);
   }
 
   /** Stop a scheduled (back to draft) or sending (cancelled) campaign. */
