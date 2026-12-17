@@ -128,6 +128,26 @@ Cert issuance shows up in Traefik's logs (`docker logs traefik`), not Caddy's.
 
 ---
 
+## Product page meta tags (`/releases/<slug>`)
+
+Caddy sends `GET`/`HEAD /releases/<slug>` to the API (`/api/v1/public/release-page/<slug>`), which returns the
+storefront `index.html` with that release's `og:`/`product:` tags, so Meta and link previews see the product.
+If the API answers 5xx or is down, Caddy serves the plain SPA `index.html` with a 200. The route sets no
+`noindex` (the raw `/api/v1/public/release-page/` URL does).
+
+Compose mounts `/opt/mediumformat/site` into the `api` container as `/srv:ro` (the directory, not the file), so
+the API reads the same `index.html` Caddy serves. Optional `api.env` settings:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PUBLIC_SITE_ORIGIN` | `https://mediumformat.info` | Origin used in `og:url`, canonical and image URLs. |
+| `STOREFRONT_INDEX_PATH` | `/srv/index.html` | Where the API finds the built storefront `index.html`. |
+
+After this change ships: `docker compose up -d api` (new mount) and `docker restart mediumformat-web` (new routes).
+Check: `curl -s https://mediumformat.info/releases/<slug> | grep og:title`.
+
+---
+
 ## Updating the site later
 
 ```bash

@@ -5,6 +5,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '@mf/shared';
 import { SocialService } from './social.service';
 import { UpdateSocialSettingsDto } from './dto/update-social-settings.dto';
+import { SetMetaListingDto } from './dto/set-meta-listing.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN, Role.MANAGER)
@@ -25,5 +26,10 @@ export class SocialController {
   @Get('listings')
   listings() {
     return this.social.listings();
+  }
+
+  @Patch('listings/meta')
+  setMeta(@Body() dto: SetMetaListingDto) {
+    return this.social.setMeta(dto.releaseIds, dto.on);
   }
 }

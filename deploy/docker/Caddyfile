@@ -8,6 +8,8 @@
 #
 # Routing (2026-07 layout):
 #     /api/*         → NestJS API
+#     /releases/<slug> → API renders index.html with product meta tags (Meta/crawler
+#                      previews); any API failure falls back to the plain SPA
 #     /backoffice/*  → redirect to office. (old address)
 #     /prototype/*   → static design prototype (under /srv/prototype/)
 #     /*             → storefront SPA (dist at /srv/, with SPA fallback)
@@ -102,6 +104,34 @@
 		reverse_proxy api:3001
 	}
 
+	# ── Product pages: the API returns the storefront index.html with this release's
+	# og:/product: meta tags. Slug class must match RELEASE_SLUG_RE in
+	# apps/api/src/storefront/release-page.controller.ts. Anything else under
+	# /releases/ (or any other verb) falls through to the plain SPA below.
+	@release {
+		method GET HEAD
+		path_regexp rel ^/releases/([a-z0-9-]+)/?$
+	}
+	handle @release {
+		rewrite * /api/v1/public/release-page/{re.rel.1}
+		reverse_proxy api:3001 {
+			# A hung API (accepts, never answers) becomes a 504 after 5s, which handle_errors below turns into the SPA.
+			transport http {
+				response_header_timeout 5s
+			}
+			# The raw API URL keeps noindex; the public product URL must stay indexable.
+			header_down -X-Robots-Tag
+			# API answered 5xx: serve the plain SPA instead of an error page.
+			@bad status 5xx
+			handle_response @bad {
+				header Cache-Control "no-cache"
+				root * /srv
+				rewrite * /index.html
+				file_server
+			}
+		}
+	}
+
 	# ── Old back-office address: /backoffice/orders?tab=x → office./orders?tab=x ──
 	# Assets stay, so tabs opened before the move keep working until reloaded.
 	handle /backoffice/assets/* {
@@ -140,13 +170,31 @@
 	}
 
 	handle_errors {
-		# Never let a CDN or browser keep an error: without this, a 404 for a
-		# not-yet-uploaded .svg/.png inherits the week-long asset cache header
-		# below and Cloudflare serves that 404 long after the file exists.
-		header Cache-Control "no-store"
-		rewrite * /404.html
-		root * /srv/prototype
-		file_server
+		# API container down (dial failure → 502): a product page still gets the SPA.
+		# Upstream failures only (>= 500): 4xx such as /releases/x.png keep the branded 404.
+		# Match the original URI: by now the path is /api/v1/public/release-page/….
+		@releaseErr {
+			expression `{http.request.orig_uri.path}.startsWith("/releases/") && {http.error.status_code} >= 500`
+			not host office.mediumformat.info pos.mediumformat.info peers.mediumformat.info dealers.mediumformat.info
+		}
+		handle @releaseErr {
+			header Cache-Control "no-cache"
+			root * /srv
+			rewrite * /index.html
+			# 200, not the 502: crawlers drop pages that answer with an error status.
+			file_server {
+				status 200
+			}
+		}
+		handle {
+			# Never let a CDN or browser keep an error: without this, a 404 for a
+			# not-yet-uploaded .svg/.png inherits the week-long asset cache header
+			# below and Cloudflare serves that 404 long after the file exists.
+			header Cache-Control "no-store"
+			rewrite * /404.html
+			root * /srv/prototype
+			file_server
+		}
 	}
 
 	# --- Security headers. HSTS is safe here: Cloudflare serves the response over

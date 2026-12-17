@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { NewsletterSource, Prisma, RecordFormat } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { PUBLIC_RELEASE_SELECT } from './public-release';
+import { HEAD_RELEASE_SELECT, HeadRelease } from './release-head';
 import { validateVoucher } from '../vouchers/vouchers.validator';
 
 const KNOWN_SOURCES: readonly NewsletterSource[] = [
@@ -47,11 +49,12 @@ export class StorefrontService {
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
+      select: PUBLIC_RELEASE_SELECT,
     });
   }
 
   async releaseBySlug(slug: string) {
-    const r = await this.prisma.release.findUnique({ where: { slug } });
+    const r = await this.prisma.release.findUnique({ where: { slug }, select: PUBLIC_RELEASE_SELECT });
     if (!r) throw new NotFoundException();
     return r;
   }
@@ -60,6 +63,7 @@ export class StorefrontService {
     return this.prisma.release.findMany({
       where: { preorder: true },
       orderBy: { preorderEta: 'asc' },
+      select: PUBLIC_RELEASE_SELECT,
     });
   }
 
@@ -117,5 +121,9 @@ export class StorefrontService {
     const v = await this.prisma.voucher.findUnique({ where: { code } });
     if (!v) return { valid: false, discountIdr: 0, reason: 'not_found' } as const;
     return validateVoucher(v, body.subtotalIdr);
+  }
+
+  releaseForHead(slug: string): Promise<HeadRelease | null> {
+    return this.prisma.release.findUnique({ where: { slug }, select: HEAD_RELEASE_SELECT });
   }
 }

@@ -1,0 +1,30 @@
+import { Prisma } from '@prisma/client';
+
+/** The only Release columns an unauthenticated response may carry. Mirrors the storefront `Release` type. */
+export const PUBLIC_RELEASE_SELECT = {
+  id: true,
+  slug: true,
+  artist: true,
+  title: true,
+  label: true,
+  catNumber: true,
+  year: true,
+  format: true,
+  genre: true,
+  condition: true,
+  priceIdr: true,
+  stock: true,
+  notes: true,
+  imageUrl: true,
+  gallery: true,
+  tracks: true,
+  featured: true,
+  preorder: true,
+  preorderEta: true,
+  onSale: true,
+  compareAtIdr: true,
+  mediaGrade: true,
+  sleeveGrade: true,
+  seoTitle: true,
+  seoDescription: true,
+} satisfies Prisma.ReleaseSelect;

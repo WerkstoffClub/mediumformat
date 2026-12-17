@@ -1,4 +1,4 @@
-import { Release, SocialSettings } from '@prisma/client';
+import { RecordFormat, Release, SocialSettings } from '@prisma/client';
 
 export interface FeedRow {
   id: string;
@@ -10,6 +10,7 @@ export interface FeedRow {
   link: string;
   image_link: string;
   brand: string;
+  product_type: string;
 }
 
 export interface ListingWarning {
@@ -54,6 +55,21 @@ export function formatPriceIdr(priceIdr: number): string {
   return `Rp ${idr.format(priceIdr)}`;
 }
 
+/** "LP · Genre · Label: … · Cat# … · (year)"; empty string when nothing is known. */
+export function feedDescription(r: Pick<Release, 'format' | 'genre' | 'label' | 'catNumber' | 'year'>): string {
+  return [
+    r.format.replace(/_/g, ' '),
+    r.genre,
+    r.label && `Label: ${r.label}`,
+    r.catNumber && `Cat# ${r.catNumber}`,
+    r.year && `(${r.year})`,
+  ].filter(Boolean).join(' · ');
+}
+
+export function feedCondition(r: Pick<Release, 'condition'>): 'new' | 'used' {
+  return r.condition === 'M' ? 'new' : 'used';
+}
+
 /** Map a Release to a Meta Commerce Catalog feed row. */
 export function releaseToFeedRow(release: Release, settings: SocialSettings): FeedRow {
   const title = releaseDisplayTitle(release);
@@ -64,23 +80,17 @@ export function releaseToFeedRow(release: Release, settings: SocialSettings): Fe
     : settings.waPhone
       ? buildWaLink(settings.waPhone, settings.waTemplate, { artist: release.artist, title: release.title, price })
       : '';
-  const description = [
-    release.format.replace(/_/g, ' '),
-    release.genre,
-    release.label && `Label: ${release.label}`,
-    release.catNumber && `Cat# ${release.catNumber}`,
-    release.year && `(${release.year})`,
-  ].filter(Boolean).join(' · ');
   return {
     id: release.id,
     title,
-    description: description || title,
+    description: feedDescription(release) || releaseDisplayTitle(release),
     availability: release.stock > 0 ? 'in stock' : 'out of stock',
-    condition: release.condition === 'M' ? 'new' : 'used',
+    condition: feedCondition(release),
     price: `${release.priceIdr} IDR`,
     link,
     image_link: release.imageUrl ?? '',
     brand: release.label ?? 'Medium Format',
+    product_type: metaSetFor(release) ?? '',
   };
 }
 
@@ -91,4 +101,68 @@ export function listingWarnings(release: Release, settings: SocialSettings): str
   if (release.stock <= 0) warnings.push('out of stock (listed as unavailable)');
   if (!settings.waPhone && !(settings.storefrontUrlBase && release.slug)) warnings.push('no WhatsApp number or storefront URL — link is empty');
   return warnings;
+}
+
+export const DEFAULT_CHANNELS = ['website', 'pos'] as const;
+
+export function channelsOf(release: Pick<Release, 'channelListings'>): string[] {
+  const v = release.channelListings;
+  return Array.isArray(v) ? (v as string[]) : [...DEFAULT_CHANNELS];
+}
+
+export type MetaSet =
+  | 'Vinyl' | 'Vinyl (Local)' | 'CD' | 'CD (Local)' | 'Cassette' | 'Cassette (Local)'
+  | 'CD Players' | 'Cassette Players' | 'Turntables' | 'Accessories';
+
+// DealPOS category leaf (stored in Release.genre by the sync), lowercased → Meta product set.
+const SET_BY_GENRE: Record<string, MetaSet> = {
+  'vinyl import': 'Vinyl',
+  'vinyl local': 'Vinyl (Local)',
+  'cd import': 'CD',
+  'cd local': 'CD (Local)',
+  'cassette import': 'Cassette',
+  'cassette local (used)': 'Cassette (Local)',
+  'cassette local (sealed)': 'Cassette (Local)',
+  'cd players': 'CD Players',
+  'cassette players': 'Cassette Players',
+  'turntables': 'Turntables',
+  'cd accessories': 'Accessories',
+  'music gears': 'Accessories',
+  'hardware': 'Accessories',
+  'speakers': 'Accessories',
+};
+
+const BASE_BY_FORMAT: Partial<Record<RecordFormat, 'Vinyl' | 'CD' | 'Cassette'>> = {
+  LP: 'Vinyl', TWO_LP: 'Vinyl', THREE_LP: 'Vinyl', TWELVE_INCH: 'Vinyl', SEVEN_INCH: 'Vinyl',
+  CD: 'CD', TWO_CD: 'CD', CASSETTE: 'Cassette',
+};
+
+/** The Meta product set a release belongs to, or null when it stays out of the feed. */
+export function metaSetFor(r: Pick<Release, 'genre' | 'format' | 'country'>): MetaSet | null {
+  const genre = r.genre?.trim().toLowerCase() ?? '';
+  if (genre === 'merch' || genre === 'ongkir') return null;
+  const base = BASE_BY_FORMAT[r.format];
+  if (genre === 'fam licensing') return base ? `${base} (Local)` : null; // MERCH has no base → stays out
+  if (Object.prototype.hasOwnProperty.call(SET_BY_GENRE, genre)) return SET_BY_GENRE[genre];
+  if (!base) return null;
+  return /^(indonesia|id)$/i.test(r.country?.trim() ?? '') ? `${base} (Local)` : base;
+}
+
+export type IneligibleReason = 'no stock' | 'no photo' | 'no slug' | 'no category';
+
+type EligibilityInput = Pick<Release, 'stock' | 'imageUrl' | 'slug' | 'genre' | 'format' | 'country'>;
+
+// Ordered: first failing check wins. A new reason needs adding to IneligibleReason above too.
+const ELIGIBILITY_CHECKS: Array<[IneligibleReason, (r: EligibilityInput) => boolean]> = [
+  ['no stock', r => r.stock <= 0],
+  ['no photo', r => !r.imageUrl],
+  ['no slug', r => !r.slug],
+  ['no category', r => metaSetFor(r) === null],
+];
+export function metaIneligibleReason(release: EligibilityInput): IneligibleReason | null {
+  return ELIGIBILITY_CHECKS.find(([, failed]) => failed(release))?.[0] ?? null;
+}
+
+export function metaEligible(release: EligibilityInput): boolean {
+  return metaIneligibleReason(release) === null;
 }
