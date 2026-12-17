@@ -95,7 +95,7 @@ function KpiStrip({ summary }: { summary: FinanceSummary | null }) {
         <div key={c.label} className="px-4 py-3.5 min-w-0">
           <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">{c.label}</p>
           <p
-            className={`font-mono font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2 whitespace-nowrap overflow-hidden text-ellipsis ${c.hero ? 'text-kpi' : 'text-h2'}`}
+            className={`font-mono font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-2 whitespace-nowrap overflow-hidden text-ellipsis ${c.hero ? 'text-h2 md:text-kpi' : 'text-h2'}`}
             title={c.value}
           >
             {c.value}

@@ -5,6 +5,8 @@ import { useAuth } from '../hooks/useAuth';
 import { getReleases } from '../api/inventory';
 import { getSummary, getSyncStatus, getTimeseries, type FinanceSummary, type Granularity, type SyncEntityState, type TimeseriesRow } from '../api/finance';
 import { fmtIdr, getOrders, type OrderRow } from '../api/ops';
+import { fmtRpShort } from '../lib/idFormat';
+
 import type { Release } from '@mf/shared';
 
 /* ── period windows ─────────────────────────────────────────────── */
@@ -143,10 +145,10 @@ export default function Dashboard() {
   const aov = series.map(r => (r.orders > 0 ? r.revenue / r.orders : 0));
 
   const kpis = summary && [
-    { label: 'Gross revenue', value: fmtIdr(summary.revenue), cur: summary.revenue, prev: prevSummary?.revenue ?? 0, spark: series.map(r => r.revenue), fmt: fmtIdr },
-    { label: 'Orders', value: String(summary.orders), cur: summary.orders, prev: prevSummary?.orders ?? 0, spark: series.map(r => r.orders), fmt: (v: number) => String(Math.round(v)) },
-    { label: 'Avg ticket', value: fmtIdr(summary.avgOrderValue), cur: summary.avgOrderValue, prev: prevSummary?.avgOrderValue ?? 0, spark: aov, fmt: fmtIdr },
-    { label: 'Gross margin', value: summary.grossMarginPct != null ? `${summary.grossMarginPct.toFixed(1)}%` : '—', cur: summary.grossMarginPct ?? 0, prev: prevSummary?.grossMarginPct ?? 0, spark: series.map(r => Math.max(r.margin, 0)), fmt: (v: number) => `${v.toFixed(1)}%` },
+    { label: 'Gross revenue', value: fmtIdr(summary.revenue), short: fmtRpShort(summary.revenue), cur: summary.revenue, prev: prevSummary?.revenue ?? 0, spark: series.map(r => r.revenue), fmt: fmtIdr },
+    { label: 'Orders', value: String(summary.orders), short: undefined as string | undefined, cur: summary.orders, prev: prevSummary?.orders ?? 0, spark: series.map(r => r.orders), fmt: (v: number) => String(Math.round(v)) },
+    { label: 'Avg ticket', value: fmtIdr(summary.avgOrderValue), short: fmtRpShort(summary.avgOrderValue), cur: summary.avgOrderValue, prev: prevSummary?.avgOrderValue ?? 0, spark: aov, fmt: fmtIdr },
+    { label: 'Gross margin', value: summary.grossMarginPct != null ? `${summary.grossMarginPct.toFixed(1)}%` : '—', short: undefined, cur: summary.grossMarginPct ?? 0, prev: prevSummary?.grossMarginPct ?? 0, spark: series.map(r => Math.max(r.margin, 0)), fmt: (v: number) => `${v.toFixed(1)}%` },
   ];
 
   const tabs = [['Dashboard', '/dashboard'], ['Orders', '/orders'], ['Inventory', '/inventory'], ['Customers', '/customers'], ['Sales', '/sales'], ['Channels', '/channels']] as const;
@@ -202,7 +204,13 @@ export default function Dashboard() {
           <div key={kpi?.label ?? i} className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-[18px] py-4 min-w-0">
             <p className="text-micro font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">{kpi?.label ?? '…'}</p>
             <p className="text-kpi font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none [font-variant-numeric:tabular-nums] whitespace-nowrap overflow-hidden text-ellipsis" title={kpi?.value}>
-              {kpi?.value ?? '—'}
+              {kpi?.short ? (
+                <>
+                  {/* Half-width tiles on phones can't fit a full rupiah figure. */}
+                  <span className="md:hidden">{kpi.short}</span>
+                  <span className="max-md:hidden">{kpi.value}</span>
+                </>
+              ) : (kpi?.value ?? '—')}
             </p>
             <div className="flex items-end justify-between gap-2 mt-3.5">
               {kpi ? <Delta current={kpi.cur} previous={kpi.prev} format={kpi.fmt} /> : <span />}
@@ -225,7 +233,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="p-[18px] pb-3.5 flex-1">
-            <div className="flex gap-8 mb-4">
+            <div className="flex flex-wrap gap-x-8 gap-y-3 mb-4">
               {[
                 ['This period', summary ? fmtIdr(summary.revenue) : '—', ''],
                 ['Previous', prevSummary ? fmtIdr(prevSummary.revenue) : '—', ''],
