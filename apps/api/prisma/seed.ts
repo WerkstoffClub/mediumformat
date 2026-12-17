@@ -164,10 +164,58 @@ async function seedNewsCategories() {
   console.log('✓ Seeded/verified 4 news categories (staff-picks, highlights, news, interview) (DRAFT — publish when storefront rendering lands)');
 }
 
+async function seedAboutPage() {
+  // Created once so the nav and footer "About" links resolve. Copy only uses
+  // facts already on the storefront; edit it freely in CMS → Pages.
+  // `update: {}` means a deploy never overwrites edits made in the CMS.
+  const now = new Date();
+  await prisma.categoryPage.upsert({
+    where: { slug: 'about' },
+    update: {},
+    create: {
+      slug: 'about',
+      title: 'About',
+      kind: 'CONTENT_PAGE',
+      template: 'TEXT_HERO',
+      kicker: 'ABOUT US',
+      headline: 'An independent record shop in Jakarta.',
+      salesCopy:
+        'Curating the finest in vinyl, CD, and music culture since 2019.',
+      body: [
+        '## The shop',
+        '',
+        'Medium Format is an independent record shop in South Jakarta. We stock new pressings and reissues across vinyl, CD, and cassette, alongside a small run of merch.',
+        '',
+        '## Visit',
+        '',
+        'Jl. Prof. Joko Sutono SH No.21, Petogogan, Kebayoran Baru, Jakarta Selatan 12160.',
+        '',
+        '## Ordering online',
+        '',
+        'Place an order here and we send payment details (bank transfer or QRIS) to your WhatsApp and email. Your records are held for you while we wait for payment.',
+        '',
+        '## Stay in touch',
+        '',
+        '- New arrivals and restocks: sign up to the newsletter at the bottom of any page.',
+        '- Day-to-day from the counter: [@mediumformat on Instagram](https://instagram.com/mediumformat).',
+      ].join('\n'),
+      ctaLabel: 'Browse the shop',
+      ctaHref: '/catalog?sort=new',
+      seoTitle: 'About — Medium Format',
+      seoDescription:
+        'Medium Format is an independent record shop in Jakarta, curating vinyl, CD, and music culture since 2019.',
+      status: 'PUBLISHED',
+      publishedAt: now,
+    },
+  });
+  console.log('✓ Seeded/verified About page (/pages/about)');
+}
+
 async function main() {
   await seedAdmin();
   await seedCategoryPages();
   await seedNewsCategories();
+  await seedAboutPage();
 }
 
 main()
