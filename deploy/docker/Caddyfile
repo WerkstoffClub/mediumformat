@@ -120,6 +120,7 @@
 			# API answered 5xx: serve the plain SPA instead of an error page.
 			@bad status 5xx
 			handle_response @bad {
+				header Cache-Control "no-cache"
 				root * /srv
 				rewrite * /index.html
 				file_server
@@ -166,9 +167,10 @@
 
 	handle_errors {
 		# API container down (dial failure → 502): a product page still gets the SPA.
+		# Upstream failures only (>= 500): 4xx such as /releases/x.png keep the branded 404.
 		# Match the original URI: by now the path is /api/v1/public/release-page/….
 		@releaseErr {
-			expression `{http.request.orig_uri.path}.startsWith("/releases/")`
+			expression `{http.request.orig_uri.path}.startsWith("/releases/") && {http.error.status_code} >= 500`
 			not host office.mediumformat.info pos.mediumformat.info peers.mediumformat.info dealers.mediumformat.info
 		}
 		handle @releaseErr {
