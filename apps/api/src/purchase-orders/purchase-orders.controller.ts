@@ -10,15 +10,11 @@ import { CreatePoDto } from './dto/create-po.dto';
 import { UpdatePoDto } from './dto/update-po.dto';
 import { ReceiveLinesDto } from './dto/receive-lines.dto';
 import { PoFilterDto } from './dto/po-filter.dto';
-import { PurchasingTrendsService } from './trends/purchasing-trends.service';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('purchase-orders')
 export class PurchaseOrdersController {
-  constructor(
-    private svc: PurchaseOrdersService,
-    private trends: PurchasingTrendsService,
-  ) {}
+  constructor(private svc: PurchaseOrdersService) {}
 
   @Roles(...STAFF_ROLES)
   @Get()
@@ -30,21 +26,6 @@ export class PurchaseOrdersController {
   @Get('summary')
   summary() {
     return this.svc.summary();
-  }
-
-  /** What's trending in Indonesia (doubledeer chart + Google Trends) against our stock. */
-  @Roles(...STAFF_ROLES)
-  @Get('trends')
-  getTrends() {
-    return this.trends.getTrends();
-  }
-
-  /** AI-drafted PO lines from the trends; the buyer reviews them and adds unit costs. */
-  @Roles(Role.ADMIN, Role.MANAGER)
-  @Post('trends/suggest')
-  @HttpCode(HttpStatus.OK)
-  suggestFromTrends() {
-    return this.trends.suggest();
   }
 
   @Roles(...STAFF_ROLES)
