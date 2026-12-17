@@ -92,6 +92,13 @@ export function SocialMedia() {
     setBusy(false);
   };
 
+  // Header box: a double-click must not wipe a hand-picked catalogue, so a big change asks first.
+  const tickShown = (on: boolean) => {
+    const ids = shown.filter(i => i.onMeta !== on).map(i => i.releaseId);
+    if (ids.length > 20 && !window.confirm(`${on ? 'Put' : 'Take'} ${ids.length} releases ${on ? 'on' : 'off'} Meta?`)) return;
+    tick(ids, on);
+  };
+
   const feedUrl = settings?.feedPath ? `${window.location.origin}${settings.feedPath}` : null;
   const copyFeed = async () => {
     if (!feedUrl) return;
@@ -215,7 +222,7 @@ export function SocialMedia() {
             <thead>
               <tr>
                 <th className="w-6 pb-1.5">
-                  <input type="checkbox" aria-label="Tick all shown" className="accent-[var(--accent)]" checked={allShownOn} disabled={busy || shown.length === 0} onChange={e => tick(shown.map(i => i.releaseId), e.target.checked)} />
+                  <input type="checkbox" aria-label="Tick all shown" className="accent-[var(--accent)]" checked={allShownOn} disabled={busy || shown.length === 0} onChange={e => tickShown(e.target.checked)} />
                 </th>
                 {['Release', 'Price', 'Stock', 'Cond.', 'Warnings', ''].map(header => (
                   <th key={header} className="text-left text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] font-semibold pb-1.5">{header}</th>
