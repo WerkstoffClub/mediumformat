@@ -101,7 +101,11 @@ jobs:
             echo "::error title=Tailscale join failed::The runner could not join the tailnet. Tailscale rejected TS_OAUTH_SECRET (expired, revoked, single-use and already used, or not a tskey-client-/tskey-auth- key) or the tag/ACL does not allow it."
             exit 1
           fi
-          sudo tailscale ping -c 3 "$SSH_HOST" || { echo "::error::Joined the tailnet but cannot reach $SSH_HOST."; exit 1; }
+          # --until-direct=false: a pong through a DERP relay counts (SSH works
+          # over a relay too). Without it, tailscale ping exits non-zero with
+          # "direct connection not established" even when every ping got a pong.
+          # It still fails ("no reply") when no ping gets a pong at all.
+          sudo tailscale ping --until-direct=false -c 3 "$SSH_HOST" || { echo "::error::Joined the tailnet but cannot reach $SSH_HOST."; exit 1; }
 
       - name: SSH key and host
         env:
