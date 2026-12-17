@@ -134,7 +134,7 @@ jobs:
       - name: Smoke check
         run: |
           sleep 15
-          for url in https://mediumformat.info/ https://mediumformat.info/backoffice/ "https://mediumformat.info/api/v1/storefront/releases?limit=1"; do
+          for url in https://mediumformat.info/ https://office.mediumformat.info/ https://pos.mediumformat.info/ "https://mediumformat.info/api/v1/storefront/releases?limit=1"; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --retry 6 --retry-delay 10 --retry-all-errors "$url")
             echo "$code $url"
             [ "$code" = 200 ] || exit 1
