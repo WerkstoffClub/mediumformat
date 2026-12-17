@@ -2,6 +2,8 @@ import Link from "next/link";
 import { cartCount } from "@/lib/cart";
 import { CurrencySwitch } from "@/components/site/CurrencySwitch";
 import { SearchOverlay } from "@/components/site/SearchOverlay";
+import { Toasts } from "@/components/Toasts";
+import { readFlash } from "@/lib/flash";
 import "./storefront.css";
 
 const Arrow = () => (
@@ -15,7 +17,7 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const count = await cartCount();
+  const [count, flash] = await Promise.all([cartCount(), readFlash()]);
 
   return (
     <div className="mf" data-theme="dark">
@@ -129,6 +131,7 @@ export default async function SiteLayout({
       </nav>
 
       <main>{children}</main>
+      <Toasts flash={flash} />
 
       {/* Footer */}
       <footer>

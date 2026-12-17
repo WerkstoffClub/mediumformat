@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -45,6 +46,7 @@ export async function createNews(formData: FormData) {
   });
   revalidatePath("/admin/news");
   revalidatePath("/news");
+  await flash("Post published");
   redirect("/admin/news");
 }
 
@@ -71,6 +73,7 @@ export async function updateNews(formData: FormData) {
   revalidatePath("/admin/news");
   revalidatePath("/news");
   revalidatePath(`/news/${data.slug}`);
+  await flash("Post saved");
   redirect("/admin/news");
 }
 
@@ -79,6 +82,7 @@ export async function deleteNews(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (id) {
     await prisma.newsPost.delete({ where: { id } });
+    await flash("Post deleted");
     revalidatePath("/admin/news");
     revalidatePath("/news");
   }

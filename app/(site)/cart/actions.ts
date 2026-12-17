@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { CART_COOKIE, readCartLines, getCartView, type CartLine } from "@/lib/cart";
@@ -36,6 +37,7 @@ export async function addToCart(formData: FormData) {
   else lines.push({ variantId, qty: 1 });
 
   await writeCart(lines);
+  await flash(`Added to cart — ${variant.product.title}`);
   redirect("/cart");
 }
 

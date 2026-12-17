@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -89,6 +90,7 @@ export async function createPurchaseOrder(formData: FormData) {
   });
 
   revalidatePath("/admin/purchase-orders");
+  await flash("Purchase order created");
   redirect(`/admin/purchase-orders/${po.id}`);
 }
 
@@ -164,6 +166,7 @@ export async function receivePurchaseOrder(formData: FormData) {
 
   revalidatePath(`/admin/purchase-orders/${poId}`);
   revalidatePath("/admin/inventory");
+  await flash("Stock received");
   redirect(`/admin/purchase-orders/${poId}`);
 }
 
@@ -172,6 +175,7 @@ export async function deletePurchaseOrder(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (id) {
     await prisma.purchaseOrder.delete({ where: { id } });
+    await flash("Purchase order deleted");
     revalidatePath("/admin/purchase-orders");
   }
   redirect("/admin/purchase-orders");

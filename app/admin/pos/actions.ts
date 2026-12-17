@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -35,6 +36,7 @@ export async function addPosItem(formData: FormData) {
     include: { product: true },
   });
   if (!variant || variant.product.status === "ARCHIVED") {
+    await flash("No product matches that barcode or SKU", "error");
     redirect("/admin/pos?notfound=1");
   }
   const lines = await readPosLines();
@@ -118,5 +120,6 @@ export async function completeSale(formData: FormData) {
   await writePos([]);
   revalidatePath("/admin/pos");
   revalidatePath("/admin/inventory/movements");
+  await flash(`Sale ${order.number} completed`);
   redirect(`/admin/orders/${order.id}`);
 }

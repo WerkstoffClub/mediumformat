@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -104,6 +105,7 @@ export async function createProduct(formData: FormData) {
 
   revalidatePath("/admin/catalog");
   revalidatePath("/shop");
+  await flash("Product created");
   redirect(`/admin/catalog/${product.id}`);
 }
 
@@ -136,6 +138,7 @@ export async function updateProduct(formData: FormData) {
   revalidatePath("/admin/catalog");
   revalidatePath(`/admin/catalog/${id}`);
   revalidatePath("/shop");
+  await flash("Product saved");
   redirect(`/admin/catalog/${id}`);
 }
 
@@ -150,7 +153,10 @@ export async function uploadProductImage(formData: FormData) {
   if (!(file instanceof File) || file.size === 0) redirect(`/admin/catalog/${id}`);
 
   const maxMb = Number(process.env.MAX_UPLOAD_MB ?? 10);
-  if ((file as File).size > maxMb * 1024 * 1024) redirect(`/admin/catalog/${id}?error=size`);
+  if ((file as File).size > maxMb * 1024 * 1024) {
+    await flash(`Image is larger than ${maxMb} MB`, "error");
+    redirect(`/admin/catalog/${id}?error=size`);
+  }
 
   const bytes = Buffer.from(await (file as File).arrayBuffer());
   const ext = ((file as File).name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
@@ -165,6 +171,7 @@ export async function uploadProductImage(formData: FormData) {
   if (product?.releaseId) {
     await prisma.release.update({ where: { id: product.releaseId }, data: { coverUrl: url } });
   }
+  await flash("Image uploaded");
   revalidatePath(`/admin/catalog/${id}`);
   revalidatePath("/shop");
   redirect(`/admin/catalog/${id}`);
@@ -175,6 +182,7 @@ export async function deleteProduct(formData: FormData) {
   const id = str(formData.get("id"));
   if (id) {
     await prisma.product.delete({ where: { id } });
+    await flash("Product deleted");
     revalidatePath("/admin/catalog");
     revalidatePath("/shop");
   }
@@ -198,6 +206,7 @@ export async function addVariant(formData: FormData) {
         wholesalePriceIdr: wholesale,
       },
     });
+    await flash(`Variant ${sku} added`);
     revalidatePath(`/admin/catalog/${productId}`);
     revalidatePath("/shop");
   }
@@ -210,6 +219,7 @@ export async function deleteVariant(formData: FormData) {
   const productId = str(formData.get("productId"));
   if (id) {
     await prisma.variant.delete({ where: { id } });
+    await flash("Variant removed");
     revalidatePath(`/admin/catalog/${productId}`);
     revalidatePath("/shop");
   }
