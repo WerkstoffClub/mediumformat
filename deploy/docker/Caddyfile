@@ -115,6 +115,10 @@
 	handle @release {
 		rewrite * /api/v1/public/release-page/{re.rel.1}
 		reverse_proxy api:3001 {
+			# A hung API (accepts, never answers) becomes a 504 after 5s, which handle_errors below turns into the SPA.
+			transport http {
+				response_header_timeout 5s
+			}
 			# The raw API URL keeps noindex; the public product URL must stay indexable.
 			header_down -X-Robots-Tag
 			# API answered 5xx: serve the plain SPA instead of an error page.
