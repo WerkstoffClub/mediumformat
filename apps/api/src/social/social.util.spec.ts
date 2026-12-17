@@ -1,6 +1,9 @@
 import { RecordCondition, RecordFormat, Release, SocialSettings, StoreLocation } from '@prisma/client';
 import {
   buildWaLink,
+  channelsOf,
+  metaEligible,
+  metaIneligibleReason,
   fillTemplate,
   listingWarnings,
   normalizeWaPhone,
@@ -135,5 +138,33 @@ describe('listingWarnings', () => {
 
   test('clean release has no warnings', () => {
     expect(listingWarnings(release(), settings())).toHaveLength(0);
+  });
+});
+
+describe('channelsOf', () => {
+  it('defaults to website + pos when nothing is stored', () => {
+    expect(channelsOf({ channelListings: null })).toEqual(['website', 'pos']);
+  });
+  it('returns the stored array', () => {
+    expect(channelsOf({ channelListings: ['pos', 'meta'] })).toEqual(['pos', 'meta']);
+  });
+});
+
+describe('metaIneligibleReason', () => {
+  const ok = { stock: 2, imageUrl: 'https://i/x.jpg', slug: 'a-b' };
+  it('flags each missing requirement', () => {
+    expect(metaIneligibleReason({ ...ok, stock: 0 })).toBe('no stock');
+    expect(metaIneligibleReason({ ...ok, imageUrl: null })).toBe('no photo');
+    expect(metaIneligibleReason({ ...ok, imageUrl: '' })).toBe('no photo');
+    expect(metaIneligibleReason({ ...ok, slug: null })).toBe('no slug');
+  });
+  it('checks stock before photo before slug', () => {
+    expect(metaIneligibleReason({ stock: 0, imageUrl: null, slug: null })).toBe('no stock');
+    expect(metaIneligibleReason({ stock: 1, imageUrl: null, slug: null })).toBe('no photo');
+  });
+  it('is null when everything is present', () => {
+    expect(metaIneligibleReason(ok)).toBeNull();
+    expect(metaEligible(ok)).toBe(true);
+    expect(metaEligible({ ...ok, stock: 0 })).toBe(false);
   });
 });

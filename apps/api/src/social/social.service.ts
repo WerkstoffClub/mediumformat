@@ -2,7 +2,10 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { SocialSettings } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { toCsv } from '../finance/finance.service';
-import { FeedRow, buildWaLink, formatPriceIdr, listingWarnings, releaseToFeedRow } from './social.util';
+import {
+  FeedRow, IneligibleReason, buildWaLink, channelsOf, formatPriceIdr, listingWarnings,
+  metaEligible, metaIneligibleReason, releaseToFeedRow,
+} from './social.util';
 import { UpdateSocialSettingsDto } from './dto/update-social-settings.dto';
 
 export interface ListingRow {
@@ -14,6 +17,9 @@ export interface ListingRow {
   imageUrl: string | null;
   waPreviewUrl: string | null;
   warnings: string[];
+  onMeta: boolean;
+  eligible: boolean;
+  ineligibleReason: IneligibleReason | null;
 }
 
 @Injectable()
@@ -43,10 +49,12 @@ export class SocialService {
   }
 
   /** Rows the feed will export, with per-item warnings for the UI. */
-  async listings(): Promise<{ items: ListingRow[]; exportedCount: number }> {
+  async listings(): Promise<{ items: ListingRow[]; exportedCount: number; onMetaCount: number; eligibleCount: number }> {
     const settings = await this.getSettings();
     const releases = await this.prisma.release.findMany({ orderBy: [{ artist: 'asc' }, { title: 'asc' }] });
-    const items = releases.map(release => ({
+    const items: ListingRow[] = releases.map(release => {
+      const onMeta = channelsOf(release).includes('meta');
+      return {
       releaseId: release.id,
       title: `${release.artist} – ${release.title}`,
       priceIdr: release.priceIdr,
@@ -60,9 +68,18 @@ export class SocialService {
             price: formatPriceIdr(release.priceIdr),
           })
         : null,
-      warnings: listingWarnings(release, settings),
-    }));
-    return { items, exportedCount: releases.filter(r => r.stock > 0).length };
+      warnings: onMeta ? listingWarnings(release, settings) : [],
+      onMeta,
+      eligible: metaEligible(release),
+      ineligibleReason: metaIneligibleReason(release),
+    };
+    });
+    return {
+      items,
+      exportedCount: items.filter(i => i.onMeta && i.eligible).length,
+      onMetaCount: items.filter(i => i.onMeta).length,
+      eligibleCount: items.filter(i => i.eligible).length,
+    };
   }
 
   /** The Meta Commerce Catalog CSV; throws NotFound when token wrong or feed off. */
@@ -72,9 +89,12 @@ export class SocialService {
     const settings = await this.getSettings();
     if (!settings.feedEnabled) throw new NotFoundException();
 
-    const releases = await this.prisma.release.findMany({ where: { stock: { gt: 0 } } });
+    const releases = await this.prisma.release.findMany({
+      where: { channelListings: { array_contains: ['meta'] }, stock: { gt: 0 } },
+    });
     const rows: FeedRow[] = [];
     for (const release of releases) {
+      if (!channelsOf(release).includes('meta') || !metaEligible(release)) continue;
       try {
         rows.push(releaseToFeedRow(release, settings));
       } catch (err) {

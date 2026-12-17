@@ -92,3 +92,29 @@ export function listingWarnings(release: Release, settings: SocialSettings): str
   if (!settings.waPhone && !(settings.storefrontUrlBase && release.slug)) warnings.push('no WhatsApp number or storefront URL — link is empty');
   return warnings;
 }
+
+export const DEFAULT_CHANNELS = ['website', 'pos'] as const;
+
+export function channelsOf(release: Pick<Release, 'channelListings'>): string[] {
+  const v = release.channelListings;
+  return Array.isArray(v) ? (v as string[]) : [...DEFAULT_CHANNELS];
+}
+
+export type IneligibleReason = 'no stock' | 'no photo' | 'no slug';
+
+type EligibilityInput = Pick<Release, 'stock' | 'imageUrl' | 'slug'>;
+
+// Ordered: first failing check wins. Append new reasons here.
+const ELIGIBILITY_CHECKS: Array<[IneligibleReason, (r: EligibilityInput) => boolean]> = [
+  ['no stock', r => r.stock <= 0],
+  ['no photo', r => !r.imageUrl],
+  ['no slug', r => !r.slug],
+];
+
+export function metaIneligibleReason(release: EligibilityInput): IneligibleReason | null {
+  return ELIGIBILITY_CHECKS.find(([, failed]) => failed(release))?.[0] ?? null;
+}
+
+export function metaEligible(release: EligibilityInput): boolean {
+  return metaIneligibleReason(release) === null;
+}
