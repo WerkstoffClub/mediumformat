@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme, type Theme } from '../hooks/useTheme';
 import { getOrders } from '../api/ops';
 
 interface NavItem {
@@ -42,6 +43,7 @@ const icons = {
 
 export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; onClose?: () => void }) {
   const { user, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [pendingOrders, setPendingOrders] = useState<number | null>(null);
 
   // Orders holds website orders too (its "Website" tab), so one pending count covers both.
@@ -149,6 +151,35 @@ export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; 
       </nav>
 
       <div className="border-t border-[var(--border)] p-3">
+        <div
+          role="radiogroup"
+          aria-label="Theme"
+          className="grid grid-cols-2 gap-[2px] p-[3px] mb-2 rounded-[8px] bg-[var(--bg-base)] border border-[var(--border)]"
+        >
+          {([
+            ['dark', 'Dark', <path key="m" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />],
+            ['light', 'Light', <g key="s"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" /></g>],
+          ] as Array<[Theme, string, React.ReactNode]>).map(([value, label, glyph]) => {
+            const on = theme === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setTheme(value)}
+                className={`h-9 rounded-[6px] inline-flex items-center justify-center gap-1.5 text-meta font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] ${
+                  on
+                    ? 'bg-[var(--bg-overlay)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,.25)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="w-[14px] h-[14px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden>{glyph}</svg>
+                {label}
+              </button>
+            );
+          })}
+        </div>
         <div className="flex items-center gap-2.5 px-1.5 py-1.5">
           <div className="w-[34px] h-[34px] rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-meta font-semibold flex items-center justify-center flex-shrink-0">
             {initials}
