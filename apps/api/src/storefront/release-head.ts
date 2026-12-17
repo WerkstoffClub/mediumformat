@@ -36,7 +36,7 @@ function imageUrl(r: Pick<Release, 'imageUrl'>, origin: string): string {
 }
 
 function description(r: HeadRelease): string {
-  const text = (r.seoDescription || feedDescription(r) || releaseDisplayTitle(r)).replace(/\s+/g, ' ').trim();
+  const text = (r.seoDescription?.trim() || feedDescription(r) || releaseDisplayTitle(r)).replace(/\s+/g, ' ').trim();
   return text.length > 200 ? `${text.slice(0, 199).trimEnd()}…` : text;
 }
 

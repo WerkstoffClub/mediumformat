@@ -92,3 +92,10 @@ describe('renderReleaseHead', () => {
     expect(out).toContain('<link rel="stylesheet" crossorigin href="/assets/index-abc.css">');
   });
 });
+
+describe('renderReleaseHead whitespace seoDescription', () => {
+  it('treats a whitespace-only seoDescription as absent', () => {
+    const out = renderReleaseHead(INDEX, { ...base, seoDescription: '   ' }, ORIGIN);
+    expect(out).toContain('name="description" content="LP · Rock · Label: Lbl · Cat# C1 · (1999)"');
+  });
+});
