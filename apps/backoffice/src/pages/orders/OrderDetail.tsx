@@ -103,7 +103,7 @@ function buildReceipt(order: Order, isWalkIn: boolean): ReceiptData {
   payment.push({ label: 'Channel', value: order.channel ?? (channelLabel(order.tag) || 'POS') });
 
   return {
-    address: [STORE_ADDRESS[0], `${STORE_ADDRESS[1]} · ${order.outlet ?? 'MF Store'}`],
+    address: [STORE_ADDRESS[0], STORE_ADDRESS[1], `${STORE_ADDRESS[2]} · ${order.outlet ?? 'MF Store'}`],
     number: order.number,
     datetime: fmtStamp(order.date),
     customer: isWalkIn ? undefined : customerLabel(order.customerName) || undefined,
