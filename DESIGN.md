@@ -50,7 +50,7 @@ small status set exists only to mark stock and order state.
 |---|---|---|---|
 | `text.ink` | Ink | `#FFFFFF` | Headings and primary text |
 | `text.body` | Body | `#B4B4B4` | Body copy, secondary text |
-| `text.mute` | Mute | `#6E6E6E` | Placeholders, metadata, inactive labels |
+| `text.mute` | Mute | `#858585` | Placeholders, metadata, inactive labels (5.2:1 on canvas, WCAG AA) |
 | `text.on-accent` | On Accent | `#000000` | Text/icons on a white surface (e.g. primary button) |
 
 ### Surface & Text — Light theme
@@ -63,6 +63,7 @@ small status set exists only to mark stock and order state.
 | `light.hairline` | Hairline | `#E4E4E4` | Borders on light |
 | `light.ink` | Ink | `#000000` | Primary text on light |
 | `light.body` | Body | `#525252` | Body text on light |
+| `light.mute` | Mute | `#6B6B6B` | Placeholders, metadata on light (5.3:1 on base, WCAG AA) |
 > On the light theme the primary button flips to **Black `#000000` fill + White text**.
 
 ### Semantic — status only

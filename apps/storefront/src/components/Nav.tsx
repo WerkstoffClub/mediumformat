@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useCurrency } from '../hooks/useCurrency';
 import { useCart } from '../hooks/useCart';
+import { SearchOverlay } from './SearchOverlay';
 
 type MenuKey = 'shop' | 'formats' | 'style' | 'news' | null;
 
@@ -116,9 +117,7 @@ export function Nav() {
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQ, setSearchQ] = useState('');
   const location = useLocation();
-  const navigate = useNavigate();
   const closeTimer = useRef<number | null>(null);
 
   // Close menus + search on route change.
@@ -160,13 +159,6 @@ export function Nav() {
     setOpenMenu(key);
   };
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = searchQ.trim();
-    setSearchOpen(false);
-    setSearchQ('');
-    navigate(q ? `/catalog?q=${encodeURIComponent(q)}` : '/catalog');
-  }
 
   return (
     <>
@@ -305,50 +297,7 @@ export function Nav() {
         </div>
       )}
 
-      {/* Search overlay */}
-      {searchOpen && (
-        <div
-          className="mf-search-ov"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Search"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSearchOpen(false);
-          }}
-        >
-          <form className="mf-sbox" onSubmit={submitSearch}>
-            <div className="mf-srow">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              <input
-                autoFocus
-                type="search"
-                className="mf-sinput"
-                placeholder="Search artist, title, label, catalogue…"
-                value={searchQ}
-                onChange={(e) => setSearchQ(e.target.value)}
-              />
-              <button
-                type="button"
-                className="mf-icon-btn"
-                aria-label="Close search"
-                onClick={() => setSearchOpen(false)}
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-                  <path d="M6 6l12 12" />
-                  <path d="M18 6l-12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="mf-shint">
-              Try &ldquo;Floating Points&rdquo;, &ldquo;Blue Note&rdquo;, &ldquo;jazz LP&rdquo; — press{' '}
-              <span className="mf-kbd">Esc</span> to close
-            </div>
-          </form>
-        </div>
-      )}
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <style>{`
         .mf-nav {
@@ -625,7 +574,7 @@ export function Nav() {
           color: var(--ink);
         }
 
-        /* Search overlay */
+        /* Search sheet — full screen on phones, centred panel on desktop */
         .mf-search-ov {
           position: fixed;
           inset: 0;
@@ -635,16 +584,16 @@ export function Nav() {
           display: flex;
           align-items: flex-start;
           justify-content: center;
-          padding-top: 88px;
-          padding-left: 16px;
-          padding-right: 16px;
+          padding: 88px 16px 16px;
+          animation: mf-fade .16s ease-out;
         }
-        html[data-theme="light"] .mf-search-ov {
-          background: rgba(255,255,255,.6);
-        }
+        html[data-theme="light"] .mf-search-ov { background: rgba(255,255,255,.6); }
         .mf-sbox {
           width: 100%;
-          max-width: 580px;
+          max-width: 600px;
+          max-height: calc(100dvh - 120px);
+          display: flex;
+          flex-direction: column;
           background: var(--surface);
           border: 1px solid var(--hairline);
           border-radius: var(--r-xl);
@@ -654,34 +603,113 @@ export function Nav() {
         .mf-srow {
           display: flex;
           align-items: center;
-          padding: 14px 16px;
-          gap: 11px;
+          padding: 6px 8px 6px 16px;
+          gap: 10px;
+          min-height: 56px;
           border-bottom: 1px solid var(--hairline);
+          flex-shrink: 0;
         }
         .mf-srow > svg { color: var(--mute); flex-shrink: 0; }
         .mf-sinput {
           flex: 1;
+          min-width: 0;
+          height: 44px;
           background: transparent;
           border: none;
           outline: none;
-          font-size: 16px;
+          font-size: 16px; /* 16px stops iOS zooming on focus */
           font-family: var(--ui);
           color: var(--ink);
         }
-        .mf-sinput::placeholder { color: var(--mute); }
-        .mf-shint {
-          font-size: 12px;
-          color: var(--mute);
-          padding: 12px 16px;
+        .mf-sinput::-webkit-search-cancel-button { display: none; }
+        /* The row itself carries focus; no second box around the field. */
+        .mf-sbox .mf-sinput, .mf-sbox .mf-sinput:focus, .mf-sbox .mf-sinput:focus-visible {
+          border: 0; outline: none; box-shadow: none; padding: 0; border-radius: 0;
         }
-        .mf-kbd {
-          font-family: var(--ui);
-          font-size: 10px;
-          color: var(--mute);
-          border: 1px solid var(--hairline);
-          border-radius: var(--r-sm);
-          padding: 2px 5px;
-          margin: 0 2px;
+        .mf-srow:focus-within { box-shadow: inset 0 -2px 0 var(--ink); }
+        .mf-sinput::placeholder { color: var(--mute); }
+        .mf-sclear, .mf-scancel {
+          background: none; border: 0; cursor: pointer; color: var(--mute);
+          min-height: 44px; font-family: var(--ui);
+        }
+        .mf-sclear { width: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
+        .mf-sclear:hover, .mf-scancel:hover { color: var(--ink); }
+        .mf-scancel { font-size: 14px; padding: 0 10px; }
+        .mf-sclear:focus-visible, .mf-scancel:focus-visible, .mf-slink:focus-visible,
+        .mf-schip:focus-visible, .mf-sres:focus-visible, .mf-sall:focus-visible,
+        .mf-srecent button:focus-visible {
+          outline: 2px solid var(--ink); outline-offset: -2px;
+        }
+        .mf-sbody { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .mf-ssec { padding: 14px 16px 4px; }
+        .mf-shead {
+          display: flex; justify-content: space-between; align-items: center;
+          font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+          color: var(--mute); margin-bottom: 6px;
+        }
+        .mf-slink {
+          background: none; border: 0; padding: 0; cursor: pointer;
+          color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px;
+        }
+        .mf-shead .mf-slink { color: var(--mute); text-transform: none; letter-spacing: 0; font-size: 12px; min-height: 32px; }
+        .mf-srecent { list-style: none; margin: 0; padding: 0; }
+        .mf-srecent button {
+          display: flex; align-items: center; gap: 10px; width: 100%;
+          min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer;
+          color: var(--ink); font: 15px var(--ui); text-align: left; border-radius: var(--r-sm);
+        }
+        .mf-srecent button svg { color: var(--mute); flex-shrink: 0; }
+        .mf-srecent button:hover { background: var(--raised); }
+        .mf-schips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+        .mf-schip {
+          display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
+          border: 1px solid var(--hairline); border-radius: 999px;
+          color: var(--ink); font-size: 13px; text-decoration: none;
+        }
+        .mf-schip:hover { background: var(--raised); }
+        .mf-sresults { list-style: none; margin: 0; padding: 6px; }
+        .mf-sres {
+          display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center;
+          padding: 8px; border-radius: var(--r-sm); color: var(--ink); text-decoration: none;
+          min-height: 64px;
+        }
+        .mf-sres.is-active { background: var(--raised); }
+        .mf-sthumb {
+          width: 48px; height: 48px; border-radius: 4px; overflow: hidden;
+          background: var(--raised); display: block;
+        }
+        .mf-sthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .mf-smeta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+        .mf-sartist, .mf-stitle, .mf-ssub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mf-sartist { font-size: 14px; font-weight: 600; }
+        .mf-stitle { font-size: 14px; color: var(--body, var(--ink)); }
+        .mf-ssub { font-size: 12px; color: var(--mute); }
+        .mf-sprice { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .is-skel .mf-sskel {
+          height: 12px; border-radius: 6px; background: var(--raised); width: 60%;
+          animation: mf-pulse 1.2s ease-in-out infinite;
+        }
+        .mf-smsg { padding: 20px 16px; margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
+        .mf-sall {
+          display: block; width: 100%; min-height: 52px; background: none; cursor: pointer;
+          border: 0; border-top: 1px solid var(--hairline);
+          color: var(--ink); font: 600 14px var(--ui); text-align: center;
+        }
+        .mf-sall:hover { background: var(--raised); }
+        @keyframes mf-fade { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes mf-pulse { 50% { opacity: .45 } }
+        @media (prefers-reduced-motion: reduce) {
+          .mf-search-ov, .is-skel .mf-sskel { animation: none; }
+        }
+        @media (max-width: 640px) {
+          .mf-search-ov { padding: 0; background: var(--surface); backdrop-filter: none; }
+          html[data-theme="light"] .mf-search-ov { background: var(--surface); }
+          .mf-sbox {
+            max-width: none; max-height: none; height: 100dvh;
+            border: 0; border-radius: 0; box-shadow: none;
+            padding-top: env(safe-area-inset-top);
+          }
+          .mf-sbody { flex: 1; padding-bottom: env(safe-area-inset-bottom); }
         }
 
         /* Responsive */

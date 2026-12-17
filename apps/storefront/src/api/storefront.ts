@@ -194,9 +194,9 @@ export async function getPost(slug: string): Promise<Post | null> {
 // Category pages (public, published only)
 // ---------------------------------------------------------------------------
 
-export type CategoryPageTemplate = 'FULL_HERO' | 'HALF_HERO';
+export type CategoryPageTemplate = 'FULL_HERO' | 'HALF_HERO' | 'TEXT_HERO' | 'NO_HERO';
 export type CategoryPageStatus   = 'DRAFT' | 'PUBLISHED';
-export type CategoryPageKind = 'PRODUCT_PAGE' | 'NEWS_CATEGORY';
+export type CategoryPageKind = 'PRODUCT_PAGE' | 'NEWS_CATEGORY' | 'CONTENT_PAGE';
 
 export interface CategoryPage {
   id: string;
@@ -210,6 +210,7 @@ export interface CategoryPage {
   kicker: string | null;
   headline: string | null;
   salesCopy: string | null;
+  body?: string | null;
   heroImageUrl: string | null;
   ctaLabel: string | null;
   ctaHref: string | null;

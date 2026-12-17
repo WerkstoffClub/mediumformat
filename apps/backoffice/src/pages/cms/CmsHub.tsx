@@ -36,6 +36,8 @@ const NEWS_CATEGORIES: { value: PostCategory; label: string; slug: string }[] = 
 const TEMPLATE_LABELS: Record<string, string> = {
   FULL_HERO: 'Full hero',
   HALF_HERO: 'Half hero',
+  TEXT_HERO: 'Text hero',
+  NO_HERO: 'No hero',
 };
 
 const STATUS_LABELS: Record<CategoryPage['status'], string> = {
@@ -104,7 +106,9 @@ function ArchivesPanel() {
   const kindBadge = (k: CategoryPage['kind']) =>
     k === 'NEWS_CATEGORY'
       ? <Badge variant="neutral">News category</Badge>
-      : <Badge variant="brand">Product page</Badge>;
+      : k === 'CONTENT_PAGE'
+        ? <Badge variant="neutral">Content page</Badge>
+        : <Badge variant="brand">Product page</Badge>;
 
   const slugHref = (p: CategoryPage) =>
     p.kind === 'NEWS_CATEGORY' ? `/journal?category=${p.slug}` : `/pages/${p.slug}`;
@@ -113,7 +117,7 @@ function ArchivesPanel() {
     <Panel title="All archive pages" note={loading ? undefined : `${pages.length} total`}>
       <table className="w-full border-collapse text-[11px]">
         <thead>
-          <tr className="bg-[#0d0d0d]">
+          <tr className="bg-[var(--bg-overlay)]">
             {['Title', 'Kind', 'Slug', 'Template', 'Status'].map(h => (
               <th key={h} className={thCls}>{h}</th>
             ))}

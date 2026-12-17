@@ -12,7 +12,7 @@
   --border-sub:     #222222;
   --text-primary:   #FFFFFF;   /* ink  */
   --text-secondary: #B4B4B4;   /* body */
-  --text-muted:     #6E6E6E;   /* mute */
+  --text-muted:     #858585;   /* mute · AA 5.2:1 on canvas */
   --text-faint:     #4A4A4A;
   --accent:         #FFFFFF;
   --accent-text:    #000000;
@@ -43,7 +43,7 @@
   --border-sub:     #ECECEC;
   --text-primary:   #000000;
   --text-secondary: #525252;
-  --text-muted:     #8A8A8A;
+  --text-muted:     #6B6B6B;   /* AA 5.3:1 on white */
   --text-faint:     #B4B4B4;
   --accent:         #000000;
   --accent-text:    #FFFFFF;
