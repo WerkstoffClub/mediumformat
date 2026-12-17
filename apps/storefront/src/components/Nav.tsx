@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useCurrency } from '../hooks/useCurrency';
 import { useCart } from '../hooks/useCart';
@@ -204,6 +204,9 @@ export function Nav() {
               onLeave={scheduleClose}
             />
           ))}
+          <NavLink to="/pages/about" className={({ isActive }) => `mf-nav-link${isActive ? ' on' : ''}`}>
+            About
+          </NavLink>
         </div>
 
         {/* Right: actions */}
@@ -294,6 +297,8 @@ export function Nav() {
               ))}
             </MobileGroup>
           ))}
+          <div className="mf-mobile-sep" aria-hidden />
+          <Link to="/pages/about" className="mf-mobile-link mf-mobile-top">About</Link>
         </div>
       )}
 
@@ -551,6 +556,13 @@ export function Nav() {
           display: flex;
           flex-direction: column;
           gap: 2px;
+          /* Scroll inside the drawer: it is taller than a phone screen, and
+             as a sticky element its bottom links were otherwise unreachable. */
+          max-height: calc(100dvh - var(--nav-h));
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          padding-bottom: calc(18px + env(safe-area-inset-bottom));
         }
         .mf-mobile-group-label {
           font-size: 11px;
@@ -569,6 +581,8 @@ export function Nav() {
           text-decoration: none;
           transition: background .15s, color .15s;
         }
+        .mf-mobile-sep { height: 1px; background: var(--hairline); margin: 10px 10px 4px; }
+        .mf-mobile-top { font-weight: 500; color: var(--ink); }
         .mf-mobile-link:hover, .mf-mobile-link:focus-visible {
           background: var(--raised);
           color: var(--ink);
