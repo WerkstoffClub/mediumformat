@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -20,6 +21,7 @@ export async function approveWholesale(formData: FormData) {
     create: { userId, wholesaleApproved: true },
     update: { wholesaleApproved: true },
   });
+  await flash("Wholesale access approved");
   revalidatePath("/admin/customers");
 }
 
@@ -33,5 +35,6 @@ export async function revokeWholesale(formData: FormData) {
     create: { userId, wholesaleApproved: false },
     update: { wholesaleApproved: false },
   });
+  await flash("Wholesale access revoked", "info");
   revalidatePath("/admin/customers");
 }

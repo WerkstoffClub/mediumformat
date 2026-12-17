@@ -1,6 +1,8 @@
 import { auth, signOut } from "@/lib/auth";
 import { LogOut } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { Toasts } from "@/components/Toasts";
+import { readFlash } from "@/lib/flash";
 import "./admin.css";
 
 function initials(name?: string | null, email?: string | null): string {
@@ -20,6 +22,7 @@ export default async function AdminLayout({
   if (!session) return <>{children}</>;
 
   const user = session.user;
+  const flash = await readFlash();
 
   return (
     <div className="mfa">
@@ -84,6 +87,7 @@ export default async function AdminLayout({
           <main className="content">{children}</main>
         </div>
       </div>
+      <Toasts flash={flash} />
     </div>
   );
 }

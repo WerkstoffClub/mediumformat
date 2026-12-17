@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
-import { formatIdr } from "@/lib/format";
+import type { ReactNode } from "react";
+import { Money, Count } from "@/components/admin/Money";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,11 @@ export default async function DashboardPage() {
     }),
   ]);
 
-  const kpis = [
-    { label: "Today's revenue", value: formatIdr(paidTodayAgg._sum.total?.toString() ?? 0) },
-    { label: "Total orders", value: orderCount.toLocaleString("en-US") },
-    { label: "Active products", value: productCount.toLocaleString("en-US") },
-    { label: "Low-stock variants", value: lowStockCount.toLocaleString("en-US") },
+  const kpis: { label: string; value: ReactNode }[] = [
+    { label: "Today's revenue", value: <Money value={paidTodayAgg._sum.total?.toString() ?? 0} /> },
+    { label: "Total orders", value: <Count value={orderCount} /> },
+    { label: "Active products", value: <Count value={productCount} /> },
+    { label: "Low-stock variants", value: <Count value={lowStockCount} /> },
   ];
 
   return (

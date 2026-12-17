@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -65,6 +66,7 @@ export async function updateOrderStatus(formData: FormData) {
     }
   }
 
+  await flash(`Order marked ${status.toLowerCase()}`);
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");
   revalidatePath("/admin/inventory/movements");
@@ -163,5 +165,6 @@ export async function createShipment(formData: FormData) {
   }
 
   revalidatePath(`/admin/orders/${order!.id}`);
+  await flash("Shipment created");
   redirect(`/admin/orders/${order!.id}`);
 }

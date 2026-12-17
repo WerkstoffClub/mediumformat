@@ -1,6 +1,7 @@
 import { PageShell } from "@/components/admin/PageShell";
 import { getPosView } from "@/lib/pos";
 import { formatIdr } from "@/lib/format";
+import { Money } from "@/components/admin/Money";
 import { PosScan } from "./PosScan";
 import { setPosQty, removePosItem, clearPos, completeSale } from "./actions";
 
@@ -100,7 +101,7 @@ export default async function PosPage({
           </div>
           <div className="pos-total">
             <span>Total</span>
-            <span>{formatIdr(pos.total)}</span>
+            <span><Money value={pos.total} /></span>
           </div>
           <div className="panel-body">
             <form action={completeSale}>
