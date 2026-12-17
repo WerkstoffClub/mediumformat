@@ -1,10 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
-type Theme = 'dark' | 'light';
+export type Theme = 'dark' | 'light';
 const STORAGE_KEY = 'mf-theme';
+const EVENT = 'mf-theme-change';
 
+/**
+ * Theme state. Every component that calls this hook stays in step: a
+ * change made in one (sidebar switch, Preferences) is broadcast to the
+ * others, so they never show a stale theme.
+ */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
+  const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
     return stored ?? 'dark';
   });
@@ -16,7 +22,20 @@ export function useTheme() {
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+  useEffect(() => {
+    const onChange = (e: Event) => setThemeState((e as CustomEvent<Theme>).detail);
+    window.addEventListener(EVENT, onChange);
+    return () => window.removeEventListener(EVENT, onChange);
+  }, []);
 
-  return { theme, toggle };
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    window.dispatchEvent(new CustomEvent<Theme>(EVENT, { detail: next }));
+  }, []);
+
+  const toggle = useCallback(() => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
+
+  return { theme, setTheme, toggle };
 }

@@ -27,3 +27,19 @@ describe('useTheme', () => {
     expect(result.current.theme).toBe('light');
   });
 });
+
+describe('useTheme sync', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.className = 'dark';
+  });
+
+  it('keeps separate callers in step', () => {
+    const a = renderHook(() => useTheme());
+    const b = renderHook(() => useTheme());
+    act(() => a.result.current.setTheme('light'));
+    expect(b.result.current.theme).toBe('light');
+    act(() => b.result.current.toggle());
+    expect(a.result.current.theme).toBe('dark');
+  });
+});
