@@ -10,7 +10,7 @@
   --hairline: #2a2a2a;
   --ink: #fff;
   --body: #b4b4b4;
-  --mute: #6e6e6e;
+  --mute: #858585; /* was #6e6e6e (3.8:1) — now ≥4.7:1 on canvas + raised */
   --accent: #fff;
   --accent-text: #000;
   --success: #22c55e;
@@ -87,7 +87,7 @@
   gap: 2px;
 }
 .mfa .sb-group {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -445,7 +445,7 @@
 }
 .mfa .atable thead th {
   text-align: left;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1742,7 +1742,7 @@
   }
   .mfa .atable tbody td::before {
     content: attr(data-label);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;

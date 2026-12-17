@@ -1,3 +1,4 @@
+import { searchWhere } from "@/lib/search";
 import Link from "next/link";
 import type { Prisma, MediaCondition } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -49,9 +50,8 @@ export default async function ShopPage({
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q ?? "").trim();
 
   // Where clause from the DB-queryable filters (genre, condition, price, q).
-  const where: Prisma.ProductWhereInput = { status: "ACTIVE" };
+  const where: Prisma.ProductWhereInput = q ? searchWhere(q) : { status: "ACTIVE" };
   if (selGenres.length) where.release = { is: { genres: { hasSome: selGenres } } };
-  if (q) where.title = { contains: q, mode: "insensitive" };
   const variantSome: Prisma.VariantWhereInput = {};
   if (selConds.length) variantSome.conditionMedia = { in: selConds };
   if (maxPrice) variantSome.priceIdr = { lte: maxPrice };
