@@ -2,27 +2,9 @@ import Link from "next/link";
 import { PageShell } from "@/components/admin/PageShell";
 import { prisma } from "@/lib/db";
 import { formatIdr } from "@/lib/format";
-import type { OrderStatus } from "@prisma/client";
+import { statusPill } from "@/lib/order-status";
 
 export const dynamic = "force-dynamic";
-
-function statusPill(status: OrderStatus): string {
-  switch (status) {
-    case "PAID":
-    case "COMPLETED":
-      return "pill pill-ok";
-    case "PACKED":
-    case "SHIPPED":
-      return "pill pill-info";
-    case "PENDING_PAYMENT":
-      return "pill pill-warn";
-    case "CANCELLED":
-    case "REFUNDED":
-      return "pill pill-danger";
-    default:
-      return "pill";
-  }
-}
 
 export default async function OrdersPage() {
   const orders = await prisma.order.findMany({

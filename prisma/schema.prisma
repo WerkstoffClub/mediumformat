@@ -705,3 +705,26 @@ model PurchaseOrderLine {
   @@index([purchaseOrderId])
   @@index([variantId])
 }
+
+// ============================================================
+// Visitor analytics (first-party, cookieless)
+// ============================================================
+
+// One row per storefront page view. No raw IP or user agent is stored:
+// visitorId is a SHA-256 of (secret + day + ip + user-agent), so it rotates
+// daily and cannot be reversed — "unique visitors" are counted per day.
+model PageView {
+  id        String   @id @default(cuid())
+  visitorId String
+  sessionId String
+  path      String
+  referrer  String? // referring host only, e.g. "instagram.com"
+  utmSource String?
+  device    String // mobile | tablet | desktop
+  country   String? // ISO-3166 alpha-2 from a CDN header, when present
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+  @@index([visitorId, createdAt])
+}

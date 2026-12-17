@@ -1795,3 +1795,186 @@
     gap: 28px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+ * Mobile-first layer (2026-12): most shoppers arrive on phones.
+ * Bottom tab bar, 2-up release grid, sticky add-to-cart,
+ * 44px touch targets and 16px inputs (no iOS focus zoom).
+ * ═══════════════════════════════════════════════════════════════ */
+.mf .mtab {
+  display: none;
+}
+.mf :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .mf {
+    --mtab-h: 60px;
+    padding-bottom: calc(var(--mtab-h) + env(safe-area-inset-bottom));
+  }
+  .mf .announce {
+    height: auto;
+    min-height: 32px;
+    padding: 7px 16px;
+    text-align: center;
+    line-height: 1.35;
+  }
+  .mf .announce-more {
+    display: none;
+  }
+  .mf .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px 0 16px;
+  }
+  .mf .nav-logo .brand-wordmark {
+    height: 22px;
+    width: auto;
+  }
+  .mf .nav-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .mf .nav-wish,
+  .mf .nav-actions .cart-wrap {
+    display: none;
+  }
+
+  .mf .mtab {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-top: 1px solid var(--hairline);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mf .mtab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: var(--mtab-h);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--mute);
+    transition: color 0.15s;
+  }
+  .mf .mtab-item.is-on {
+    color: var(--ink);
+  }
+  .mf .mtab-icon {
+    position: relative;
+    display: flex;
+  }
+  .mf .mtab-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mf .mtab-badge {
+    position: absolute;
+    top: -5px;
+    right: -9px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--accent-text);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  /* Release page: price + add-to-cart stay in thumb reach */
+  .mf .rd-actions {
+    position: sticky;
+    bottom: calc(var(--mtab-h) + env(safe-area-inset-bottom));
+    z-index: 30;
+    margin: 20px -20px 0;
+    padding: 10px 20px;
+    background: color-mix(in srgb, var(--canvas, #000) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--hairline);
+  }
+  .mf .rd-actions .btn-primary,
+  .mf .rd-actions .btn-secondary {
+    min-height: 48px;
+  }
+
+  .mf input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .mf select,
+  .mf textarea {
+    font-size: 16px;
+  }
+  .mf .btn-primary,
+  .mf .btn-secondary {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  .mf .cart-line {
+    grid-template-columns: 64px 1fr;
+    align-items: start;
+  }
+  .mf .cl-right {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+  .mf .qty-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .mf .sum-row span:last-child {
+    white-space: nowrap;
+  }
+  .mf .field .btn-secondary {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .mf .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .mf .cart-line {
+    grid-template-columns: 64px 1fr;
+    align-items: start;
+  }
+  .mf .cl-right {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+  .mf .qty-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .mf .sum-row span:last-child {
+    white-space: nowrap;
+  }
+  .mf .field .btn-secondary {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

@@ -59,7 +59,7 @@ export default async function CheckoutPage() {
             </div>
             <div className="field">
               <label htmlFor="phone">Phone</label>
-              <input className="input" id="phone" name="phone" autoComplete="tel" />
+              <input className="input" id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" />
             </div>
           </div>
           <div className="field">

@@ -11,3 +11,18 @@ export function formatIdr(value: number | string | null | undefined): string {
 export function parseIdr(input: string): number {
   return Number(input.replace(/[^0-9.-]/g, ""));
 }
+
+/** Compact IDR for tight spaces: "IDR 12.4M", "IDR 850K". */
+export function formatIdrShort(value: number): string {
+  const n = Math.round(value);
+  const abs = Math.abs(n);
+  const fmt = (v: number, s: string) => `IDR ${(n < 0 ? "-" : "")}${v.toFixed(v < 10 ? 1 : 0).replace(/\.0$/, "")}${s}`;
+  if (abs >= 1e9) return fmt(abs / 1e9, "B");
+  if (abs >= 1e6) return fmt(abs / 1e6, "M");
+  if (abs >= 1e3) return fmt(abs / 1e3, "K");
+  return `IDR ${n}`;
+}
+
+export function formatPct(ratio: number, digits = 1): string {
+  return `${(ratio * 100).toFixed(digits).replace(/\.0$/, "")}%`;
+}

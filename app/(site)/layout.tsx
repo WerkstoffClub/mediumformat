@@ -2,6 +2,8 @@ import Link from "next/link";
 import { cartCount } from "@/lib/cart";
 import { CurrencySwitch } from "@/components/site/CurrencySwitch";
 import { SearchOverlay } from "@/components/site/SearchOverlay";
+import { SiteTabBar } from "@/components/site/SiteTabBar";
+import { Analytics } from "@/components/site/Analytics";
 import "./storefront.css";
 
 const Arrow = () => (
@@ -21,8 +23,12 @@ export default async function SiteLayout({
     <div className="mf" data-theme="dark">
       {/* Announcement */}
       <div className="announce">
-        Free shipping on orders over <strong>Rp&nbsp;500.000</strong> within Jakarta —{" "}
-        <Link href="/shop">New arrivals just landed</Link>
+        <span>
+          Free shipping over <strong>Rp&nbsp;500.000</strong> in Jakarta
+          <span className="announce-more">
+            {" "}— <Link href="/shop">New arrivals just landed</Link>
+          </span>
+        </span>
       </div>
 
       {/* Nav */}
@@ -111,7 +117,7 @@ export default async function SiteLayout({
 
         <div className="nav-actions">
           <SearchOverlay />
-          <Link href="/account" className="nav-btn" aria-label="Wishlist">
+          <Link href="/account" className="nav-btn nav-wish" aria-label="Wishlist">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
@@ -215,6 +221,8 @@ export default async function SiteLayout({
           </div>
         </div>
       </footer>
+      <SiteTabBar cartCount={count} />
+      <Analytics />
     </div>
   );
 }

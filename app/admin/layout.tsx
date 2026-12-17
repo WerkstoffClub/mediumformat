@@ -1,6 +1,6 @@
 import { auth, signOut } from "@/lib/auth";
 import { LogOut } from "lucide-react";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminCrumb, AdminNav, AdminTabBar, TableLabels } from "@/components/admin/AdminNav";
 import "./admin.css";
 
 function initials(name?: string | null, email?: string | null): string {
@@ -53,7 +53,7 @@ export default async function AdminLayout({
             </form>
           </div>
         </aside>
-        <a href="#" className="sb-scrim" aria-hidden="true" tabIndex={-1} />
+        <a href="#" className="sb-scrim" aria-label="Close menu" tabIndex={-1} />
 
         {/* Main */}
         <div className="main">
@@ -66,22 +66,24 @@ export default async function AdminLayout({
               </svg>
             </a>
             <nav className="crumb" aria-label="Breadcrumb">
-              <span className="c-mute">Medium Format</span>
-              <span className="c-mute">/</span>
-              <span className="c-ink">Back office</span>
+              <span className="c-mute crumb-root">Back office</span>
+              <span className="c-mute crumb-root">/</span>
+              <AdminCrumb />
             </nav>
             <div className="topbar-spacer" />
             <div className="tb-right">
-              <button type="button" className="tb-btn" aria-label="Notifications">
+              <a href="/admin/messages" className="tb-btn" aria-label="Messages">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                 </svg>
-              </button>
+              </a>
             </div>
           </header>
 
           <main className="content">{children}</main>
+          <AdminTabBar />
+          <TableLabels />
         </div>
       </div>
     </div>
