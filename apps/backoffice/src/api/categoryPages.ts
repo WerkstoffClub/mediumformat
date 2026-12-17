@@ -1,8 +1,8 @@
 import { api } from './client';
 
-export type CategoryPageTemplate = 'FULL_HERO' | 'HALF_HERO';
+export type CategoryPageTemplate = 'FULL_HERO' | 'HALF_HERO' | 'TEXT_HERO' | 'NO_HERO';
 export type CategoryPageStatus   = 'DRAFT' | 'PUBLISHED';
-export type CategoryPageKind = 'PRODUCT_PAGE' | 'NEWS_CATEGORY';
+export type CategoryPageKind = 'PRODUCT_PAGE' | 'NEWS_CATEGORY' | 'CONTENT_PAGE';
 export type NewsCategoryKey = 'STAFF_PICKS' | 'HIGHLIGHTS' | 'NEWS' | 'INTERVIEW';
 
 export type RecordFormat =
@@ -20,6 +20,7 @@ export interface CategoryPage {
   kicker?: string | null;
   headline?: string | null;
   salesCopy?: string | null;
+  body?: string | null;
   heroImageUrl?: string | null;
   ctaLabel?: string | null;
   ctaHref?: string | null;

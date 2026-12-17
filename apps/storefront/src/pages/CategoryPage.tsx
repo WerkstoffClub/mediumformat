@@ -9,6 +9,8 @@ import {
 } from '../api/storefront';
 import { FullHero } from '../components/category/FullHero';
 import { HalfHero } from '../components/category/HalfHero';
+import { TextHero, PageBody } from '../components/category/TextHero';
+import { renderMarkdown } from '../lib/markdown';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { PostCard } from '../components/PostCard';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
@@ -49,6 +51,11 @@ export default function CategoryPage() {
           return;
         }
         setPage(p);
+        if (p.kind === 'CONTENT_PAGE') {
+          setPosts([]);
+          setReleases([]);
+          return;
+        }
         if (p.kind === 'NEWS_CATEGORY') {
           setPosts(p.posts ?? []);
           setReleases([]);
@@ -97,15 +104,30 @@ export default function CategoryPage() {
           className="text-[28px] mt-3 font-semibold"
           style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}
         >
-          We couldn't find that category.
+          We couldn't find that page.
         </h1>
       </div>
     );
   }
 
+  const hero =
+    page.template === 'HALF_HERO' ? <HalfHero page={page} />
+    : page.template === 'TEXT_HERO' ? <TextHero page={page} />
+    : page.template === 'NO_HERO' ? <TextHero page={page} minimal />
+    : <FullHero page={page} />;
+
+  if (page.kind === 'CONTENT_PAGE') {
+    return (
+      <>
+        {hero}
+        {page.body ? <PageBody html={renderMarkdown(page.body)} /> : null}
+      </>
+    );
+  }
+
   return (
     <>
-      {page.template === 'HALF_HERO' ? <HalfHero page={page} /> : <FullHero page={page} />}
+      {hero}
 
       <section id="featured" className="max-w-[1200px] mx-auto px-6 py-12">
         <div className="flex items-baseline justify-between mb-6">

@@ -28,6 +28,8 @@ export enum CampaignStatus {
 export enum CategoryPageTemplate {
   FULL_HERO = 'FULL_HERO',
   HALF_HERO = 'HALF_HERO',
+  TEXT_HERO = 'TEXT_HERO',
+  NO_HERO = 'NO_HERO',
 }
 
 export enum CategoryPageStatus {

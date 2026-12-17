@@ -38,6 +38,8 @@ export class StorefrontService {
       where.OR = [
         { artist: { contains: f.q, mode: 'insensitive' } },
         { title: { contains: f.q, mode: 'insensitive' } },
+        { label: { contains: f.q, mode: 'insensitive' } },
+        { catNumber: { contains: f.q, mode: 'insensitive' } },
       ];
     }
     return this.prisma.release.findMany({

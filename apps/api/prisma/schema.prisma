@@ -94,6 +94,10 @@ enum CampaignStatus {
 enum CategoryPageTemplate {
   FULL_HERO
   HALF_HERO
+  /// Type-only hero: kicker + headline + intro on the page background.
+  TEXT_HERO
+  /// No hero: the page opens straight on its title and body.
+  NO_HERO
 }
 
 enum CategoryPageStatus {
@@ -104,6 +108,8 @@ enum CategoryPageStatus {
 enum CategoryPageKind {
   PRODUCT_PAGE
   NEWS_CATEGORY
+  /// Editorial page (About, Shipping, Contact…): hero + markdown body, no grid.
+  CONTENT_PAGE
 }
 
 model User {
@@ -696,6 +702,8 @@ model CategoryPage {
   kicker          String?
   headline        String?
   salesCopy       String?
+  /// Markdown body, rendered below the hero (used by CONTENT_PAGE).
+  body            String?
   heroImageUrl    String?
   ctaLabel        String?
   ctaHref         String?

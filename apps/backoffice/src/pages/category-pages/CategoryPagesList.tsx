@@ -16,6 +16,8 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'neutral'> = {
 const TEMPLATE_LABELS: Record<string, string> = {
   FULL_HERO: 'Full hero',
   HALF_HERO: 'Half hero',
+  TEXT_HERO: 'Text hero',
+  NO_HERO: 'No hero',
 };
 
 const FORMAT_LABELS: Record<string, string> = {
@@ -90,6 +92,8 @@ export function CategoryPagesList() {
           <option value="">All templates</option>
           <option value="FULL_HERO">Full hero</option>
           <option value="HALF_HERO">Half hero</option>
+          <option value="TEXT_HERO">Text hero</option>
+          <option value="NO_HERO">No hero</option>
         </select>
         <Link
           to="/category-pages/new"

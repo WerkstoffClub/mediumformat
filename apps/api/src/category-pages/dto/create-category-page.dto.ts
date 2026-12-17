@@ -49,6 +49,11 @@ export class CreateCategoryPageDto {
   salesCopy?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(50000)
+  body?: string;
+
+  @IsOptional()
   @IsUrl()
   heroImageUrl?: string;
 
