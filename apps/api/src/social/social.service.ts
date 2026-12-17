@@ -83,6 +83,29 @@ export class SocialService {
   }
 
   /** The Meta Commerce Catalog CSV; throws NotFound when token wrong or feed off. */
+  /** Tick/untick releases for the Meta catalogue. Touches only the 'meta' entry; writes only when the array changes. */
+  async setMeta(releaseIds: string[], on: boolean): Promise<{ updated: number; unknown: number }> {
+    const ids = [...new Set(releaseIds)];
+    return this.prisma.$transaction(async tx => {
+      const rows = await tx.release.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, channelListings: true },
+      });
+      let updated = 0;
+      for (const row of rows) {
+        const channels = channelsOf(row);
+        const has = channels.includes('meta');
+        if (has === on) continue;
+        await tx.release.update({
+          where: { id: row.id },
+          data: { channelListings: on ? [...channels, 'meta'] : channels.filter(c => c !== 'meta') },
+        });
+        updated++;
+      }
+      return { updated, unknown: ids.length - rows.length };
+    });
+  }
+
   async feedCsv(token: string): Promise<string> {
     const expected = process.env.SOCIAL_FEED_TOKEN;
     if (!expected || token !== expected) throw new NotFoundException();

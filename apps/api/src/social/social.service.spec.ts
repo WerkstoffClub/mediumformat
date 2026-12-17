@@ -50,3 +50,46 @@ describe('SocialService curation', () => {
     expect(by('C').warnings).toEqual([]);
   });
 });
+
+describe('SocialService.setMeta', () => {
+  function setupMeta(rows: Array<{ id: string; channelListings: unknown }>) {
+    const update = jest.fn(async () => ({}));
+    const findMany = jest.fn(async () => rows);
+    const tx = { release: { findMany, update } };
+    const prisma: any = { $transaction: jest.fn(async (fn: any) => fn(tx)), release: tx.release };
+    return { svc: new SocialService(prisma), update, findMany };
+  }
+
+  it('ticks a null-channel release from the defaults', async () => {
+    const { svc, update, findMany } = setupMeta([{ id: 'a', channelListings: null }]);
+    expect(await svc.setMeta(['a'], true)).toEqual({ updated: 1, unknown: 0 });
+    expect(update).toHaveBeenCalledWith({ where: { id: 'a' }, data: { channelListings: ['website', 'pos', 'meta'] } });
+    expect(findMany).toHaveBeenCalledWith({ where: { id: { in: ['a'] } }, select: { id: true, channelListings: true } });
+  });
+
+  it('skips the write when already ticked', async () => {
+    const { svc, update } = setupMeta([{ id: 'a', channelListings: ['pos', 'meta'] }]);
+    expect(await svc.setMeta(['a'], true)).toEqual({ updated: 0, unknown: 0 });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('unticks only meta, keeping order and other channels', async () => {
+    const { svc, update } = setupMeta([{ id: 'a', channelListings: ['website', 'meta', 'shopee'] }]);
+    expect(await svc.setMeta(['a'], false)).toEqual({ updated: 1, unknown: 0 });
+    expect(update).toHaveBeenCalledWith({ where: { id: 'a' }, data: { channelListings: ['website', 'shopee'] } });
+  });
+
+  it('skips unticking when meta is absent (including null channels)', async () => {
+    const { svc, update } = setupMeta([
+      { id: 'a', channelListings: null },
+      { id: 'b', channelListings: ['website'] },
+    ]);
+    expect(await svc.setMeta(['a', 'b'], false)).toEqual({ updated: 0, unknown: 0 });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('counts ids missing from the database as unknown', async () => {
+    const { svc } = setupMeta([{ id: 'a', channelListings: ['website'] }]);
+    expect(await svc.setMeta(['a', 'ghost'], true)).toEqual({ updated: 1, unknown: 1 });
+  });
+});
