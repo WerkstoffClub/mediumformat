@@ -1,4 +1,4 @@
-import { Release, SocialSettings } from '@prisma/client';
+import { RecordFormat, Release, SocialSettings } from '@prisma/client';
 
 export interface FeedRow {
   id: string;
@@ -10,6 +10,7 @@ export interface FeedRow {
   link: string;
   image_link: string;
   brand: string;
+  product_type: string;
 }
 
 export interface ListingWarning {
@@ -81,6 +82,7 @@ export function releaseToFeedRow(release: Release, settings: SocialSettings): Fe
     link,
     image_link: release.imageUrl ?? '',
     brand: release.label ?? 'Medium Format',
+    product_type: metaSetFor(release) ?? '',
   };
 }
 
@@ -100,17 +102,55 @@ export function channelsOf(release: Pick<Release, 'channelListings'>): string[] 
   return Array.isArray(v) ? (v as string[]) : [...DEFAULT_CHANNELS];
 }
 
-export type IneligibleReason = 'no stock' | 'no photo' | 'no slug';
+export type MetaSet =
+  | 'Vinyl' | 'Vinyl (Local)' | 'CD' | 'CD (Local)' | 'Cassette' | 'Cassette (Local)'
+  | 'CD Players' | 'Cassette Players' | 'Turntables' | 'Accessories';
 
-type EligibilityInput = Pick<Release, 'stock' | 'imageUrl' | 'slug'>;
+// DealPOS category leaf (stored in Release.genre by the sync), lowercased → Meta product set.
+const SET_BY_GENRE: Record<string, MetaSet> = {
+  'vinyl import': 'Vinyl',
+  'vinyl local': 'Vinyl (Local)',
+  'cd import': 'CD',
+  'cd local': 'CD (Local)',
+  'cassette import': 'Cassette',
+  'cassette local (used)': 'Cassette (Local)',
+  'cassette local (sealed)': 'Cassette (Local)',
+  'cd players': 'CD Players',
+  'cassette players': 'Cassette Players',
+  'turntables': 'Turntables',
+  'cd accessories': 'Accessories',
+  'music gears': 'Accessories',
+  'hardware': 'Accessories',
+  'speakers': 'Accessories',
+};
 
-// Ordered: first failing check wins. Append new reasons here.
+const BASE_BY_FORMAT: Partial<Record<RecordFormat, 'Vinyl' | 'CD' | 'Cassette'>> = {
+  LP: 'Vinyl', TWO_LP: 'Vinyl', THREE_LP: 'Vinyl', TWELVE_INCH: 'Vinyl', SEVEN_INCH: 'Vinyl',
+  CD: 'CD', TWO_CD: 'CD', CASSETTE: 'Cassette',
+};
+
+/** The Meta product set a release belongs to, or null when it stays out of the feed. */
+export function metaSetFor(r: Pick<Release, 'genre' | 'format' | 'country'>): MetaSet | null {
+  const genre = r.genre?.trim().toLowerCase() ?? '';
+  if (genre === 'merch' || genre === 'ongkir') return null;
+  const base = BASE_BY_FORMAT[r.format];
+  if (genre === 'fam licensing') return base === 'CD' || base === 'Cassette' ? `${base} (Local)` : null;
+  if (SET_BY_GENRE[genre]) return SET_BY_GENRE[genre];
+  if (!base) return null;
+  return /^(indonesia|id)$/i.test(r.country?.trim() ?? '') ? `${base} (Local)` : base;
+}
+
+export type IneligibleReason = 'no stock' | 'no photo' | 'no slug' | 'no category';
+
+type EligibilityInput = Pick<Release, 'stock' | 'imageUrl' | 'slug' | 'genre' | 'format' | 'country'>;
+
+// Ordered: first failing check wins. A new reason needs adding to IneligibleReason above too.
 const ELIGIBILITY_CHECKS: Array<[IneligibleReason, (r: EligibilityInput) => boolean]> = [
   ['no stock', r => r.stock <= 0],
   ['no photo', r => !r.imageUrl],
   ['no slug', r => !r.slug],
+  ['no category', r => metaSetFor(r) === null],
 ];
-
 export function metaIneligibleReason(release: EligibilityInput): IneligibleReason | null {
   return ELIGIBILITY_CHECKS.find(([, failed]) => failed(release))?.[0] ?? null;
 }

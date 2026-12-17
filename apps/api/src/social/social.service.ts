@@ -55,24 +55,24 @@ export class SocialService {
     const items: ListingRow[] = releases.map(release => {
       const onMeta = channelsOf(release).includes('meta');
       return {
-      releaseId: release.id,
-      title: `${release.artist} – ${release.title}`,
-      priceIdr: release.priceIdr,
-      stock: release.stock,
-      condition: release.condition,
-      imageUrl: release.imageUrl,
-      waPreviewUrl: settings.waPhone
-        ? buildWaLink(settings.waPhone, settings.waTemplate, {
-            artist: release.artist,
-            title: release.title,
-            price: formatPriceIdr(release.priceIdr),
-          })
-        : null,
-      warnings: onMeta ? listingWarnings(release, settings) : [],
-      onMeta,
-      eligible: metaEligible(release),
-      ineligibleReason: metaIneligibleReason(release),
-    };
+        releaseId: release.id,
+        title: `${release.artist} – ${release.title}`,
+        priceIdr: release.priceIdr,
+        stock: release.stock,
+        condition: release.condition,
+        imageUrl: release.imageUrl,
+        waPreviewUrl: settings.waPhone
+          ? buildWaLink(settings.waPhone, settings.waTemplate, {
+              artist: release.artist,
+              title: release.title,
+              price: formatPriceIdr(release.priceIdr),
+            })
+          : null,
+        warnings: onMeta ? listingWarnings(release, settings) : [],
+        onMeta,
+        eligible: metaEligible(release),
+        ineligibleReason: metaIneligibleReason(release),
+      };
     });
     return {
       items,
@@ -103,7 +103,7 @@ export class SocialService {
     }
     // Meta requires the header row even for an empty catalog
     if (rows.length === 0) {
-      return 'id,title,description,availability,condition,price,link,image_link,brand\n';
+      return 'id,title,description,availability,condition,price,link,image_link,brand,product_type\n';
     }
     return toCsv(rows);
   }

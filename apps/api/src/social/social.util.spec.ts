@@ -6,6 +6,7 @@ import {
   metaIneligibleReason,
   fillTemplate,
   listingWarnings,
+  metaSetFor,
   normalizeWaPhone,
   releaseToFeedRow,
 } from './social.util';
@@ -151,7 +152,7 @@ describe('channelsOf', () => {
 });
 
 describe('metaIneligibleReason', () => {
-  const ok = { stock: 2, imageUrl: 'https://i/x.jpg', slug: 'a-b' };
+  const ok = { stock: 2, imageUrl: 'https://i/x.jpg', slug: 'a-b', genre: 'Vinyl Import', format: RecordFormat.LP, country: null };
   it('flags each missing requirement', () => {
     expect(metaIneligibleReason({ ...ok, stock: 0 })).toBe('no stock');
     expect(metaIneligibleReason({ ...ok, imageUrl: null })).toBe('no photo');
@@ -159,12 +160,52 @@ describe('metaIneligibleReason', () => {
     expect(metaIneligibleReason({ ...ok, slug: null })).toBe('no slug');
   });
   it('checks stock before photo before slug', () => {
-    expect(metaIneligibleReason({ stock: 0, imageUrl: null, slug: null })).toBe('no stock');
-    expect(metaIneligibleReason({ stock: 1, imageUrl: null, slug: null })).toBe('no photo');
+    expect(metaIneligibleReason({ ...ok, stock: 0, imageUrl: null, slug: null })).toBe('no stock');
+    expect(metaIneligibleReason({ ...ok, stock: 1, imageUrl: null, slug: null })).toBe('no photo');
+  });
+  it('flags a release with no product set last', () => {
+    expect(metaIneligibleReason({ ...ok, genre: 'Merch' })).toBe('no category');
+    expect(metaIneligibleReason({ ...ok, genre: 'Merch', slug: null })).toBe('no slug');
   });
   it('is null when everything is present', () => {
     expect(metaIneligibleReason(ok)).toBeNull();
     expect(metaEligible(ok)).toBe(true);
     expect(metaEligible({ ...ok, stock: 0 })).toBe(false);
+  });
+});
+
+describe('metaSetFor', () => {
+  const F = RecordFormat;
+  it.each([
+    ['Vinyl Import', F.LP, null, 'Vinyl'],
+    ['Vinyl Local', F.LP, null, 'Vinyl (Local)'],
+    ['CD Import', F.CD, null, 'CD'],
+    ['CD Local', F.CD, null, 'CD (Local)'],
+    ['Cassette Import', F.CASSETTE, null, 'Cassette'],
+    ['Cassette Local (Used)', F.CASSETTE, null, 'Cassette (Local)'],
+    ['Cassette Local (Sealed)', F.CASSETTE, null, 'Cassette (Local)'],
+    ['CD Players', F.CD, null, 'CD Players'],
+    ['Cassette Players', F.CASSETTE, null, 'Cassette Players'],
+    ['Turntables', F.LP, null, 'Turntables'],
+    ['CD Accessories', F.MERCH, null, 'Accessories'],
+    ['Music Gears', F.MERCH, null, 'Accessories'],
+    ['Hardware', F.MERCH, null, 'Accessories'],
+    ['Speakers', F.MERCH, null, 'Accessories'],
+    ['FAM Licensing', F.CD, null, 'CD (Local)'],
+    ['FAM Licensing', F.TWO_CD, null, 'CD (Local)'],
+    ['FAM Licensing', F.CASSETTE, null, 'Cassette (Local)'],
+    ['FAM Licensing', F.LP, null, null],
+    ['vinyl import', F.LP, null, 'Vinyl'],
+    ['Merch', F.MERCH, null, null],
+    ['Merch', F.LP, null, null],
+    ['Ongkir', F.LP, null, null],
+    ['ongkir', F.MERCH, null, null],
+    ['Jazz', F.LP, 'Indonesia', 'Vinyl (Local)'],
+    ['Jazz', F.SEVEN_INCH, 'ID', 'Vinyl (Local)'],
+    ['Jazz', F.TWO_CD, 'Japan', 'CD'],
+    [null, F.CASSETTE, null, 'Cassette'],
+    [null, F.MERCH, null, null],
+  ])('%s / %s / %s -> %s', (genre, format, country, expected) => {
+    expect(metaSetFor({ genre, format, country })).toBe(expected);
   });
 });
