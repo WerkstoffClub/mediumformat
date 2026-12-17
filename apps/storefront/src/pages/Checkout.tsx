@@ -98,13 +98,10 @@ export default function Checkout() {
         lines: lines.map(l => ({ releaseId: l.releaseId, qty: l.qty })),
       });
       try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order)); } catch { /* private mode */ }
-      clear();
-      if (order.paymentUrl) {
-        // Off to Xendit's page; it sends the shopper back to /order/:number. Keep the button locked meanwhile.
-        window.location.assign(order.paymentUrl);
-        return;
-      }
+      // Before leaving for Xendit, so Back from its page lands on the order and its "Pay now" link, not an empty cart.
       navigate(`/order/${order.number}`, { replace: true });
+      clear();
+      if (order.paymentUrl) window.location.assign(order.paymentUrl);
     } catch (err) {
       setError(checkoutErrorMessage(err));
       setSubmitting(false);
@@ -128,7 +125,7 @@ export default function Checkout() {
               <label className="co-field"><span>Email</span>
                 <input className="fld" name="email" type="email" required maxLength={160} autoComplete="email" /></label>
               <label className="co-field"><span>WhatsApp number</span>
-                <input className="fld" name="phone" type="tel" required pattern="\+?[0-9 ()\-]{8,20}" placeholder="0812 3456 7890" autoComplete="tel" /></label>
+                <input className="fld" name="phone" type="tel" required pattern="\+?[0-9 \(\)\-]{8,20}" placeholder="0812 3456 7890" autoComplete="tel" /></label>
             </div>
           </fieldset>
 
