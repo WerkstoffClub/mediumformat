@@ -55,6 +55,21 @@ export function formatPriceIdr(priceIdr: number): string {
   return `Rp ${idr.format(priceIdr)}`;
 }
 
+/** "LP · Genre · Label: … · Cat# … · (year)"; empty string when nothing is known. */
+export function feedDescription(r: Pick<Release, 'format' | 'genre' | 'label' | 'catNumber' | 'year'>): string {
+  return [
+    r.format.replace(/_/g, ' '),
+    r.genre,
+    r.label && `Label: ${r.label}`,
+    r.catNumber && `Cat# ${r.catNumber}`,
+    r.year && `(${r.year})`,
+  ].filter(Boolean).join(' · ');
+}
+
+export function feedCondition(r: Pick<Release, 'condition'>): 'new' | 'used' {
+  return r.condition === 'M' ? 'new' : 'used';
+}
+
 /** Map a Release to a Meta Commerce Catalog feed row. */
 export function releaseToFeedRow(release: Release, settings: SocialSettings): FeedRow {
   const title = releaseDisplayTitle(release);
@@ -65,19 +80,12 @@ export function releaseToFeedRow(release: Release, settings: SocialSettings): Fe
     : settings.waPhone
       ? buildWaLink(settings.waPhone, settings.waTemplate, { artist: release.artist, title: release.title, price })
       : '';
-  const description = [
-    release.format.replace(/_/g, ' '),
-    release.genre,
-    release.label && `Label: ${release.label}`,
-    release.catNumber && `Cat# ${release.catNumber}`,
-    release.year && `(${release.year})`,
-  ].filter(Boolean).join(' · ');
   return {
     id: release.id,
     title,
-    description: description || title,
+    description: feedDescription(release) || releaseDisplayTitle(release),
     availability: release.stock > 0 ? 'in stock' : 'out of stock',
-    condition: release.condition === 'M' ? 'new' : 'used',
+    condition: feedCondition(release),
     price: `${release.priceIdr} IDR`,
     link,
     image_link: release.imageUrl ?? '',
