@@ -8,6 +8,7 @@ const INDEX = `<!doctype html>
   <meta charset="UTF-8" />
   <title>Medium Format® — Storefront</title>
   <meta name="description" content="site default" />
+  <meta name="facebook-domain-verification" content="abc123" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Site" />
   <meta property="og:image" content="/og-default.png" />
@@ -84,6 +85,10 @@ describe('renderReleaseHead', () => {
 
   it('builds the feed-style description when seoDescription is absent', () => {
     expect(render()).toContain('name="description" content="LP · Rock · Label: Lbl · Cat# C1 · (1999)"');
+  });
+
+  it('keeps the Facebook domain verification tag', () => {
+    expect(render()).toContain('<meta name="facebook-domain-verification" content="abc123" />');
   });
 
   it('leaves scripts and stylesheets untouched', () => {

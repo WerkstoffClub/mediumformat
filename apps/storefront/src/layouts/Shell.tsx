@@ -17,6 +17,7 @@ export function Shell() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = 'Medium Format® — Storefront';
     trackPageView(pathname);
   }, [pathname]);
 

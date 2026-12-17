@@ -64,6 +64,10 @@ services:
       # Persist files the API writes (public /uploads/ + import attachments in .uploads).
       - /opt/mediumformat/data/uploads:/repo/apps/api/uploads
       - /opt/mediumformat/data/import-uploads:/repo/apps/api/.uploads
+      # Built storefront (the same dir Caddy serves at /srv). The API reads /srv/index.html to
+      # render /releases/<slug> meta tags. Mount the directory, never the file: rsync replaces
+      # index.html with a new inode on each deploy, which a single-file bind mount would not follow.
+      - /opt/mediumformat/site:/srv:ro
     restart: unless-stopped
     env_file:
       - /opt/mediumformat/api.env

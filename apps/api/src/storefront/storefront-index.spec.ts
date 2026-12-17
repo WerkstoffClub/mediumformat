@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { Logger } from '@nestjs/common';
 import { FALLBACK_INDEX, StorefrontIndex } from './storefront-index';
 
 describe('StorefrontIndex', () => {
@@ -42,7 +43,12 @@ describe('StorefrontIndex', () => {
     expect(idx.read()).toBe('cccc');
   });
 
-  it('returns the fallback for a missing path', () => {
-    expect(new StorefrontIndex().read()).toBe(FALLBACK_INDEX);
+  it('returns the fallback for a missing path and warns once', () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const idx = new StorefrontIndex();
+    expect(idx.read()).toBe(FALLBACK_INDEX);
+    expect(idx.read()).toBe(FALLBACK_INDEX);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });
