@@ -135,7 +135,7 @@ export function metaSetFor(r: Pick<Release, 'genre' | 'format' | 'country'>): Me
   if (genre === 'merch' || genre === 'ongkir') return null;
   const base = BASE_BY_FORMAT[r.format];
   if (genre === 'fam licensing') return base === 'CD' || base === 'Cassette' ? `${base} (Local)` : null;
-  if (SET_BY_GENRE[genre]) return SET_BY_GENRE[genre];
+  if (Object.prototype.hasOwnProperty.call(SET_BY_GENRE, genre)) return SET_BY_GENRE[genre];
   if (!base) return null;
   return /^(indonesia|id)$/i.test(r.country?.trim() ?? '') ? `${base} (Local)` : base;
 }

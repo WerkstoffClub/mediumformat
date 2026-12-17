@@ -205,6 +205,7 @@ describe('metaSetFor', () => {
     ['Jazz', F.TWO_CD, 'Japan', 'CD'],
     [null, F.CASSETTE, null, 'Cassette'],
     [null, F.MERCH, null, null],
+    ['constructor', F.LP, null, 'Vinyl'],
   ])('%s / %s / %s -> %s', (genre, format, country, expected) => {
     expect(metaSetFor({ genre, format, country })).toBe(expected);
   });
