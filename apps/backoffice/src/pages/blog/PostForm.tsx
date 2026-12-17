@@ -12,13 +12,13 @@ const CATEGORIES: { value: PostCategory; label: string }[] = [
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">{label}</label>
+      <label className="block text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">{label}</label>
       {children}
     </div>
   );
 }
 
-const inputCls = "w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)]";
+const inputCls = "w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--brand)]";
 
 function slugify(str: string) {
   return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -79,7 +79,7 @@ export function PostForm() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-[18px] font-black tracking-tight text-[var(--text-primary)] mb-5">
+      <h1 className="text-h2 font-black tracking-tight text-[var(--text-primary)] mb-5">
         {isEdit ? 'Edit Post' : 'New Post'}
       </h1>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -111,13 +111,13 @@ export function PostForm() {
             <textarea className={`${inputCls} resize-none`} rows={2} value={form.excerpt} onChange={set('excerpt')} placeholder="Short summary shown in listings..." />
           </Field>
           <Field label="Body *">
-            <textarea className={`${inputCls} resize-y font-mono text-[11px]`} rows={12} value={form.body} onChange={set('body')} required minLength={10} placeholder="Write your post content here (Markdown supported in Phase 3 storefront)..." />
+            <textarea className={`${inputCls} resize-y font-mono text-micro`} rows={12} value={form.body} onChange={set('body')} required minLength={10} placeholder="Write your post content here (Markdown supported in Phase 3 storefront)..." />
           </Field>
         </div>
-        {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-micro text-[var(--danger)]">{error}</p>}
         <div className="flex gap-3">
-          <button type="button" onClick={() => navigate('/cms?tab=news')} className="px-4 py-2 border border-[var(--border)] rounded-md text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
-          <button type="submit" disabled={loading} className="px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-[12px] font-bold rounded-md disabled:opacity-50 transition-colors">
+          <button type="button" onClick={() => navigate('/cms?tab=news')} className="px-4 py-2 border border-[var(--border)] rounded-md text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+          <button type="submit" disabled={loading} className="px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-meta font-bold rounded-md disabled:opacity-50 transition-colors">
             {loading ? 'Saving...' : isEdit ? 'Save Changes' : 'Publish Post'}
           </button>
         </div>

@@ -199,7 +199,7 @@ export function ReleaseForm() {
       <div className="mx-auto w-full max-w-[940px] px-6 py-8 max-md:px-4 max-md:py-6">
         {/* page header — a live identity card that fills in as you edit */}
         <div className="mb-5">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mb-3">
+          <div className="flex items-center gap-2 text-micro text-[var(--text-muted)] mb-3">
             <Link to="/inventory" className="hover:text-[var(--text-primary)]">Inventory</Link>
             <span className="text-[var(--text-faint)]">/</span>
             <span className="text-[var(--text-secondary)]">
@@ -213,32 +213,32 @@ export function ReleaseForm() {
             </span>
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-[22px] font-semibold tracking-[-0.03em] leading-7 text-[var(--text-primary)] truncate">
+              <h1 className="text-h1 font-semibold tracking-[-0.03em] leading-7 text-[var(--text-primary)] truncate">
                 {form.artist || (isEdit ? 'Untitled release' : 'Add release')}
               </h1>
-              <p className="text-[14px] text-[var(--text-secondary)] leading-tight truncate mt-0.5">
+              <p className="text-body text-[var(--text-secondary)] leading-tight truncate mt-0.5">
                 {form.title || (isEdit ? '—' : 'New release for the catalogue')}
               </p>
               <div className="flex items-center gap-x-2.5 gap-y-1.5 flex-wrap mt-2.5">
                 {metaBits.length > 0 && (
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  <span className="font-mono text-micro text-[var(--text-muted)]">
                     {metaBits.join(' · ')}
                   </span>
                 )}
                 {condLabel(form.condition) && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">
+                  <span className="text-micro font-mono px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">
                     {condLabel(form.condition)}
                   </span>
                 )}
                 {isEdit && (
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap ${stockPill[1]}`}>
+                  <span className={`text-micro px-2 py-0.5 rounded-full whitespace-nowrap ${stockPill[1]}`}>
                     {stockPill[0]} · <span className="font-mono">{stock}</span>
                   </span>
                 )}
                 {flags.map(f => (
                   <span
                     key={f}
-                    className="text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]"
+                    className="text-micro px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-muted)]"
                   >
                     {f}
                   </span>
@@ -247,23 +247,23 @@ export function ReleaseForm() {
             </div>
 
             <div className="text-right flex-shrink-0 max-sm:text-left">
-              <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Price</p>
-              <p className="font-mono text-[19px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">
+              <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">Price</p>
+              <p className="font-mono text-h2 font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-none mt-1.5">
                 {form.priceIdr ? fmtIdr(form.priceIdr) : '—'}
               </p>
             </div>
           </div>
 
           {isEdit && form.dealposVariantId && (
-            <p className="text-[12px] text-[var(--text-muted)] mt-3">
+            <p className="text-meta text-[var(--text-muted)] mt-3">
               Synced from DealPOS · variant{' '}
-              <span className="font-mono text-[11px]">{form.dealposVariantId}</span>
+              <span className="font-mono text-micro">{form.dealposVariantId}</span>
             </p>
           )}
         </div>
 
         {error && (
-          <div className="text-[12px] text-[var(--danger)] border border-[var(--danger)] rounded-md px-3 py-2 mb-4">
+          <div className="text-meta text-[var(--danger)] border border-[var(--danger)] rounded-md px-3 py-2 mb-4">
             {error}
           </div>
         )}
@@ -284,21 +284,21 @@ export function ReleaseForm() {
       {/* sticky footer bar — floats over the form (Level 2) */}
       <div className="fixed bottom-0 left-[232px] right-0 max-md:left-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border)] shadow-[0_-4px_12px_rgba(0,0,0,0.28)]">
         <div className="mx-auto max-w-[940px] flex items-center gap-3 px-6 max-md:px-4 py-3">
-          <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+          <span className="flex items-center gap-1.5 text-micro text-[var(--text-muted)]">
             <span className={`w-1.5 h-1.5 rounded-full ${isEdit ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'}`} />
             {isEdit ? 'Editing saved release' : 'New release'}
           </span>
           <span className="flex-1" />
           <Link
             to="/inventory"
-            className="px-3.5 py-[9px] rounded-[6px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors"
+            className="px-3.5 py-[9px] rounded-[6px] text-small font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-4 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-semibold hover:opacity-[.88] disabled:opacity-50 transition-opacity"
+            className="inline-flex items-center gap-1.5 px-4 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50 transition-opacity"
           >
             {!loading && (
               <svg

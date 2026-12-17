@@ -52,7 +52,7 @@ export function Topbar({ onOpenPalette, onOpenNav }: { onOpenPalette: () => void
         <img src={`${import.meta.env.BASE_URL}MF_Lockup_Black.svg`} alt="Medium Format" className="h-[15px] w-auto dark:hidden" />
         <img src={`${import.meta.env.BASE_URL}MF_Lockup_White.svg`} alt="Medium Format" className="h-[15px] w-auto hidden dark:block" />
       </span>
-      <nav className="flex max-md:hidden items-center gap-[7px] text-[12px] whitespace-nowrap" aria-label="Breadcrumb">
+      <nav className="flex max-md:hidden items-center gap-[7px] text-meta whitespace-nowrap" aria-label="Breadcrumb">
         <span className="text-[var(--text-muted)]">Medium Format</span>
         <span className="text-[var(--text-muted)]">/</span>
         <span className="text-[var(--text-primary)]">{crumb}</span>
@@ -64,8 +64,8 @@ export function Topbar({ onOpenPalette, onOpenNav }: { onOpenPalette: () => void
         aria-label="Open command palette"
       >
         <svg viewBox="0 0 24 24" className="w-[15px] h-[15px] text-[var(--text-muted)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span className="text-[13px] text-[var(--text-muted)] flex-1 truncate">Search orders, catalogue, customers…</span>
-        <span className="text-[11px] text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border)] rounded px-1.5 py-px flex-shrink-0">⌘K</span>
+        <span className="text-small text-[var(--text-muted)] flex-1 truncate">Search orders, catalogue, customers…</span>
+        <span className="text-micro text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border)] rounded px-1.5 py-px flex-shrink-0">⌘K</span>
       </button>
 
       <div className="flex items-center gap-2.5 max-md:gap-1 flex-shrink-0">

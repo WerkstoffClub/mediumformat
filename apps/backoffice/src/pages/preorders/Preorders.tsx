@@ -146,7 +146,7 @@ export function Preorders() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setScope(t.key)}
-                className={`text-[12px] font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
+                className={`text-meta font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
                   on
                     ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -165,7 +165,7 @@ export function Preorders() {
         />
         <button
           onClick={() => setSelected({ mode: 'new' })}
-          className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
+          className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
         >
           + Add preorder
         </button>
@@ -174,7 +174,7 @@ export function Preorders() {
       {toast && (
         <div
           role="status"
-          className={`mb-3 text-[12px] px-3 py-2 rounded-[6px] border ${
+          className={`mb-3 text-meta px-3 py-2 rounded-[6px] border ${
             toast.kind === 'ok'
               ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]'
               : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
@@ -245,7 +245,7 @@ function EtaCell({ eta }: { eta: string | null }) {
     <span className="inline-flex flex-col gap-0.5 whitespace-nowrap">
       <span className="text-[var(--text-primary)]">{fmtDate(eta)}</span>
       <span
-        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border border-[var(--border)] w-fit"
+        className="inline-flex items-center gap-1 text-micro px-1.5 py-0.5 rounded-full border border-[var(--border)] w-fit"
         style={{ color }}
       >
         <span className="w-1 h-1 rounded-full" style={{ background: color }} />
@@ -271,13 +271,13 @@ function PreorderRow({
           {r.imageUrl ? (
             <ReleaseCover imageUrl={r.imageUrl} format={r.format} alt={r.title} />
           ) : (
-            <span className="text-[10px] font-mono text-[var(--text-muted)]">{initials}</span>
+            <span className="text-micro font-mono text-[var(--text-muted)]">{initials}</span>
           )}
         </div>
       </td>
       <td className={`${tdCls} max-w-[280px] truncate`}>
         <p className="text-[var(--text-primary)] font-medium truncate">{r.artist}</p>
-        <p className="text-[var(--text-muted)] text-[11px] truncate">{r.title}</p>
+        <p className="text-[var(--text-muted)] text-micro truncate">{r.title}</p>
       </td>
       <td className={`${tdCls} text-[var(--text-muted)]`}>{r.format}</td>
       <td className={`${tdCls} font-mono text-right whitespace-nowrap text-[var(--text-primary)]`}>
@@ -290,21 +290,21 @@ function PreorderRow({
         <div className="inline-flex items-center gap-2">
           <button
             onClick={onEditEta}
-            className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="text-micro text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             Edit ETA
           </button>
           <span className="text-[var(--text-faint)]">·</span>
           <button
             onClick={onOpen}
-            className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="text-micro text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             Open release
           </button>
           <span className="text-[var(--text-faint)]">·</span>
           <button
             onClick={onRemove}
-            className="text-[11px] text-[var(--danger)] hover:opacity-80"
+            className="text-micro text-[var(--danger)] hover:opacity-80"
           >
             Remove
           </button>
@@ -317,14 +317,14 @@ function PreorderRow({
 function KpiTile({ label, value, meta, title }: { label: string; value: string; meta: string; title?: string }) {
   return (
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-4 py-3">
-      <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</span>
+      <span className="block text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</span>
       <span
-        className="block font-mono text-[22px] font-medium tracking-[-0.02em] text-[var(--text-primary)] mt-1.5 [font-variant-numeric:tabular-nums]"
+        className="block font-mono text-h1 font-medium tracking-[-0.02em] text-[var(--text-primary)] mt-1.5 [font-variant-numeric:tabular-nums]"
         title={title}
       >
         {value}
       </span>
-      <span className="block text-[11px] text-[var(--text-faint)] mt-1">{meta}</span>
+      <span className="block text-micro text-[var(--text-faint)] mt-1">{meta}</span>
     </div>
   );
 }

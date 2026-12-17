@@ -69,7 +69,7 @@ export function Events() {
           aria-label="Status"
           value={status}
           onChange={e => setParam('status', e.target.value, 'all')}
-          className="text-[12px] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-[var(--text-secondary)]"
+          className="text-meta bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-[var(--text-secondary)]"
         >
           {STATUS_FILTER.map(s => <option key={s.value} value={s.value}>Status: {s.label}</option>)}
         </select>
@@ -89,11 +89,11 @@ export function Events() {
                   <td className={`${tdCls} whitespace-nowrap text-[var(--text-secondary)]`}>{fmtShowTime(e.startsAt)}</td>
                   <td className={tdCls}>
                     <p className="font-medium text-[var(--text-primary)]">{e.title}</p>
-                    {e.lineup && <p className="text-[10.5px] text-[var(--text-muted)]">{e.lineup}</p>}
+                    {e.lineup && <p className="text-micro text-[var(--text-muted)]">{e.lineup}</p>}
                   </td>
                   <td className={tdCls}>
                     <p className="text-[var(--text-secondary)]">{e.venue.name}</p>
-                    {e.venue.area && <p className="text-[10.5px] text-[var(--text-muted)]">{e.venue.area}</p>}
+                    {e.venue.area && <p className="text-micro text-[var(--text-muted)]">{e.venue.area}</p>}
                   </td>
                   <td className={`${tdCls} font-mono text-right`}>{fmtNum(e.tierCount)}</td>
                   <td className={`${tdCls} font-mono text-right`}>{e.priceFrom != null ? fmtRp(e.priceFrom) : '—'}</td>

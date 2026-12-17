@@ -15,7 +15,7 @@ const emptyLine = (): DraftLine => ({
 });
 
 const cellInputCls =
-  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-[12px] outline-none focus:border-[var(--text-muted)]';
+  'w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-meta outline-none focus:border-[var(--text-muted)]';
 
 /** Editable grid for the parsed invoice lines — table-like editor mirroring
  *  purchase-orders/LineEditor.tsx. Keeps extendedNative in sync with qty ×
@@ -38,21 +38,21 @@ export function LineEditor({ value, currency, onChange }: LineEditorProps) {
   return (
     <div>
       <div className="border border-[var(--border)] rounded-[8px] overflow-x-auto bg-[var(--bg-surface)]">
-        <table className="w-full border-collapse text-[12px] min-w-[880px]">
+        <table className="w-full border-collapse text-meta min-w-[880px]">
           <thead>
             <tr className="bg-[var(--bg-overlay)]">
-              <th className="text-left px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">Artist / Title</th>
-              <th className="text-left px-2 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[130px]">Format</th>
-              <th className="text-right px-2 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[64px]">Qty</th>
-              <th className="text-right px-2 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[100px]">Unit price</th>
-              <th className="text-right px-3 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Extended</th>
+              <th className="text-left px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">Artist / Title</th>
+              <th className="text-left px-2 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[130px]">Format</th>
+              <th className="text-right px-2 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[64px]">Qty</th>
+              <th className="text-right px-2 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[100px]">Unit price</th>
+              <th className="text-right px-3 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)] w-[110px]">Extended</th>
               <th className="border-b border-[var(--border-sub)] w-[32px]" />
             </tr>
           </thead>
           <tbody>
             {value.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-5 text-center text-[11px] text-[var(--text-faint)]">
+                <td colSpan={6} className="px-3 py-5 text-center text-micro text-[var(--text-faint)]">
                   No lines yet — parse an invoice, or add the first item.
                 </td>
               </tr>
@@ -72,7 +72,7 @@ export function LineEditor({ value, currency, onChange }: LineEditorProps) {
       <button
         type="button"
         onClick={add}
-        className="mt-2 text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
+        className="mt-2 text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors"
       >
         + Add line
       </button>
@@ -116,7 +116,7 @@ function LineRow({
           className={cellInputCls}
         />
         {(line.catNumber || line.barcode) && (
-          <span className="block font-mono text-[10px] text-[var(--text-faint)] mt-1 truncate">
+          <span className="block font-mono text-micro text-[var(--text-faint)] mt-1 truncate">
             {[line.catNumber, line.barcode].filter(Boolean).join(' · ')}
           </span>
         )}
@@ -129,7 +129,7 @@ function LineRow({
         >
           {FORMATS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-        {line.formatRaw && <span className="block text-[10px] text-[var(--text-faint)] mt-1 truncate">"{line.formatRaw}"</span>}
+        {line.formatRaw && <span className="block text-micro text-[var(--text-faint)] mt-1 truncate">"{line.formatRaw}"</span>}
       </td>
       <td className="px-2 py-2">
         <input
@@ -141,7 +141,7 @@ function LineRow({
           className={`${cellInputCls} text-right font-mono`}
         />
         {line.qtyBackorder > 0 && (
-          <span className="block text-[10px] text-[var(--warning)] mt-1 text-right whitespace-nowrap">{line.qtyBackorder} backorder</span>
+          <span className="block text-micro text-[var(--warning)] mt-1 text-right whitespace-nowrap">{line.qtyBackorder} backorder</span>
         )}
       </td>
       <td className="px-2 py-2">
@@ -165,7 +165,7 @@ function LineRow({
           onChange={e => onChange({ extendedNative: Number(e.target.value) })}
           className={`${cellInputCls} text-right font-mono`}
         />
-        <span className="block text-[10px] text-[var(--text-faint)] mt-1 text-right whitespace-nowrap">{fmtNative(line.extendedNative, currency)}</span>
+        <span className="block text-micro text-[var(--text-faint)] mt-1 text-right whitespace-nowrap">{fmtNative(line.extendedNative, currency)}</span>
       </td>
       <td className="px-2 py-2 text-center">
         <button

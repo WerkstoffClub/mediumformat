@@ -43,7 +43,7 @@
   .mf-stack-table tbody tr:hover { box-shadow: none !important; }
   .mf-stack-table td { border: none !important; padding: 4px 12px !important; text-align: left !important; }
   .mf-stack-table td[data-k]::before {
-    content: attr(data-k); display: inline-block; width: 96px; font-size: 10px; font-weight: 600;
+    content: attr(data-k); display: inline-block; width: 96px; font-size: 11px; font-weight: 600;
     text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted);
   }
 }

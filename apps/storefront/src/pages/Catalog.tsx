@@ -319,7 +319,7 @@ export default function Catalog() {
         ) : error ? (
           <div style={{ padding: 20 }}>
             <div
-              className="text-[13px] py-6 px-4 rcard"
+              className="text-small py-6 px-4 rcard"
               style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}
             >
               Could not load catalog: {error}
@@ -328,7 +328,7 @@ export default function Catalog() {
         ) : visibleReleases.length === 0 ? (
           <div style={{ padding: 20 }}>
             <div
-              className="text-center text-[13px] py-16 rcard"
+              className="text-center text-small py-16 rcard"
               style={{ color: 'var(--mute)', cursor: 'default' }}
             >
               No records match those filters.

@@ -113,12 +113,12 @@ export function Pos() {
         {/* Left — product browser */}
         <div className="min-h-0 max-md:min-h-[calc(100vh-200px)] flex flex-col gap-2">
           <label className="flex items-center gap-2 bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg px-3 py-2 flex-shrink-0">
-            <span className="text-[11px] uppercase tracking-[0.05em] font-semibold text-[var(--text-muted)] whitespace-nowrap">Selling at</span>
+            <span className="text-micro uppercase tracking-[0.05em] font-semibold text-[var(--text-muted)] whitespace-nowrap">Selling at</span>
             <select
               aria-label="Selling at"
               value={locationId}
               onChange={e => chooseLocation(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent text-[13px] text-[var(--text-primary)] outline-none cursor-pointer"
+              className="flex-1 min-w-0 bg-transparent text-small text-[var(--text-primary)] outline-none cursor-pointer"
             >
               <option value="">Home store (each item's usual location)</option>
               {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -163,14 +163,14 @@ export function Pos() {
           onClick={() => setCartSheetOpen(true)}
           className="hidden max-md:flex fixed left-4 right-4 bottom-4 z-40 h-14 items-center gap-3 px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] shadow-[0_8px_24px_rgba(0,0,0,.45)] active:scale-[0.99] transition-transform"
         >
-          <span className="w-8 h-8 rounded-md bg-[var(--accent-text)] text-[var(--accent)] font-mono text-[13px] font-semibold flex items-center justify-center flex-shrink-0">
+          <span className="w-8 h-8 rounded-md bg-[var(--accent-text)] text-[var(--accent)] font-mono text-small font-semibold flex items-center justify-center flex-shrink-0">
             {itemCount}
           </span>
           <span className="flex-1 min-w-0 text-left">
-            <span className="block text-[12px] opacity-70 leading-tight">Cart</span>
-            <span className="block font-mono text-[15px] font-semibold leading-tight truncate">{fmtIdr(totalIdr)}</span>
+            <span className="block text-meta opacity-70 leading-tight">Cart</span>
+            <span className="block font-mono text-body-lg font-semibold leading-tight truncate">{fmtIdr(totalIdr)}</span>
           </span>
-          <span className="text-[13px] font-semibold flex items-center gap-1">
+          <span className="text-small font-semibold flex items-center gap-1">
             View
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
           </span>
@@ -199,13 +199,13 @@ function ChargeBar({ total, disabled, onCharge }: { total: number; disabled: boo
   return (
     <div className="flex-shrink-0 border-t border-[var(--border-sub)] bg-[var(--bg-surface)] px-4 py-3 flex items-center gap-4">
       <div className="flex-shrink-0">
-        <p className="text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">Amount due</p>
-        <p className="font-mono text-[20px] font-medium text-[var(--text-primary)] leading-tight">{fmtIdr(total)}</p>
+        <p className="text-micro uppercase tracking-[0.05em] text-[var(--text-muted)]">Amount due</p>
+        <p className="font-mono text-h2 font-medium text-[var(--text-primary)] leading-tight">{fmtIdr(total)}</p>
       </div>
       <button
         onClick={onCharge}
         disabled={disabled}
-        className="flex-1 h-[52px] rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[15px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-100"
+        className="flex-1 h-[52px] rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-body-lg font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-100"
       >
         Charge
         <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
@@ -252,7 +252,7 @@ function MobileCartSheet({
           <span className="w-11 h-1 rounded-full bg-[var(--border)]" />
         </div>
         <div className="flex-shrink-0 flex items-center justify-between px-4 pb-2 border-b border-[var(--border-sub)]">
-          <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Cart</h2>
+          <h2 className="text-body-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Cart</h2>
           <button
             onClick={onClose}
             aria-label="Close"
@@ -278,7 +278,7 @@ function MobileCartSheet({
           <button
             onClick={onCharge}
             disabled={lines.length === 0}
-            className="w-full h-14 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[15px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed"
+            className="w-full h-14 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-body-lg font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all disabled:bg-[var(--bg-overlay)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed"
           >
             Charge {fmtIdr(totals.total)}
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>

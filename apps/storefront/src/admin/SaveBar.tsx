@@ -6,7 +6,7 @@ export function SaveBar() {
 
   return (
     <div
-      className="fixed left-1/2 z-[215] flex items-center gap-3 -translate-x-1/2 rounded-[var(--r-pill)] px-4 py-2 text-[13px] backdrop-blur"
+      className="fixed left-1/2 z-[215] flex items-center gap-3 -translate-x-1/2 rounded-[var(--r-pill)] px-4 py-2 text-small backdrop-blur"
       style={{
         bottom: 'calc(var(--player-h) + 72px)',
         background: 'var(--surface)',
@@ -25,7 +25,7 @@ export function SaveBar() {
         type="button"
         onClick={discardAll}
         disabled={saving}
-        className="text-[12px]"
+        className="text-meta"
         style={{ color: 'var(--mute)' }}
       >
         Discard
@@ -34,7 +34,7 @@ export function SaveBar() {
         type="button"
         onClick={() => void save()}
         disabled={saving}
-        className="rounded-[var(--r-pill)] px-3 py-1 text-[12px] font-medium disabled:opacity-50"
+        className="rounded-[var(--r-pill)] px-3 py-1 text-meta font-medium disabled:opacity-50"
         style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
       >
         {saving ? 'Saving…' : 'Save changes'}

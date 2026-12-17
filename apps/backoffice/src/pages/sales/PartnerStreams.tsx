@@ -45,7 +45,7 @@ function RangeBar({ days, setDays, link }: { days: Days; setDays: (d: Days) => v
   );
 }
 
-const linkCls = 'text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]';
+const linkCls = 'text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]';
 
 /** Analytics · Peers stream — ticket sales only (never mixed with Dealers). */
 export function PeersPanel() {
@@ -56,7 +56,7 @@ export function PeersPanel() {
   return (
     <div>
       <RangeBar days={days} setDays={setDays} link={<Link to="/events" className={linkCls}>Shows & tickets →</Link>} />
-      {failed && <p className="text-[12px] text-[var(--danger)] mb-3">Could not load Peers analytics.</p>}
+      {failed && <p className="text-meta text-[var(--danger)] mb-3">Could not load Peers analytics.</p>}
       <div className="grid grid-cols-4 gap-3 mb-4 max-md:grid-cols-2">
         <Stat label={`Tickets sold · ${days}D`} value={data ? fmtNum(data.tickets) : '—'}>valid tickets</Stat>
         <Stat label={`Ticket revenue · ${days}D`} value={data ? fmtRpShort(data.revenue) : '—'}>before MF fee</Stat>
@@ -98,7 +98,7 @@ export function DealersPanel() {
   return (
     <div>
       <RangeBar days={days} setDays={setDays} link={<Link to="/dealers" className={linkCls}>Dealers →</Link>} />
-      {failed && <p className="text-[12px] text-[var(--danger)] mb-3">Could not load Dealers analytics.</p>}
+      {failed && <p className="text-meta text-[var(--danger)] mb-3">Could not load Dealers analytics.</p>}
       <div className="grid grid-cols-4 gap-3 mb-4 max-md:grid-cols-2">
         <Stat label={`POS sales · ${days}D`} value={data ? fmtRpShort(data.amount) : '—'}>paid transactions</Stat>
         <Stat label={`Transactions · ${days}D`} value={data ? fmtNum(data.txns) : '—'}>avg basket {data ? fmtRpShort(data.avgBasket) : '—'}</Stat>

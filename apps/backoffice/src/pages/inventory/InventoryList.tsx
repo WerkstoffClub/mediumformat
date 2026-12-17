@@ -27,7 +27,7 @@ function StockPill({ release }: { release: Release }) {
   } as const;
   const [label, cls] = map[state];
   return (
-    <span className={`inline-flex items-center gap-[5px] text-[11px] font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap ${cls}`}>
+    <span className={`inline-flex items-center gap-[5px] text-micro font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap ${cls}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current flex-shrink-0" />
       {label}
     </span>
@@ -39,7 +39,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
     <button
       onClick={onClick}
       type="button"
-      className={`text-[13px] font-medium px-3 py-1 min-h-[28px] rounded-full border transition-colors ${
+      className={`text-small font-medium px-3 py-1 min-h-[28px] rounded-full border transition-colors ${
         on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
       }`}
     >
@@ -106,9 +106,9 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
 
   const clearFilters = () => { setFormat(''); setCondition(''); setStock(''); setGenre(''); setPage(1); };
 
-  const th = 'text-left px-3.5 pt-3 pb-2.5 text-[11px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold whitespace-nowrap';
-  const td = 'px-3.5 py-[11px] border-t border-[var(--border)] text-[13px] text-[var(--text-secondary)] align-middle';
-  const btnSec = 'inline-flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors';
+  const th = 'text-left px-3.5 pt-3 pb-2.5 text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold whitespace-nowrap';
+  const td = 'px-3.5 py-[11px] border-t border-[var(--border)] text-small text-[var(--text-secondary)] align-middle';
+  const btnSec = 'inline-flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors';
 
   return (
     <div>
@@ -118,7 +118,7 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
           <svg viewBox="0 0 24 24" className="w-[15px] h-[15px] text-[var(--text-muted)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input
             aria-label="Search releases"
-            className="bg-transparent text-[13px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
+            className="bg-transparent text-small outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
             placeholder="Search artist, title, label, cat# or barcode…"
             value={search}
             onChange={e => { const v = e.target.value; setSearchParams(v ? { q: v } : {}, { replace: true }); setPage(1); }}
@@ -134,7 +134,7 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
               Filters
-              {activeFilters > 0 && <span className="font-mono text-[10px] bg-[var(--accent)] text-[var(--accent-text)] rounded-full px-1.5 ml-0.5">{activeFilters}</span>}
+              {activeFilters > 0 && <span className="font-mono text-micro bg-[var(--accent)] text-[var(--accent-text)] rounded-full px-1.5 ml-0.5">{activeFilters}</span>}
             </button>
             {filtersOpen && (
               <div className="absolute top-[calc(100%+6px)] right-0 z-30 w-[340px] max-w-[calc(100vw-32px)] max-h-[70vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] shadow-[0_4px_12px_rgba(0,0,0,.6)] p-3.5">
@@ -145,7 +145,7 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
                   ['Genre', genres.map(g => [g, g]), genre, setGenre],
                 ].map(([label, opts, value, setter]) => (
                   <div key={label as string} className="mb-[13px]">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-2">{label as string}</p>
+                    <p className="text-micro font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] mb-2">{label as string}</p>
                     <div className="flex gap-1.5 flex-wrap">
                       <Chip on={!value} onClick={() => { (setter as (v: string) => void)(''); setPage(1); }}>All</Chip>
                       {(opts as string[][]).map(([v, l]) => (
@@ -155,18 +155,18 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
                   </div>
                 ))}
                 <div className="flex justify-between items-center border-t border-[var(--border)] pt-3 mt-0.5">
-                  <button type="button" onClick={clearFilters} className="text-[13px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear all</button>
-                  <button type="button" onClick={() => setFiltersOpen(false)} className="bg-[var(--accent)] text-[var(--accent-text)] rounded-[6px] px-[15px] py-[7px] text-[13px] font-medium">Done</button>
+                  <button type="button" onClick={clearFilters} className="text-small text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear all</button>
+                  <button type="button" onClick={() => setFiltersOpen(false)} className="bg-[var(--accent)] text-[var(--accent-text)] rounded-[6px] px-[15px] py-[7px] text-small font-medium">Done</button>
                 </div>
               </div>
             )}
           </div>
           <label className="flex items-center gap-[7px] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] pl-3 pr-2">
-            <span className="text-[12px] text-[var(--text-muted)]">Sort</span>
+            <span className="text-meta text-[var(--text-muted)]">Sort</span>
             <select
               value={sort}
               onChange={e => { setSort(e.target.value); setPage(1); }}
-              className="bg-transparent outline-none text-[13px] text-[var(--text-primary)] py-[9px] px-1 cursor-pointer"
+              className="bg-transparent outline-none text-small text-[var(--text-primary)] py-[9px] px-1 cursor-pointer"
             >
               {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
@@ -209,18 +209,18 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
                     <span className="min-w-0 flex flex-col">
                       <Link
                         to={`/inventory/${r.id}/edit`}
-                        className="text-[13px] font-semibold text-[var(--text-primary)] truncate max-w-[280px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="text-small font-semibold text-[var(--text-primary)] truncate max-w-[280px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         {r.artist}
                       </Link>
-                      <span className="text-[12px] text-[var(--text-muted)] truncate max-w-[280px]">{r.title}{r.genre ? ` · ${r.genre}` : ''}</span>
+                      <span className="text-meta text-[var(--text-muted)] truncate max-w-[280px]">{r.title}{r.genre ? ` · ${r.genre}` : ''}</span>
                     </span>
                   </div>
                 </td>
-                <td className={`${td} text-[12px] text-[var(--text-muted)] whitespace-nowrap`}>{r.catNumber ?? '—'}</td>
-                <td className={`${td} text-[12px]`}>{fmtLabel(r.format)}</td>
+                <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap`}>{r.catNumber ?? '—'}</td>
+                <td className={`${td} text-meta`}>{fmtLabel(r.format)}</td>
                 <td className={td}>
-                  <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center text-micro font-medium px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)]">
                     {r.condition === 'VGP' ? 'VG+' : r.condition === 'GP' ? 'G+' : r.condition}
                   </span>
                 </td>
@@ -232,9 +232,9 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
                 </td>
                 <td className={`${td} text-right whitespace-nowrap`}>
                   <span className="block font-mono font-medium text-[var(--text-primary)]">{idr.format(r.priceIdr)}</span>
-                  <span className="block font-mono text-[10px] text-[var(--text-muted)]">≈ ${Math.round(r.priceIdr / USD_RATE)}</span>
+                  <span className="block font-mono text-micro text-[var(--text-muted)]">≈ ${Math.round(r.priceIdr / USD_RATE)}</span>
                 </td>
-                <td className={`${td} text-[12px] text-[var(--text-muted)] whitespace-nowrap`}>
+                <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap`}>
                   {r.storeLocation.replace('_', ' ')}{r.shelfLocation ? ` · ${r.shelfLocation}` : ''}
                 </td>
                 <td className={`${td} whitespace-nowrap`}>
@@ -248,11 +248,11 @@ export function InventoryList({ onLoad }: { onLoad?: (rows: Release[], total: nu
                     >
                       <svg viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>
                     </button>
-                    <Link to={`/inventory/${r.id}/edit`} className="text-[12px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]">Edit</Link>
+                    <Link to={`/inventory/${r.id}/edit`} className="text-meta font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]">Edit</Link>
                     <button
                       type="button"
                       onClick={e => { e.stopPropagation(); handleDelete(r.id); }}
-                      className="text-[12px] font-medium text-[var(--text-muted)] hover:text-[var(--danger)]"
+                      className="text-meta font-medium text-[var(--text-muted)] hover:text-[var(--danger)]"
                     >
                       Delete
                     </button>

@@ -38,7 +38,7 @@ export function AddToCart({ release }: { release: Release }) {
         </button>
       </div>
       {(justAdded || inCart > 0) && (
-        <p className="text-[13px] flex items-center justify-between gap-3" style={{ color: 'var(--body)' }}>
+        <p className="text-small flex items-center justify-between gap-3" style={{ color: 'var(--body)' }}>
           <span>{inCart} in your cart</span>
           <Link to="/cart" className="cta-link">View cart &amp; checkout →</Link>
         </p>

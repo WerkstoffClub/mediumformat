@@ -52,19 +52,19 @@ function NewConsolidationForm({ onCancel, onCreated }: { onCancel: () => void; o
           />
         </Field>
       </div>
-      {error && <p className="text-[11px] text-[var(--danger)] mt-2">{error}</p>}
+      {error && <p className="text-micro text-[var(--danger)] mt-2">{error}</p>}
       <div className="flex items-center gap-2 mt-3">
         <button
           onClick={onCreate}
           disabled={creating}
-          className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+          className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {creating ? 'Creating…' : 'Create'}
         </button>
         <button
           onClick={onCancel}
           disabled={creating}
-          className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors disabled:opacity-50"
+          className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
@@ -94,7 +94,7 @@ export function ConsolidationsList() {
       <div className="flex items-center justify-end gap-2 mb-3">
         <button
           onClick={() => setShowNew(v => !v)}
-          className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
+          className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
         >
           + New consolidation
         </button>

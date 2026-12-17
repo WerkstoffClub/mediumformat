@@ -155,7 +155,7 @@ export function Vouchers() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setStatus(t.key)}
-                className={`text-[12px] font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
+                className={`text-meta font-medium px-3 py-1.5 rounded-[6px] transition-colors ${
                   on
                     ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -174,7 +174,7 @@ export function Vouchers() {
         />
         <button
           onClick={() => setSelected('new')}
-          className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
+          className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold hover:opacity-90 transition-opacity"
         >
           + New voucher
         </button>
@@ -183,7 +183,7 @@ export function Vouchers() {
       {toast && (
         <div
           role="status"
-          className={`mb-3 text-[12px] px-3 py-2 rounded-[6px] border ${
+          className={`mb-3 text-meta px-3 py-2 rounded-[6px] border ${
             toast.kind === 'ok'
               ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]'
               : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
@@ -252,7 +252,7 @@ export function Vouchers() {
 function KindBadge({ kind }: { kind: 'PERCENT' | 'FIXED_IDR' }) {
   const label = kind === 'PERCENT' ? '%' : 'Rp';
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--text-primary)] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 text-micro px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--text-primary)] whitespace-nowrap">
       {label}
     </span>
   );
@@ -269,7 +269,7 @@ function VoucherStatusPill({ value }: { value: 'Active' | 'Scheduled' | 'Expired
   const color = STATUS_COLOR[value];
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 text-micro px-2 py-0.5 rounded-full border border-[var(--border)] whitespace-nowrap"
       style={{ color }}
     >
       <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
@@ -281,14 +281,14 @@ function VoucherStatusPill({ value }: { value: 'Active' | 'Scheduled' | 'Expired
 function KpiTile({ label, value, meta, title }: { label: string; value: string; meta: string; title?: string }) {
   return (
     <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-4 py-3">
-      <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</span>
+      <span className="block text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</span>
       <span
-        className="block font-mono text-[22px] font-medium tracking-[-0.02em] text-[var(--text-primary)] mt-1.5 [font-variant-numeric:tabular-nums]"
+        className="block font-mono text-h1 font-medium tracking-[-0.02em] text-[var(--text-primary)] mt-1.5 [font-variant-numeric:tabular-nums]"
         title={title}
       >
         {value}
       </span>
-      <span className="block text-[11px] text-[var(--text-faint)] mt-1">{meta}</span>
+      <span className="block text-micro text-[var(--text-faint)] mt-1">{meta}</span>
     </div>
   );
 }

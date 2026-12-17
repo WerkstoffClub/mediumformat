@@ -70,7 +70,7 @@ export function GetMediaModal({ images, onApply, onCancel }: Props) {
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-[9px] rounded-[6px] text-[12.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)]"
+            className="px-3.5 py-[9px] rounded-[6px] text-small font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)]"
           >
             Cancel
           </button>
@@ -78,20 +78,20 @@ export function GetMediaModal({ images, onApply, onCancel }: Props) {
             type="button"
             onClick={applyChoice}
             disabled={busy || images.length === 0}
-            className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-[.88] disabled:opacity-50"
+            className="px-3.5 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50"
           >
             {busy ? 'Rehosting…' : `Apply (${1 + galleryIdx.size})`}
           </button>
         </>
       }
     >
-      <p className="text-[11.5px] text-[var(--text-muted)] mb-3">
+      <p className="text-meta text-[var(--text-muted)] mb-3">
         Pick one image as cover, add any to the gallery. Selected images are re-hosted on our
         storage on apply.
       </p>
 
       {images.length === 0 ? (
-        <p className="text-[12.5px] text-[var(--text-secondary)]">
+        <p className="text-small text-[var(--text-secondary)]">
           Discogs returned no images for this release.
         </p>
       ) : (
@@ -111,11 +111,11 @@ export function GetMediaModal({ images, onApply, onCancel }: Props) {
                   <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" />
                 </div>
                 {img.type === 'primary' && (
-                  <span className="absolute top-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-black/60 text-white uppercase tracking-[0.05em]">
+                  <span className="absolute top-1.5 left-1.5 text-micro font-mono px-1.5 py-0.5 rounded-full bg-black/60 text-white uppercase tracking-[0.05em]">
                     Primary
                   </span>
                 )}
-                <div className="flex flex-col gap-1 px-2 py-2 bg-[var(--bg-surface)] text-[11px]">
+                <div className="flex flex-col gap-1 px-2 py-2 bg-[var(--bg-surface)] text-micro">
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="radio"
@@ -143,7 +143,7 @@ export function GetMediaModal({ images, onApply, onCancel }: Props) {
       )}
 
       {error && (
-        <p className="text-[12px] text-[var(--danger)] mt-3 border border-[var(--danger)] rounded-md px-3 py-2">
+        <p className="text-meta text-[var(--danger)] mt-3 border border-[var(--danger)] rounded-md px-3 py-2">
           {error}
         </p>
       )}

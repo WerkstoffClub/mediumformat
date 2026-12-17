@@ -118,7 +118,7 @@ export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; 
       <nav className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-[2px]">
         {groups.map(group => (
           <div key={group.label}>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] px-3 pt-[14px] pb-1.5 first:pt-0.5">
+            <p className="text-micro font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] px-3 pt-[14px] pb-1.5 first:pt-0.5">
               {group.label}
             </p>
             {group.items.map(item => (
@@ -127,7 +127,7 @@ export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; 
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-[11px] px-3 py-2 rounded-[6px] text-[13px] font-medium transition-colors ${
+                  `flex items-center gap-[11px] px-3 py-2 rounded-[6px] text-small font-medium transition-colors ${
                     isActive
                       ? 'text-[var(--text-primary)] bg-[var(--bg-overlay)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]'
@@ -137,7 +137,7 @@ export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; 
                 {item.icon}
                 <span className="flex-1">{item.label}</span>
                 {item.count != null && item.count > 0 && (
-                  <span className="font-mono text-[11px] text-[var(--text-secondary)] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-full px-2 py-px min-w-[22px] text-center">
+                  <span className="font-mono text-micro text-[var(--text-secondary)] bg-[var(--bg-overlay)] border border-[var(--border)] rounded-full px-2 py-px min-w-[22px] text-center">
                     {item.count}
                   </span>
                 )}
@@ -150,12 +150,12 @@ export function Sidebar({ open = false, onClose = () => {} }: { open?: boolean; 
 
       <div className="border-t border-[var(--border)] p-3">
         <div className="flex items-center gap-2.5 px-1.5 py-1.5">
-          <div className="w-[34px] h-[34px] rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[12px] font-semibold flex items-center justify-center flex-shrink-0">
+          <div className="w-[34px] h-[34px] rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-meta font-semibold flex items-center justify-center flex-shrink-0">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-medium text-[var(--text-primary)] leading-tight truncate">{user?.name ?? '—'}</p>
-            <p className="text-[11px] text-[var(--text-muted)] leading-tight capitalize">{user?.role?.toLowerCase() ?? ''}</p>
+            <p className="text-small font-medium text-[var(--text-primary)] leading-tight truncate">{user?.name ?? '—'}</p>
+            <p className="text-micro text-[var(--text-muted)] leading-tight capitalize">{user?.role?.toLowerCase() ?? ''}</p>
           </div>
           <button
             onClick={logout}

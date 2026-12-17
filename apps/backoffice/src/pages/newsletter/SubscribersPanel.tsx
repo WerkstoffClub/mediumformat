@@ -10,15 +10,15 @@ import { SOURCE_LABEL, td, th, useDebounced, type ToastFn } from './shared';
 const LIMIT = 25;
 const SOURCES = Object.keys(SOURCE_LABEL) as NewsletterSource[];
 
-const ctl = 'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none';
-const btnSec = 'text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap';
+const ctl = 'bg-[var(--bg-surface)] border border-[var(--border)] rounded-[6px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none';
+const btnSec = 'text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap';
 
 export const initials = (s: Pick<Subscriber, 'name' | 'email'>) =>
   (s.name ?? s.email).split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('');
 
 export function Avatar({ s }: { s: Pick<Subscriber, 'name' | 'email'> }) {
   return (
-    <span className="w-[30px] h-[30px] rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] flex items-center justify-center flex-shrink-0">
+    <span className="w-[30px] h-[30px] rounded-full bg-[var(--bg-overlay)] border border-[var(--border)] text-micro font-medium text-[var(--text-secondary)] flex items-center justify-center flex-shrink-0">
       {initials(s)}
     </span>
   );
@@ -144,12 +144,12 @@ export function SubscribersPanel({ reloadKey, onOpen, onChanged, onToast }: Prop
                     <Avatar s={s} />
                     <div className="min-w-0">
                       <div className="text-[var(--text-primary)] truncate">{s.name ?? s.email}</div>
-                      {s.name && <div className="text-[11px] text-[var(--text-muted)] truncate">{s.email}</div>}
+                      {s.name && <div className="text-micro text-[var(--text-muted)] truncate">{s.email}</div>}
                     </div>
                   </div>
                 </td>
                 <td className={td}>
-                  <span className="inline-flex text-[11px] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+                  <span className="inline-flex text-micro px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
                     {SOURCE_LABEL[s.source]}
                   </span>
                 </td>
@@ -157,21 +157,21 @@ export function SubscribersPanel({ reloadKey, onOpen, onChanged, onToast }: Prop
                   {s.tags.length === 0 ? <span className="text-[var(--text-faint)]">—</span> : (
                     <div className="flex flex-wrap gap-1">
                       {s.tags.map(t => (
-                        <span key={t} className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-secondary)] whitespace-nowrap">{t}</span>
+                        <span key={t} className="text-micro px-1.5 py-0.5 rounded-full bg-[var(--bg-overlay)] text-[var(--text-secondary)] whitespace-nowrap">{t}</span>
                       ))}
                     </div>
                   )}
                 </td>
-                <td className={`${td} text-[12px] text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{fmtDate(s.subscribedAt)}</td>
+                <td className={`${td} text-meta text-[var(--text-muted)] whitespace-nowrap max-md:hidden`}>{fmtDate(s.subscribedAt)}</td>
                 <td className={td}><StatusPill value={s.unsubscribedAt ? 'Unsubscribed' : 'Active'} /></td>
                 <td className={`${td} text-right whitespace-nowrap`} onClick={e => e.stopPropagation()}>
                   {!s.unsubscribedAt && (
                     <>
-                      <button onClick={() => onUnsub(s)} className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Unsubscribe</button>
+                      <button onClick={() => onUnsub(s)} className="text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)]">Unsubscribe</button>
                       <span className="text-[var(--text-faint)] mx-1.5">·</span>
                     </>
                   )}
-                  <button onClick={() => onDelete(s)} className="text-[11px] text-[var(--danger)] hover:opacity-80">Delete</button>
+                  <button onClick={() => onDelete(s)} className="text-micro text-[var(--danger)] hover:opacity-80">Delete</button>
                 </td>
               </tr>
             ))}

@@ -55,10 +55,10 @@ function Customer({ o, compact = false }: { o: OrderRow; compact?: boolean }) {
   const ship = o.courier || o.trackingNo ? [o.courier, o.trackingNo].filter(Boolean).join(' · ') : null;
   return (
     <span className="flex flex-col gap-0.5 min-w-0">
-      <span className={`${compact ? 'font-medium' : ''} text-[13px] truncate ${name ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+      <span className={`${compact ? 'font-medium' : ''} text-small truncate ${name ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
         {name || (o.marketplace ? `${o.channel} buyer` : 'Walk-in')}
       </span>
-      <span className="text-[11px] text-[var(--text-muted)] truncate">{ship ? `${sub} · ${ship}` : sub}</span>
+      <span className="text-micro text-[var(--text-muted)] truncate">{ship ? `${sub} · ${ship}` : sub}</span>
     </span>
   );
 }
@@ -160,14 +160,14 @@ export function OrdersList() {
           <button
             onClick={() => exportCsv(rows)}
             disabled={rows.length === 0}
-            className="flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 px-[13px] py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] disabled:opacity-40 transition-colors"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             Export
           </button>
           <button
             onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-medium hover:opacity-90 transition-opacity"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 transition-opacity"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
             New order
@@ -190,19 +190,19 @@ export function OrdersList() {
               aria-selected={on}
               onClick={() => showView(t.key)}
               title={'hint' in t ? `${t.n ?? 0} ${t.hint}` : undefined}
-              className={`inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-[7px] text-small font-medium px-3.5 py-1.5 rounded-[6px] whitespace-nowrap transition-colors ${
                 on ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
               }`}
             >
               {t.label}
-              {t.n != null && (t.key === 'retail' || t.n > 0) && <span className="text-[11px] opacity-75 [font-variant-numeric:tabular-nums]">{fmtNum(t.n)}</span>}
+              {t.n != null && (t.key === 'retail' || t.n > 0) && <span className="text-micro opacity-75 [font-variant-numeric:tabular-nums]">{fmtNum(t.n)}</span>}
             </button>
           );
         })}
-        <Link to="/sales?tab=peers" role="tab" aria-selected={false} className="inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] whitespace-nowrap">
+        <Link to="/sales?tab=peers" role="tab" aria-selected={false} className="inline-flex items-center gap-[7px] text-small font-medium px-3.5 py-1.5 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] whitespace-nowrap">
           Peers · tickets
         </Link>
-        <Link to="/sales?tab=dealers" role="tab" aria-selected={false} className="inline-flex items-center gap-[7px] text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] whitespace-nowrap">
+        <Link to="/sales?tab=dealers" role="tab" aria-selected={false} className="inline-flex items-center gap-[7px] text-small font-medium px-3.5 py-1.5 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] whitespace-nowrap">
           Dealers · POS
         </Link>
       </div>
@@ -223,12 +223,12 @@ export function OrdersList() {
               >
                 <span className="flex items-center gap-[7px] mb-2">
                   <span className="w-[7px] h-[7px] rounded-full flex-shrink-0" style={{ background: c.dot }} />
-                  <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{c.label}</span>
+                  <span className="text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">{c.label}</span>
                 </span>
-                <span className="block text-[24px] font-medium leading-none tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">
+                <span className="block text-h1 font-medium leading-none tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">
                   {c.value == null ? '—' : fmtNum(c.value)}
                 </span>
-                <span className="block text-[11px] text-[var(--text-secondary)] mt-1.5">{c.meta}</span>
+                <span className="block text-micro text-[var(--text-secondary)] mt-1.5">{c.meta}</span>
               </button>
             );
           })}
@@ -249,13 +249,13 @@ export function OrdersList() {
                       role="tab"
                       aria-selected={on}
                       onClick={() => pick(k)}
-                      className={`inline-flex items-center gap-[7px] text-[12px] font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                      className={`inline-flex items-center gap-[7px] text-meta font-medium px-3 py-1.5 rounded-full border transition-colors ${
                         on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                       }`}
                     >
                       {k !== 'all' && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: ORDER_STATUS[k as OrderStatus].color }} />}
                       {k === 'all' ? 'All' : ORDER_STATUS[k as OrderStatus].label}
-                      <span className={`text-[11px] [font-variant-numeric:tabular-nums] ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`}>
+                      <span className={`text-micro [font-variant-numeric:tabular-nums] ${on ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`}>
                         {n == null ? '…' : fmtNum(n)}
                       </span>
                     </button>
@@ -266,7 +266,7 @@ export function OrdersList() {
               <div className="flex items-center gap-2 bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-1.5 min-w-[200px] max-w-[280px] flex-1">
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
                 <input
-                  className="bg-transparent text-[12px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
+                  className="bg-transparent text-meta outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full"
                   placeholder="Order no. or customer…"
                   value={q}
                   onChange={e => { setQ(e.target.value); setPage(1); }}
@@ -274,14 +274,14 @@ export function OrdersList() {
               </div>
             </div>
             <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[var(--border)] flex-wrap">
-              <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mr-0.5">Channel</span>
+              <span className="text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mr-0.5">Channel</span>
               {[{ channel: '', orders: chanTotal }, ...channels].map(c => {
                 const on = channel === c.channel;
                 return (
                   <button
                     key={c.channel || 'all'}
                     onClick={() => { setChannel(c.channel); setPage(1); }}
-                    className={`inline-flex items-center gap-1.5 text-[11px] px-[11px] py-1 rounded-full border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 text-micro px-[11px] py-1 rounded-full border transition-colors ${
                       on
                         ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-overlay)]'
                         : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -304,7 +304,7 @@ export function OrdersList() {
                     {['Order no.', 'Customer', 'Channel', 'Items', 'Total', 'Date', 'Status', ''].map((h, i) => (
                       <th
                         key={h || i}
-                        className={`text-[11px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-3 pb-2.5 whitespace-nowrap ${i === 3 || i === 4 ? 'text-right' : 'text-left'}`}
+                        className={`text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold px-4 pt-3 pb-2.5 whitespace-nowrap ${i === 3 || i === 4 ? 'text-right' : 'text-left'}`}
                       >
                         {h}
                       </th>
@@ -313,19 +313,19 @@ export function OrdersList() {
                 </thead>
                 <tbody>
                   {loading && (
-                    <tr><td colSpan={8} className="px-4 py-10 border-t border-[var(--border)] text-center text-[12px] text-[var(--text-faint)]">Loading…</td></tr>
+                    <tr><td colSpan={8} className="px-4 py-10 border-t border-[var(--border)] text-center text-meta text-[var(--text-faint)]">Loading…</td></tr>
                   )}
                   {!loading && rows.length === 0 && (
-                    <tr><td colSpan={8} className="px-4 py-10 border-t border-[var(--border)] text-center text-[12px] text-[var(--text-faint)]">No orders match.</td></tr>
+                    <tr><td colSpan={8} className="px-4 py-10 border-t border-[var(--border)] text-center text-meta text-[var(--text-faint)]">No orders match.</td></tr>
                   )}
                   {!loading && rows.map(o => (
                     <tr key={o.id} onClick={() => navigate(`/orders/${o.id}`)} className="cursor-pointer [&:hover>td]:bg-[var(--bg-overlay)]">
-                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{o.number}</td>
+                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-meta font-medium text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{o.number}</td>
                       <td className="px-4 py-[13px] border-t border-[var(--border)] max-w-[240px]"><Customer o={o} /></td>
                       <td className="px-4 py-[13px] border-t border-[var(--border)]"><ChannelTag channel={o.channel} /></td>
-                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-[12px] text-right text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]">{o._count?.lines ?? '—'}</td>
-                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-[13px] font-medium text-right text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{fmtRp(Number(o.amount))}</td>
-                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-[12px] text-[var(--text-muted)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{fmtWhen(o.date)}</td>
+                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-meta text-right text-[var(--text-secondary)] [font-variant-numeric:tabular-nums]">{o._count?.lines ?? '—'}</td>
+                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-small font-medium text-right text-[var(--text-primary)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{fmtRp(Number(o.amount))}</td>
+                      <td className="px-4 py-[13px] border-t border-[var(--border)] text-meta text-[var(--text-muted)] whitespace-nowrap [font-variant-numeric:tabular-nums]">{fmtWhen(o.date)}</td>
                       <td className="px-4 py-[13px] border-t border-[var(--border)]"><StatusPill status={o.status} /></td>
                       <td className="px-4 py-[13px] border-t border-[var(--border)] text-right text-[var(--text-faint)]">
                         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
@@ -340,13 +340,13 @@ export function OrdersList() {
 
           {/* Cards (mobile) */}
           <div className="hidden max-md:flex flex-col gap-2.5">
-            {loading && <p className="py-8 text-center text-[12px] text-[var(--text-faint)]">Loading…</p>}
-            {!loading && rows.length === 0 && <p className="py-8 text-center text-[12px] text-[var(--text-faint)]">No orders match.</p>}
+            {loading && <p className="py-8 text-center text-meta text-[var(--text-faint)]">Loading…</p>}
+            {!loading && rows.length === 0 && <p className="py-8 text-center text-meta text-[var(--text-faint)]">No orders match.</p>}
             {!loading && rows.map(o => (
               <Link key={o.id} to={`/orders/${o.id}`} className="block bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-[12px] font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{o.number}</span>
+                    <span className="text-meta font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{o.number}</span>
                     <ChannelTag channel={o.channel} />
                   </div>
                   <StatusPill status={o.status} />
@@ -359,8 +359,8 @@ export function OrdersList() {
                     ['Total', fmtRp(Number(o.amount))],
                   ].map(([k, v], i) => (
                     <div key={k} className={i === 2 ? 'text-right' : ''}>
-                      <span className="block text-[10px] uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold">{k}</span>
-                      <span className="block text-[12px] text-[var(--text-primary)] mt-0.5 [font-variant-numeric:tabular-nums]">{v}</span>
+                      <span className="block text-micro uppercase tracking-[0.04em] text-[var(--text-muted)] font-semibold">{k}</span>
+                      <span className="block text-meta text-[var(--text-primary)] mt-0.5 [font-variant-numeric:tabular-nums]">{v}</span>
                     </div>
                   ))}
                 </div>

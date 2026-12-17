@@ -154,21 +154,21 @@ export function PosCheckout() {
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
         </Link>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] text-[var(--text-muted)] leading-tight">
+          <p className="text-micro text-[var(--text-muted)] leading-tight">
             <Link to="/pos" className="hover:text-[var(--text-primary)]">Point of sale</Link>
             <span className="mx-1 text-[var(--border)]">/</span>
             Charge
           </p>
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">Charge</h1>
+          <h1 className="text-h2 font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">Charge</h1>
         </div>
-        <div className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] font-mono px-3 h-9 rounded-full border border-[var(--border)] bg-[var(--bg-surface)]">
+        <div className="flex items-center gap-2 text-meta text-[var(--text-secondary)] font-mono px-3 h-9 rounded-full border border-[var(--border)] bg-[var(--bg-surface)]">
           <span>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
           <span className="text-[var(--border)]">·</span>
           <span className="text-[var(--text-primary)]">{fmtIdr(totalIdr)}</span>
         </div>
         <button
           onClick={handleVoid}
-          className={`text-[12.5px] px-3 h-9 rounded-md border transition-colors ${
+          className={`text-small px-3 h-9 rounded-md border transition-colors ${
             voidConfirm
               ? 'border-[var(--danger)] text-[var(--danger)] bg-[var(--danger)]/10'
               : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--danger)] hover:border-[var(--danger)]'
@@ -198,7 +198,7 @@ export function PosCheckout() {
         {/* Right — payment */}
         <div className="min-h-0 flex flex-col bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden max-md:h-auto max-md:min-h-0">
           {chargeError && (
-            <p role="alert" className="mx-3.5 mt-3.5 px-3 py-2.5 rounded-md border border-[var(--danger)] text-[12.5px] text-[var(--danger)]">{chargeError}</p>
+            <p role="alert" className="mx-3.5 mt-3.5 px-3 py-2.5 rounded-md border border-[var(--danger)] text-small text-[var(--danger)]">{chargeError}</p>
           )}
           <PaymentPanel
             total={totalIdr}
@@ -253,8 +253,8 @@ function OrderSummaryPanel({ admin }: { admin: boolean }) {
   return (
     <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
       <header className="px-3.5 py-2.5 bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Order summary</h2>
-        <span className="text-[11px] opacity-80 font-mono">
+        <h2 className="text-small font-semibold tracking-[-0.01em]">Order summary</h2>
+        <span className="text-micro opacity-80 font-mono">
           {cart.reduce((n, l) => n + l.qty, 0)} {cart.length === 1 ? 'item' : 'items'}
         </span>
       </header>
@@ -266,25 +266,25 @@ function OrderSummaryPanel({ admin }: { admin: boolean }) {
               <ProductCover product={line.product} size="sm" />
             </span>
             <div className="flex-1 min-w-0">
-              <p className="text-[12.5px] font-medium text-[var(--text-primary)] truncate">{line.product.artist}</p>
-              <p className="text-[11px] text-[var(--text-muted)] truncate">{line.product.title}</p>
-              <p className="text-[10px] text-[var(--text-faint)] font-mono mt-0.5">
+              <p className="text-small font-medium text-[var(--text-primary)] truncate">{line.product.artist}</p>
+              <p className="text-micro text-[var(--text-muted)] truncate">{line.product.title}</p>
+              <p className="text-micro text-[var(--text-faint)] font-mono mt-0.5">
                 {line.product.formatLabel}
                 {line.product.condition ? ` · ${line.product.condition}` : ''}
               </p>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="font-mono text-[11px] text-[var(--text-muted)]">× {line.qty}</p>
-              <p className="font-mono text-[12.5px] text-[var(--text-primary)] mt-0.5">
+              <p className="font-mono text-micro text-[var(--text-muted)]">× {line.qty}</p>
+              <p className="font-mono text-small text-[var(--text-primary)] mt-0.5">
                 {fmtIdr(linePrice(line) * line.qty)}
               </p>
               {line.priceOverrideIdr != null && (
-                <p className="font-mono text-[10px] text-[var(--text-faint)] line-through">{fmtIdr(line.product.priceIdr * line.qty)}</p>
+                <p className="font-mono text-micro text-[var(--text-faint)] line-through">{fmtIdr(line.product.priceIdr * line.qty)}</p>
               )}
               {admin && pricing !== line.product.id && (
                 <button
                   onClick={() => { setPricing(line.product.id); setDraft(String(linePrice(line))); }}
-                  className="text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2 mt-0.5"
+                  className="text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2 mt-0.5"
                 >
                   {line.priceOverrideIdr != null ? 'Custom price' : 'Set price'}
                 </button>
@@ -301,18 +301,18 @@ function OrderSummaryPanel({ admin }: { admin: boolean }) {
                     }}
                     inputMode="numeric"
                     aria-label="Unit price (Rp)"
-                    className="w-24 h-7 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-2 font-mono text-[11.5px] text-right text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                    className="w-24 h-7 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-2 font-mono text-meta text-right text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                   />
                   <button
                     onClick={() => { setLinePrice(line.product.id, draft === '' ? null : Number(draft)); setPricing(null); }}
-                    className="h-7 px-2 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold"
+                    className="h-7 px-2 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold"
                   >
                     OK
                   </button>
                   {line.priceOverrideIdr != null && (
                     <button
                       onClick={() => { setLinePrice(line.product.id, null); setPricing(null); }}
-                      className="h-7 px-2 rounded-md border border-[var(--border)] text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      className="h-7 px-2 rounded-md border border-[var(--border)] text-micro text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       Reset
                     </button>
@@ -329,8 +329,8 @@ function OrderSummaryPanel({ admin }: { admin: boolean }) {
         {discountIdr > 0 && <Row label="Discount" value={`− ${fmtIdr(discountIdr)}`} muted />}
         {taxIdr > 0 && <Row label={TAX_LABEL} value={fmtIdr(taxIdr)} muted />}
         <div className="flex items-center justify-between pt-2 mt-1 border-t border-[var(--border-sub)]">
-          <span className="text-[14px] font-semibold text-[var(--text-primary)]">Total</span>
-          <span className="font-mono text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.01em]">{fmtIdr(totalIdr)}</span>
+          <span className="text-body font-semibold text-[var(--text-primary)]">Total</span>
+          <span className="font-mono text-h2 font-medium text-[var(--text-primary)] tracking-[-0.01em]">{fmtIdr(totalIdr)}</span>
         </div>
       </dl>
     </section>
@@ -340,8 +340,8 @@ function OrderSummaryPanel({ admin }: { admin: boolean }) {
 function Row({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <dt className={`text-[12px] ${muted ? 'text-[var(--text-muted)]' : 'text-[var(--text-secondary)]'}`}>{label}</dt>
-      <dd className={`font-mono text-[12px] ${muted ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{value}</dd>
+      <dt className={`text-meta ${muted ? 'text-[var(--text-muted)]' : 'text-[var(--text-secondary)]'}`}>{label}</dt>
+      <dd className={`font-mono text-meta ${muted ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{value}</dd>
     </div>
   );
 }
@@ -390,11 +390,11 @@ function CustomerPanel({
   return (
     <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
       <header className="px-3.5 py-2.5 bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Customer</h2>
+        <h2 className="text-small font-semibold tracking-[-0.01em]">Customer</h2>
         {!editing && customer && (
           <button
             onClick={clear}
-            className="text-[11px] opacity-80 hover:opacity-100 underline underline-offset-2"
+            className="text-micro opacity-80 hover:opacity-100 underline underline-offset-2"
           >
             Remove
           </button>
@@ -404,13 +404,13 @@ function CustomerPanel({
       <div className="p-3.5">
         {!editing && !customer && (
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)]">
+            <div className="flex items-center gap-2 text-small text-[var(--text-secondary)]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
               Walk-in customer
             </div>
             <button
               onClick={() => setEditing(true)}
-              className="text-[12px] px-3 h-8 rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] flex items-center gap-1.5"
+              className="text-meta px-3 h-8 rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] flex items-center gap-1.5"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               Add customer
@@ -421,16 +421,16 @@ function CustomerPanel({
         {!editing && customer && (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-[var(--text-primary)] truncate">
+              <p className="text-small font-medium text-[var(--text-primary)] truncate">
                 {customer.name || 'Unnamed customer'}
               </p>
-              <p className="text-[11px] text-[var(--text-muted)] truncate font-mono">
+              <p className="text-micro text-[var(--text-muted)] truncate font-mono">
                 {[customer.phone, customer.email].filter(Boolean).join(' · ') || 'No contact info'}
               </p>
             </div>
             <button
               onClick={() => setEditing(true)}
-              className="text-[12px] px-3 h-8 rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)]"
+              className="text-meta px-3 h-8 rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)]"
             >
               Edit
             </button>
@@ -447,13 +447,13 @@ function CustomerPanel({
             <div className="flex gap-2 pt-1">
               <button
                 onClick={commit}
-                className="flex-1 h-9 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-semibold hover:opacity-90 active:scale-[0.99] transition-all"
+                className="flex-1 h-9 rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-90 active:scale-[0.99] transition-all"
               >
                 Save
               </button>
               <button
                 onClick={() => { setEditing(false); if (!customer) clear(); }}
-                className="h-9 px-4 rounded-md border border-[var(--border)] text-[var(--text-secondary)] text-[12.5px] hover:text-[var(--text-primary)]"
+                className="h-9 px-4 rounded-md border border-[var(--border)] text-[var(--text-secondary)] text-small hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
@@ -474,8 +474,8 @@ function BackdatePanel({ soldAt, onChange }: { soldAt: string | null; onChange: 
   return (
     <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
       <header className="px-3.5 py-2.5 bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Sale date</h2>
-        <span className="text-[10.5px] opacity-80">Admin</span>
+        <h2 className="text-small font-semibold tracking-[-0.01em]">Sale date</h2>
+        <span className="text-micro opacity-80">Admin</span>
       </header>
       <div className="p-3.5 space-y-2">
         <div className="flex items-center gap-2">
@@ -485,18 +485,18 @@ function BackdatePanel({ soldAt, onChange }: { soldAt: string | null; onChange: 
             max={max}
             onChange={e => onChange(e.target.value || null)}
             aria-label="Sale date and time (WIB)"
-            className="flex-1 h-10 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 font-mono text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className="flex-1 h-10 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 font-mono text-small text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
           {soldAt && (
             <button
               onClick={() => onChange(null)}
-              className="h-10 px-3 rounded-md border border-[var(--border)] text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="h-10 px-3 rounded-md border border-[var(--border)] text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Now
             </button>
           )}
         </div>
-        <p className="text-[11px] text-[var(--text-muted)]">
+        <p className="text-micro text-[var(--text-muted)]">
           {soldAt
             ? 'Back-dated sale (WIB). Charge it as cash, EDC or an imported method — not Xendit.'
             : 'Leave empty to record the sale now. Set a past date to key in an earlier sale.'}
@@ -517,13 +517,13 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">{label}</span>
+      <span className="block text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">{label}</span>
       <input
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         inputMode={inputMode}
-        className="w-full h-10 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] transition-colors"
+        className="w-full h-10 bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3 text-small text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] transition-colors"
       />
     </label>
   );
@@ -626,12 +626,12 @@ function DiscountVoucherPanel({
   return (
     <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
       <header className="px-3.5 py-2.5 bg-[var(--accent)] text-[var(--accent-text)]">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Discount & voucher</h2>
+        <h2 className="text-small font-semibold tracking-[-0.01em]">Discount & voucher</h2>
       </header>
 
       <div className="p-3.5 space-y-3.5">
         <div>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">Discount</span>
+          <span className="block text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">Discount</span>
           <div className="flex gap-2">
             <div className="inline-flex rounded-md border border-[var(--border)] overflow-hidden flex-shrink-0">
               {(['FIXED_IDR', 'PERCENT'] as const).map(k => {
@@ -640,7 +640,7 @@ function DiscountVoucherPanel({
                   <button
                     key={k}
                     onClick={() => onKindChange(k)}
-                    className={`h-10 px-3 text-[12px] font-medium transition-colors ${on ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                    className={`h-10 px-3 text-meta font-medium transition-colors ${on ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                   >
                     {k === 'PERCENT' ? '%' : 'Rp'}
                   </button>
@@ -649,33 +649,33 @@ function DiscountVoucherPanel({
             </div>
             <div className="flex-1 flex items-center bg-[var(--bg-base)] border border-[var(--border)] rounded-md px-3">
               <input
-                className="flex-1 bg-transparent font-mono text-[13px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] h-10"
+                className="flex-1 bg-transparent font-mono text-small outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] h-10"
                 placeholder={kind === 'PERCENT' ? '0' : '0'}
                 inputMode="numeric"
                 value={inputValue}
                 onChange={e => onValueChange(e.target.value)}
               />
-              <span className="text-[11px] text-[var(--text-muted)] font-mono">{kind === 'PERCENT' ? '%' : 'Rp'}</span>
+              <span className="text-micro text-[var(--text-muted)] font-mono">{kind === 'PERCENT' ? '%' : 'Rp'}</span>
             </div>
           </div>
           {discountIdr > 0 && (
-            <p className="text-[11px] text-[var(--text-muted)] mt-1.5 font-mono">
+            <p className="text-micro text-[var(--text-muted)] mt-1.5 font-mono">
               Applied: − {fmtIdr(discountIdr)}
             </p>
           )}
         </div>
 
         <div>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">Voucher code</span>
+          <span className="block text-micro font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] mb-1.5">Voucher code</span>
           {voucherState.status === 'applied' ? (
             <div className="flex items-center justify-between gap-2 px-3 h-10 bg-[var(--bg-base)] border border-[var(--accent)] rounded-md">
               <div className="flex items-center gap-2 min-w-0">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                <span className="font-mono text-[13px] font-semibold text-[var(--text-primary)] truncate">{voucherCode}</span>
+                <span className="font-mono text-small font-semibold text-[var(--text-primary)] truncate">{voucherCode}</span>
               </div>
               <button
                 onClick={removeVoucher}
-                className="text-[11px] text-[var(--text-muted)] hover:text-[var(--danger)] underline underline-offset-2"
+                className="text-micro text-[var(--text-muted)] hover:text-[var(--danger)] underline underline-offset-2"
               >
                 Remove
               </button>
@@ -687,19 +687,19 @@ function DiscountVoucherPanel({
                 onChange={e => setCodeInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleApplyCode(); }}
                 placeholder="e.g. MFVIP10"
-                className="flex-1 h-10 px-3 rounded-md bg-[var(--bg-base)] border border-[var(--border)] font-mono text-[13px] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] uppercase focus:border-[var(--accent)] transition-colors"
+                className="flex-1 h-10 px-3 rounded-md bg-[var(--bg-base)] border border-[var(--border)] font-mono text-small outline-none text-[var(--text-primary)] placeholder:text-[var(--text-faint)] uppercase focus:border-[var(--accent)] transition-colors"
               />
               <button
                 onClick={handleApplyCode}
                 disabled={!codeInput.trim() || voucherState.status === 'checking'}
-                className="h-10 px-4 rounded-md border border-[var(--border)] text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-10 px-4 rounded-md border border-[var(--border)] text-small text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {voucherState.status === 'checking' ? 'Checking…' : 'Apply'}
               </button>
             </div>
           )}
           {voucherState.status === 'error' && (
-            <p className="text-[11px] text-[var(--danger)] mt-1.5">{voucherState.message}</p>
+            <p className="text-micro text-[var(--danger)] mt-1.5">{voucherState.message}</p>
           )}
         </div>
       </div>

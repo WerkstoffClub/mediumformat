@@ -55,7 +55,7 @@ export default function Login() {
         <div className="text-center mb-8">
           <img src={`${import.meta.env.BASE_URL}MF_Lockup_Black.svg`} alt="Medium Format" className="h-[22px] w-auto mx-auto dark:hidden" />
           <img src={`${import.meta.env.BASE_URL}MF_Lockup_White.svg`} alt="Medium Format" className="h-[22px] w-auto mx-auto hidden dark:block" />
-          <p className="text-[13px] text-[var(--text-muted)] mt-1">Backoffice</p>
+          <p className="text-small text-[var(--text-muted)] mt-1">Backoffice</p>
         </div>
 
         <form
@@ -64,7 +64,7 @@ export default function Login() {
         >
           <a
             href="/api/v1/auth/google"
-            className="w-full flex items-center justify-center gap-2 border border-[var(--border)] hover:border-[var(--text-muted)] bg-[var(--bg-overlay)] text-[var(--text-primary)] font-medium text-[13px] py-2.5 rounded-md transition-colors"
+            className="w-full flex items-center justify-center gap-2 border border-[var(--border)] hover:border-[var(--text-muted)] bg-[var(--bg-overlay)] text-[var(--text-primary)] font-medium text-small py-2.5 rounded-md transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
               <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/>
@@ -74,11 +74,11 @@ export default function Login() {
             </svg>
             Sign in with Google
           </a>
-          <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <div className="flex items-center gap-3 text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
             <span className="flex-1 border-t border-[var(--border)]" />or<span className="flex-1 border-t border-[var(--border)]" />
           </div>
           <div>
-            <label className="block text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
+            <label className="block text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
               Email
             </label>
             <input
@@ -86,13 +86,13 @@ export default function Login() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
-              className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)]"
+              className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--brand)]"
               placeholder="you@mediumformat.id"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
+            <label className="block text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
               Password
             </label>
             <input
@@ -100,19 +100,19 @@ export default function Login() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
-              className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)]"
+              className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--brand)]"
               placeholder="••••••••"
             />
           </div>
 
           {error && (
-            <p className="text-[11px] text-[var(--danger)] text-center">{error}</p>
+            <p className="text-micro text-[var(--danger)] text-center">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-50 text-[var(--accent-text)] font-bold text-[13px] py-2.5 rounded-md transition-colors mt-1"
+            className="w-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-50 text-[var(--accent-text)] font-bold text-small py-2.5 rounded-md transition-colors mt-1"
           >
             {loading ? 'Signing in...' : 'Sign in'}
           </button>

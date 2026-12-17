@@ -54,18 +54,18 @@ export default function Preorders() {
     <div className="max-w-[1200px] mx-auto px-6 py-10">
       <header className="mb-8">
         <div
-          className="text-[12px] font-medium uppercase tracking-wider mb-1"
+          className="text-meta font-medium uppercase tracking-wider mb-1"
           style={{ color: 'var(--mute)' }}
         >
           Coming soon
         </div>
         <h1
-          className="text-[28px] md:text-[32px] font-semibold"
+          className="text-kpi md:text-display font-semibold"
           style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}
         >
           Preorders
         </h1>
-        <p className="text-[14px] mt-2 max-w-2xl" style={{ color: 'var(--body)' }}>
+        <p className="text-body mt-2 max-w-2xl" style={{ color: 'var(--body)' }}>
           Reserve records before they arrive in Jakarta. Preorders ship as soon as stock lands.
         </p>
       </header>
@@ -76,13 +76,13 @@ export default function Preorders() {
         </div>
       ) : error ? (
         <div
-          className="text-[13px] py-6 px-4 rcard"
+          className="text-small py-6 px-4 rcard"
           style={{ color: 'var(--danger)', background: 'var(--danger-t)' }}
         >
           Could not load preorders: {error}
         </div>
       ) : releases.length === 0 ? (
-        <div className="text-center text-[13px] py-16 rcard" style={{ color: 'var(--mute)' }}>
+        <div className="text-center text-small py-16 rcard" style={{ color: 'var(--mute)' }}>
           No preorders open at the moment.
         </div>
       ) : (
@@ -115,20 +115,20 @@ function PreorderCard({ release }: { release: Release }) {
         </span>
       </div>
       <div className="p-3 space-y-1">
-        <div className="text-[13px] font-medium truncate" style={{ color: 'var(--ink)' }}>
+        <div className="text-small font-medium truncate" style={{ color: 'var(--ink)' }}>
           {release.artist}
         </div>
-        <div className="text-[13px] truncate" style={{ color: 'var(--mute)' }}>
+        <div className="text-small truncate" style={{ color: 'var(--mute)' }}>
           {release.title}
         </div>
         <div className="flex items-center justify-between pt-1">
-          <span className="mono text-[11px]" style={{ color: 'var(--mute)' }}>
+          <span className="mono text-micro" style={{ color: 'var(--mute)' }}>
             ETA {formatEta(release.preorderEta)}
           </span>
         </div>
         <div className="flex items-center justify-between pt-1">
           <span className="chip mono">{FORMAT_LABEL[release.format] ?? release.format}</span>
-          <span className="mono text-[13px] font-medium" style={{ color: 'var(--ink)' }}>
+          <span className="mono text-small font-medium" style={{ color: 'var(--ink)' }}>
             {formatIDR(release.priceIdr)}
           </span>
         </div>

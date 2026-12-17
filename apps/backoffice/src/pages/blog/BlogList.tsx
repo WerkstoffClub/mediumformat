@@ -43,10 +43,10 @@ export function BlogList() {
   return (
     <div>
       <div className="flex items-center gap-2 mb-4">
-        <h1 className="text-[18px] font-black tracking-tight text-[var(--text-primary)]">Blog</h1>
+        <h1 className="text-h2 font-black tracking-tight text-[var(--text-primary)]">Blog</h1>
         <div className="flex-1" />
         <select
-          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--text-primary)] outline-none"
+          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-micro text-[var(--text-primary)] outline-none"
           value={filter.category ?? ''}
           onChange={e => { setFilter(f => ({ ...f, category: e.target.value as Post['category'] || undefined })); setPage(1); }}
         >
@@ -57,7 +57,7 @@ export function BlogList() {
           <option value="INTERVIEW">Interview</option>
         </select>
         <select
-          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--text-primary)] outline-none"
+          className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-md px-2 py-1.5 text-micro text-[var(--text-primary)] outline-none"
           value={filter.status ?? ''}
           onChange={e => { setFilter(f => ({ ...f, status: e.target.value as Post['status'] || undefined })); setPage(1); }}
         >
@@ -68,18 +68,18 @@ export function BlogList() {
         </select>
         <Link
           to="/blog/new"
-          className="px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-[11px] font-bold rounded-md transition-colors"
+          className="px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-micro font-bold rounded-md transition-colors"
         >
           + New Post
         </Link>
       </div>
 
       <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg overflow-hidden">
-        <table className="w-full border-collapse text-[11px]">
+        <table className="w-full border-collapse text-micro">
           <thead>
             <tr className="bg-[#0d0d0d]">
               {['Title', 'Category', 'Status', 'Author', 'Date', ''].map(h => (
-                <th key={h} className="text-left px-3.5 py-2 text-[9px] uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">{h}</th>
+                <th key={h} className="text-left px-3.5 py-2 text-micro uppercase tracking-[0.07em] text-[var(--text-faint)] font-semibold border-b border-[var(--border-sub)]">{h}</th>
               ))}
             </tr>
           </thead>
@@ -92,7 +92,7 @@ export function BlogList() {
               <tr key={p.id} className="group border-b border-[var(--border-sub)] hover:bg-[var(--bg-hover)]">
                 <td className="px-3.5 py-2.5">
                   <p className="font-semibold text-[var(--text-primary)]">{p.title}</p>
-                  <p className="text-[10px] text-[var(--text-muted)] font-mono">{p.slug}</p>
+                  <p className="text-micro text-[var(--text-muted)] font-mono">{p.slug}</p>
                 </td>
                 <td className="px-3.5 py-2.5"><Badge variant="brand">{CATEGORY_LABELS[p.category] ?? p.category}</Badge></td>
                 <td className="px-3.5 py-2.5"><Badge variant={STATUS_VARIANT[p.status] ?? 'neutral'}>{p.status}</Badge></td>
@@ -104,15 +104,15 @@ export function BlogList() {
                 </td>
                 <td className="px-3.5 py-2.5">
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Link to={`/blog/${p.id}/edit`} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-[10px]">Edit</Link>
-                    <button onClick={() => handleDelete(p.id)} className="text-[var(--danger)] text-[10px] hover:opacity-75">Delete</button>
+                    <Link to={`/blog/${p.id}/edit`} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-micro">Edit</Link>
+                    <button onClick={() => handleDelete(p.id)} className="text-[var(--danger)] text-micro hover:opacity-75">Delete</button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-[10px] text-[var(--text-faint)] gap-2">
+        <div className="flex items-center px-3.5 py-2 border-t border-[var(--border-sub)] text-micro text-[var(--text-faint)] gap-2">
           <span>{total} posts total</span>
           <div className="flex-1" />
           <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="px-2 py-0.5 border border-[var(--border)] rounded disabled:opacity-30">‹</button>

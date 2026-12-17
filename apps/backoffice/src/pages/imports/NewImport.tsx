@@ -140,12 +140,12 @@ export function NewImport() {
 
   return (
     <div className="mx-auto w-full max-w-[940px] px-6 py-8 max-md:px-4 max-md:py-6 pb-24">
-      <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mb-3">
+      <div className="flex items-center gap-2 text-micro text-[var(--text-muted)] mb-3">
         <Link to="/purchase-orders?tab=imports" className="hover:text-[var(--text-primary)]">Imports</Link>
         <span className="text-[var(--text-faint)]">/</span>
         <span className="text-[var(--text-secondary)]">New import</span>
       </div>
-      <h1 className="text-[22px] font-semibold tracking-[-0.03em] leading-7 text-[var(--text-primary)] mb-5">
+      <h1 className="text-h1 font-semibold tracking-[-0.03em] leading-7 text-[var(--text-primary)] mb-5">
         New import
       </h1>
 
@@ -157,11 +157,11 @@ export function NewImport() {
             <line x1="12" y1="18" x2="12" y2="12" /><polyline points="9 15 12 12 15 15" />
           </svg>
           <div>
-            <p className="text-[14px] font-medium text-[var(--text-primary)]">Upload a vendor invoice PDF</p>
-            <p className="text-[12px] text-[var(--text-muted)] mt-1">We'll parse it into line items you can review and correct below.</p>
+            <p className="text-body font-medium text-[var(--text-primary)]">Upload a vendor invoice PDF</p>
+            <p className="text-meta text-[var(--text-muted)] mt-1">We'll parse it into line items you can review and correct below.</p>
           </div>
 
-          <label className="mt-2 text-[12px] px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors cursor-pointer">
+          <label className="mt-2 text-meta px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors cursor-pointer">
             {file ? file.name : 'Choose PDF…'}
             <input
               ref={fileRef}
@@ -172,13 +172,13 @@ export function NewImport() {
             />
           </label>
 
-          {parseError && <p className="text-[12px] text-[var(--danger)] max-w-md">{parseError}</p>}
+          {parseError && <p className="text-meta text-[var(--danger)] max-w-md">{parseError}</p>}
 
           <button
             type="button"
             onClick={onParse}
             disabled={!file || parsing}
-            className="mt-1 inline-flex items-center gap-2 text-[13px] px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50 hover:opacity-90 transition-opacity"
+            className="mt-1 inline-flex items-center gap-2 text-small px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50 hover:opacity-90 transition-opacity"
           >
             {parsing && (
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -188,7 +188,7 @@ export function NewImport() {
             {parsing ? 'Parsing invoice…' : 'Parse invoice'}
           </button>
           {parsing && (
-            <p className="text-[11px] text-[var(--text-faint)]">
+            <p className="text-micro text-[var(--text-faint)]">
               This can take up to two minutes — the parser reads every line off the PDF.
             </p>
           )}
@@ -198,7 +198,7 @@ export function NewImport() {
       {parsed && (
         <>
           {(!parsed.totalsReconcile || parsed.warnings.length > 0 || invalidCount > 0) && (
-            <div className="mb-5 p-3 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)] text-[12px] text-[var(--text-secondary)] space-y-1">
+            <div className="mb-5 p-3 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)] text-meta text-[var(--text-secondary)] space-y-1">
               {!parsed.totalsReconcile && <p className="font-semibold text-[var(--warning)]">The parsed line totals don't reconcile with the invoice total — double-check the figures below.</p>}
               {invalidCount > 0 && <p>{invalidCount} line{invalidCount === 1 ? '' : 's'} flagged for review (marked below).</p>}
               {parsed.warnings.map((w, i) => <p key={i}>· {w}</p>)}
@@ -206,7 +206,7 @@ export function NewImport() {
           )}
 
           {createError && (
-            <div className="mb-5 text-[12px] text-[var(--danger)] border border-[var(--danger)] rounded-md px-3 py-2">
+            <div className="mb-5 text-meta text-[var(--danger)] border border-[var(--danger)] rounded-md px-3 py-2">
               {createError}
             </div>
           )}
@@ -253,7 +253,7 @@ export function NewImport() {
                   </Field>
                 </div>
               </div>
-              <div className="flex justify-between text-[13px] font-semibold text-[var(--text-primary)] pt-3 mt-3 border-t border-[var(--border-sub)]">
+              <div className="flex justify-between text-small font-semibold text-[var(--text-primary)] pt-3 mt-3 border-t border-[var(--border-sub)]">
                 <span>Subtotal ({currency || '—'})</span>
                 <span className="font-mono">{subtotal.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
               </div>
@@ -268,19 +268,19 @@ export function NewImport() {
             <button
               type="button"
               onClick={startOver}
-              className="px-3.5 py-[9px] rounded-[6px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-3.5 py-[9px] rounded-[6px] text-small font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors"
             >
               Start over
             </button>
             <span className="flex-1" />
-            <Link to="/purchase-orders?tab=imports" className="px-3.5 py-[9px] rounded-[6px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors">
+            <Link to="/purchase-orders?tab=imports" className="px-3.5 py-[9px] rounded-[6px] text-small font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-overlay)] hover:text-[var(--text-primary)] transition-colors">
               Cancel
             </Link>
             <button
               type="button"
               disabled={creating}
               onClick={onCreate}
-              className="px-4 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-semibold hover:opacity-[.88] disabled:opacity-50 transition-opacity"
+              className="px-4 py-[9px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-semibold hover:opacity-[.88] disabled:opacity-50 transition-opacity"
             >
               {creating ? 'Creating…' : `Create import · ${IMPORT_STATUS_LABEL.SUBMITTED}`}
             </button>

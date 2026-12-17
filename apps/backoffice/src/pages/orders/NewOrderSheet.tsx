@@ -125,8 +125,8 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
         <>
           <div className="mr-auto min-w-0">
             {error
-              ? <span className="text-[12px] text-[var(--danger)]">{error}</span>
-              : <span className="text-[12px] text-[var(--text-secondary)]">Subtotal <span className="font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(subtotal)}</span></span>}
+              ? <span className="text-meta text-[var(--danger)]">{error}</span>
+              : <span className="text-meta text-[var(--text-secondary)]">Subtotal <span className="font-medium text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(subtotal)}</span></span>}
           </div>
           <button className={btnGhost} onClick={close}>Cancel</button>
           <button className={btnPrimary} disabled={saving || !ready} onClick={() => save(close)}>
@@ -154,8 +154,8 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
                     onClick={() => pickCustomer(c)}
                     className="w-full text-left px-3 py-2 hover:bg-[var(--bg-overlay)] border-t border-[var(--border)] first:border-t-0"
                   >
-                    <span className="block text-[12px] text-[var(--text-primary)]">{c.name}</span>
-                    <span className="block text-[11px] text-[var(--text-muted)]">{c.email || c.mobile || 'no contact on file'}</span>
+                    <span className="block text-meta text-[var(--text-primary)]">{c.name}</span>
+                    <span className="block text-micro text-[var(--text-muted)]">{c.email || c.mobile || 'no contact on file'}</span>
                   </button>
                 ))}
               </div>
@@ -195,21 +195,21 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
                   className="w-full flex items-center gap-3 text-left px-3 py-2 hover:bg-[var(--bg-overlay)] border-t border-[var(--border)] first:border-t-0"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
-                    <span className="block text-[11px] text-[var(--text-muted)]">{r.format} · {r.stock} in stock</span>
+                    <span className="block text-meta text-[var(--text-primary)] truncate">{r.artist} — {r.title}</span>
+                    <span className="block text-micro text-[var(--text-muted)]">{r.format} · {r.stock} in stock</span>
                   </span>
-                  <span className="text-[12px] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(r.priceIdr)}</span>
+                  <span className="text-meta text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(r.priceIdr)}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
-        {lines.length === 0 && <p className="text-[11px] text-[var(--text-faint)]">No items yet.</p>}
+        {lines.length === 0 && <p className="text-micro text-[var(--text-faint)]">No items yet.</p>}
         {lines.map(l => (
           <div key={l.release.id} className="flex items-center gap-3">
             <span className="min-w-0 flex-1">
-              <span className="block text-[12px] text-[var(--text-primary)] truncate">{l.release.artist} — {l.release.title}</span>
-              <span className="block text-[11px] text-[var(--text-muted)] [font-variant-numeric:tabular-nums]">{fmtRp(l.release.priceIdr)} each</span>
+              <span className="block text-meta text-[var(--text-primary)] truncate">{l.release.artist} — {l.release.title}</span>
+              <span className="block text-micro text-[var(--text-muted)] [font-variant-numeric:tabular-nums]">{fmtRp(l.release.priceIdr)} each</span>
             </span>
             <input
               type="number"
@@ -223,7 +223,7 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
               }}
               className={`${inputCls} !w-16 flex-shrink-0 text-right`}
             />
-            <span className="w-[96px] text-right text-[12px] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(l.release.priceIdr * l.qty)}</span>
+            <span className="w-[96px] text-right text-meta text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{fmtRp(l.release.priceIdr * l.qty)}</span>
             <button
               type="button"
               aria-label="Remove item"
@@ -260,7 +260,7 @@ export function NewOrderSheet({ onClose, onCreated }: { onClose: () => void; onC
         <Field label="Notes">
           <textarea className={`${inputCls} min-h-[60px]`} value={notes} onChange={e => setNotes(e.target.value)} />
         </Field>
-        <p className="text-[11px] text-[var(--text-muted)]">
+        <p className="text-micro text-[var(--text-muted)]">
           Stock is reserved when the order is created; cancelling (voiding) it puts it back. Saved in Medium Format — DealPOS is not changed.
         </p>
       </Section>

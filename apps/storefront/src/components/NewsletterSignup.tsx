@@ -73,7 +73,7 @@ export function NewsletterSignup({ compact = false }: NewsletterSignupProps) {
         </form>
         {message && (
           <p
-            className="text-[12px] mt-2"
+            className="text-meta mt-2"
             style={{ color: status === 'success' ? 'var(--success)' : 'var(--danger)' }}
             role="status"
           >
@@ -87,18 +87,18 @@ export function NewsletterSignup({ compact = false }: NewsletterSignupProps) {
   return (
     <div style={{ maxWidth: 480 }}>
       <div
-        className="text-[12px] font-medium uppercase tracking-wider"
+        className="text-meta font-medium uppercase tracking-wider"
         style={{ color: 'var(--mute)' }}
       >
         Newsletter
       </div>
       <h3
-        className="text-[20px] font-semibold mt-2 mb-3"
+        className="text-h2 font-semibold mt-2 mb-3"
         style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}
       >
         New arrivals, in your inbox
       </h3>
-      <p className="text-[13px] mb-4" style={{ color: 'var(--body)' }}>
+      <p className="text-small mb-4" style={{ color: 'var(--body)' }}>
         One email a week. Restocks, preorders, and a short note from the shop.
       </p>
       <form onSubmit={onSubmit} className="flex gap-2 flex-wrap sm:flex-nowrap">
@@ -126,12 +126,12 @@ export function NewsletterSignup({ compact = false }: NewsletterSignupProps) {
         </button>
       </form>
       {message && status === 'success' && (
-        <p className="mt-3 text-[13px]" style={{ color: 'var(--success)' }}>
+        <p className="mt-3 text-small" style={{ color: 'var(--success)' }}>
           {message}
         </p>
       )}
       {message && status === 'error' && (
-        <p className="mt-3 text-[13px]" style={{ color: 'var(--danger)' }}>
+        <p className="mt-3 text-small" style={{ color: 'var(--danger)' }}>
           {message}
         </p>
       )}

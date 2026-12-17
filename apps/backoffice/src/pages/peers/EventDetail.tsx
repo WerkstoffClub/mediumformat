@@ -46,8 +46,8 @@ export function EventDetail() {
   useEffect(load, [load]);
   useEffect(() => { const t = setTimeout(loadTickets, 250); return () => clearTimeout(t); }, [loadTickets]);
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">{error}</p>;
-  if (!ev) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">{error}</p>;
+  if (!ev) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   const refresh = () => { load(); loadTickets(); };
   const sellable = ev.status === 'ON_SALE' || ev.status === 'SCHEDULED';
@@ -61,17 +61,17 @@ export function EventDetail() {
 
   return (
     <div>
-      <Link to="/events" className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Shows & tickets</Link>
+      <Link to="/events" className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">← Shows & tickets</Link>
       <div className="flex items-start justify-between gap-3 mt-2 mb-4 flex-wrap">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{ev.title}</h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+          <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)]">{ev.title}</h1>
+          <p className="text-small text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
             {fmtShowTime(ev.startsAt)} ·{' '}
             <Link to={`/peers/${ev.venue.id}`} className="hover:text-[var(--text-primary)] underline-offset-2 hover:underline">{ev.venue.name}</Link>
             {ev.venue.capacity ? ` · capacity ~${fmtNum(ev.venue.capacity)}` : ''}
             <StatusPill value={EVENT_STATUS_LABEL[ev.status]} />
           </p>
-          {ev.lineup && <p className="text-[12px] text-[var(--text-secondary)] mt-1">{ev.lineup}</p>}
+          {ev.lineup && <p className="text-meta text-[var(--text-secondary)] mt-1">{ev.lineup}</p>}
         </div>
         <div className="flex gap-2">
           <Link to={`/checkin?event=${ev.id}`} className={btnGhost}>Door check-in</Link>
@@ -89,7 +89,7 @@ export function EventDetail() {
       </div>
 
       <div className="grid grid-cols-[1fr_320px] gap-4 mb-4 max-lg:grid-cols-1">
-        <Widget title="Ticket tiers" actions={<button className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]" onClick={() => setTierEdit('new')}>+ Add tier</button>}>
+        <Widget title="Ticket tiers" actions={<button className="text-micro text-[var(--text-secondary)] hover:text-[var(--text-primary)]" onClick={() => setTierEdit('new')}>+ Add tier</button>}>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse min-w-[620px]">
               <thead><tr>{['Tier', 'Price', 'Quota', 'Sold', 'Revenue', 'Checked in', 'Status'].map(h => <th key={h} className={thCls}>{h}</th>)}</tr></thead>
@@ -112,9 +112,9 @@ export function EventDetail() {
         </Widget>
         <Widget title="Revenue by channel">
           <ul className="divide-y divide-[var(--border-sub)]">
-            {ev.byChannel.length === 0 && <li className="px-4 py-6 text-center text-[11px] text-[var(--text-faint)]">No sales yet.</li>}
+            {ev.byChannel.length === 0 && <li className="px-4 py-6 text-center text-micro text-[var(--text-faint)]">No sales yet.</li>}
             {ev.byChannel.map(c => (
-              <li key={`${c.channel}-${c.payment}`} className="flex items-center justify-between px-4 py-2.5 text-[12px]">
+              <li key={`${c.channel}-${c.payment}`} className="flex items-center justify-between px-4 py-2.5 text-meta">
                 <span className="text-[var(--text-secondary)]">{CHANNEL_LABEL[c.channel]}{c.payment !== 'NONE' ? ` · ${PAYMENT_LABEL[c.payment]}` : ''}</span>
                 <span className="font-mono text-[var(--text-primary)]">{fmtNum(c.tickets)} · {fmtRpShort(c.revenue)}</span>
               </li>
@@ -139,18 +139,18 @@ export function EventDetail() {
                   <td className={tdCls}>{t.tier.name}</td>
                   <td className={tdCls}>
                     <p className="text-[var(--text-secondary)]">{t.holderName ?? '—'}</p>
-                    {t.holderEmail && <p className="text-[10.5px] text-[var(--text-muted)]">{t.holderEmail}</p>}
+                    {t.holderEmail && <p className="text-micro text-[var(--text-muted)]">{t.holderEmail}</p>}
                   </td>
                   <td className={`${tdCls} text-[var(--text-secondary)]`}>{CHANNEL_LABEL[t.channel]}{t.payment !== 'NONE' ? ` · ${PAYMENT_LABEL[t.payment]}` : ''}</td>
                   <td className={`${tdCls} font-mono text-right`}>{fmtRp(t.priceIdr)}</td>
                   <td className={`${tdCls} text-[var(--text-muted)] whitespace-nowrap`}>{fmtShowTime(t.createdAt)}</td>
                   <td className={tdCls}>
                     <StatusPill value={t.status === 'VOID' ? 'Void' : t.checkedInAt ? 'Checked in' : 'Valid'} />
-                    {t.checkedInAt && <p className="text-[10px] text-[var(--text-faint)] mt-0.5">{fmtShowTime(t.checkedInAt)}{t.gate ? ` · ${t.gate}` : ''}</p>}
+                    {t.checkedInAt && <p className="text-micro text-[var(--text-faint)] mt-0.5">{fmtShowTime(t.checkedInAt)}{t.gate ? ` · ${t.gate}` : ''}</p>}
                   </td>
                   <td className={`${tdCls} text-right`}>
                     {t.status === 'VALID' && !t.checkedInAt && (
-                      <button className="text-[11px] text-[var(--text-faint)] hover:text-[var(--danger)]" onClick={() => doVoid(t)}>Void</button>
+                      <button className="text-micro text-[var(--text-faint)] hover:text-[var(--danger)]" onClick={() => doVoid(t)}>Void</button>
                     )}
                   </td>
                 </tr>

@@ -27,17 +27,17 @@ const FORMATS: Array<{ value: '' | RecordFormat; label: string }> = [
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
     <div>
-      <label className="block text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
+      <label className="block text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1 text-[11px] text-[var(--text-muted)]">{hint}</p>}
+      {hint && <p className="mt-1 text-micro text-[var(--text-muted)]">{hint}</p>}
     </div>
   );
 }
 
 const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 min-h-[40px] text-[16px] sm:text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)]';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-md px-3 py-2 min-h-[40px] text-body-lg sm:text-small text-[var(--text-primary)] outline-none focus:border-[var(--brand)]';
 
 function slugify(str: string) {
   return str
@@ -242,14 +242,14 @@ export function CategoryPageForm() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-[18px] font-black tracking-tight text-[var(--text-primary)] mb-5">
+      <h1 className="text-h2 font-black tracking-tight text-[var(--text-primary)] mb-5">
         {isEdit ? 'Edit page' : 'New page'}
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Page type */}
         <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-5">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-3">
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-3">
             Page type
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Page type">
@@ -271,8 +271,8 @@ export function CategoryPageForm() {
                     on ? 'border-[var(--brand)] bg-[var(--bg-overlay)]' : 'border-[var(--border)] hover:border-[var(--text-muted)]'
                   }`}
                 >
-                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">{k.label}</span>
-                  <span className="block text-[11px] text-[var(--text-muted)] leading-snug mt-0.5">{k.hint}</span>
+                  <span className="block text-small font-semibold text-[var(--text-primary)]">{k.label}</span>
+                  <span className="block text-micro text-[var(--text-muted)] leading-snug mt-0.5">{k.hint}</span>
                 </button>
               );
             })}
@@ -281,7 +281,7 @@ export function CategoryPageForm() {
 
         {/* Template picker */}
         <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-5">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-3">
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-3">
             Hero type
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -303,10 +303,10 @@ export function CategoryPageForm() {
                     <t.Icon />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[12px] font-semibold text-[var(--text-primary)] mb-0.5">
+                    <span className="block text-meta font-semibold text-[var(--text-primary)] mb-0.5">
                       {t.label}
                     </span>
-                    <span className="block text-[11px] text-[var(--text-muted)] leading-snug">
+                    <span className="block text-micro text-[var(--text-muted)] leading-snug">
                       {t.description}
                     </span>
                   </span>
@@ -369,7 +369,7 @@ export function CategoryPageForm() {
 
         {/* Editorial */}
         <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-5 space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Hero content
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -452,7 +452,7 @@ export function CategoryPageForm() {
 
         {/* SEO */}
         <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-5 space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">SEO</p>
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">SEO</p>
           <Field label="SEO title">
             <input
               className={inputCls}
@@ -472,13 +472,13 @@ export function CategoryPageForm() {
           </Field>
         </div>
 
-        {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-micro text-[var(--danger)]">{error}</p>}
 
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/cms?tab=pages')}
-            className="px-4 py-2 border border-[var(--border)] rounded-md text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="px-4 py-2 border border-[var(--border)] rounded-md text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             Cancel
           </button>
@@ -487,7 +487,7 @@ export function CategoryPageForm() {
               href={publishedPreview}
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2 border border-[var(--border)] rounded-md text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="px-4 py-2 border border-[var(--border)] rounded-md text-meta text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Preview JSON ↗
             </a>
@@ -496,7 +496,7 @@ export function CategoryPageForm() {
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-[12px] font-bold rounded-md disabled:opacity-50 transition-colors"
+            className="px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--accent-text)] text-meta font-bold rounded-md disabled:opacity-50 transition-colors"
           >
             {loading ? 'Saving…' : isEdit ? 'Save changes' : 'Create page'}
           </button>

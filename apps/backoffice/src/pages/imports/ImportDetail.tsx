@@ -30,11 +30,11 @@ const fmtStamp = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 
 const actionBtnOutline =
-  'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[6px] border border-[var(--border)] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full';
+  'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full';
 const actionBtnPrimary =
-  'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[12.5px] font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed w-full';
+  'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed w-full';
 const navBtnCls =
-  'flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent';
+  'flex items-center gap-1.5 px-3 py-[7px] rounded-[6px] border border-[var(--border)] text-meta font-medium text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent';
 
 /** Import lifecycle stepper — mirrors orders/OrderDetail's LifecycleStepper.
  *  CONSOLIDATED is skipped for DOMESTIC orders, which never go through a
@@ -42,7 +42,7 @@ const navBtnCls =
 function ImportStepper({ order }: { order: ImportOrderDetail }) {
   if (order.status === 'CANCELLED') {
     return (
-      <div className="bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[8px] px-4 py-3 flex items-center gap-2 text-[13px] text-[var(--danger)]">
+      <div className="bg-[var(--bg-surface)] border border-[var(--danger)] rounded-[8px] px-4 py-3 flex items-center gap-2 text-small text-[var(--danger)]">
         <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
           <circle cx="12" cy="12" r="10" /><line x1="4.9" y1="4.9" x2="19.1" y2="19.1" />
         </svg>
@@ -75,10 +75,10 @@ function ImportStepper({ order }: { order: ImportOrderDetail }) {
                   ? <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                   : <span className="w-1.5 h-1.5 rounded-full bg-current" />}
               </span>
-              <span className={`text-[12px] font-medium text-center whitespace-nowrap ${done || current ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>
+              <span className={`text-meta font-medium text-center whitespace-nowrap ${done || current ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>
                 {IMPORT_STATUS_LABEL[step]}
               </span>
-              <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap">
+              <span className="text-micro text-[var(--text-muted)] whitespace-nowrap">
                 {done ? '✓' : current ? 'in progress' : '—'}
               </span>
             </div>
@@ -106,7 +106,7 @@ function LineItemsCard({ order }: { order: ImportOrderDetail }) {
       note={`${order.lines.length} item${order.lines.length === 1 ? '' : 's'} · ${totalUnits} unit${totalUnits === 1 ? '' : 's'}`}
     >
       {order.lines.length === 0 && (
-        <p className="px-3.5 py-5 text-[11px] text-[var(--text-faint)]">No lines.</p>
+        <p className="px-3.5 py-5 text-micro text-[var(--text-faint)]">No lines.</p>
       )}
       {order.lines.map(line => (
         <div key={line.id} className="flex items-center gap-3 px-3.5 py-3 border-t border-[var(--border-sub)] first:border-t-0">
@@ -114,14 +114,14 @@ function LineItemsCard({ order }: { order: ImportOrderDetail }) {
             <GrooveDisc />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] truncate">
+            <p className="text-small truncate">
               <span className="font-medium text-[var(--text-primary)]">{line.artist}</span>
               <span className="text-[var(--text-secondary)]"> — {line.title}</span>
             </p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+            <p className="text-micro text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
               {fmtFormat(line.format) && <span>{fmtFormat(line.format)}</span>}
               {line.edition && (
-                <span className="inline-flex text-[10px] px-1.5 py-[1px] rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)]">
+                <span className="inline-flex text-micro px-1.5 py-[1px] rounded-[4px] border border-[var(--border)] text-[var(--text-secondary)]">
                   {line.edition}
                 </span>
               )}
@@ -132,42 +132,42 @@ function LineItemsCard({ order }: { order: ImportOrderDetail }) {
             <div className="flex items-center gap-2 mt-1.5">
               <StatusPill value={MATCH_STATUS_LABEL[line.matchStatus]} />
               {line.releaseId && (
-                <Link to={`/inventory/${line.releaseId}/edit`} className="text-[10px] text-[var(--info)] hover:underline">
+                <Link to={`/inventory/${line.releaseId}/edit`} className="text-micro text-[var(--info)] hover:underline">
                   → release{line.createdRelease ? ' (new)' : ''}
                 </Link>
               )}
             </div>
           </div>
           <div className="text-right flex-shrink-0 w-9">
-            <p className="font-mono text-[12px] text-[var(--text-muted)]">×{line.qty}</p>
-            {line.qtyBackorder > 0 && <p className="text-[10px] text-[var(--warning)] mt-0.5">{line.qtyBackorder} b/o</p>}
+            <p className="font-mono text-meta text-[var(--text-muted)]">×{line.qty}</p>
+            {line.qtyBackorder > 0 && <p className="text-micro text-[var(--warning)] mt-0.5">{line.qtyBackorder} b/o</p>}
           </div>
           <div className="text-right flex-shrink-0 min-w-[104px]">
-            <p className="font-mono text-[13px] font-medium text-[var(--text-primary)]">
+            <p className="font-mono text-small font-medium text-[var(--text-primary)]">
               {Number(line.landedCostIdr) > 0 ? fmtIdr(line.landedCostIdr) : fmtNative(line.unitPriceNative, order.currency)}
             </p>
             {Number(line.landedCostIdr) > 0 && (
-              <p className="text-[10px] text-[var(--text-faint)] mt-0.5">{fmtNative(line.unitPriceNative, order.currency)} unit</p>
+              <p className="text-micro text-[var(--text-faint)] mt-0.5">{fmtNative(line.unitPriceNative, order.currency)} unit</p>
             )}
           </div>
         </div>
       ))}
 
       <div className="px-3.5 py-3.5 border-t border-[var(--border-sub)] space-y-1.5">
-        <div className="flex justify-between text-[12px] text-[var(--text-secondary)]">
+        <div className="flex justify-between text-meta text-[var(--text-secondary)]">
           <span>Subtotal</span><span className="font-mono">{fmtNative(order.subtotalNative, order.currency)}</span>
         </div>
         {shippingNative > 0 && (
-          <div className="flex justify-between text-[12px] text-[var(--text-secondary)]">
+          <div className="flex justify-between text-meta text-[var(--text-secondary)]">
             <span>Vendor shipping</span><span className="font-mono">{fmtNative(shippingNative, order.currency)}</span>
           </div>
         )}
         <div className="flex justify-between items-baseline pt-2 mt-1 border-t border-[var(--border-sub)]">
-          <span className="text-[14px] font-semibold text-[var(--text-primary)]">Total</span>
+          <span className="text-body font-semibold text-[var(--text-primary)]">Total</span>
           <span className="text-right">
-            <span className="block font-mono text-[17px] font-semibold text-[var(--text-primary)] leading-none">{fmtNative(totalNative, order.currency)}</span>
+            <span className="block font-mono text-body-lg font-semibold text-[var(--text-primary)] leading-none">{fmtNative(totalNative, order.currency)}</span>
             {order.currency !== 'IDR' && (
-              <span className="block font-mono text-[10px] text-[var(--text-muted)] mt-1">≈ {fmtIdr(idrEquivalent)}</span>
+              <span className="block font-mono text-micro text-[var(--text-muted)] mt-1">≈ {fmtIdr(idrEquivalent)}</span>
             )}
           </span>
         </div>
@@ -188,7 +188,7 @@ function ChannelPricingPanel({ lines }: { lines: ImportOrderLine[] }) {
   return (
     <Panel title="Channel pricing">
       {!hasPrices ? (
-        <p className="px-3.5 py-4 text-[11px] text-[var(--text-faint)]">
+        <p className="px-3.5 py-4 text-micro text-[var(--text-faint)]">
           No prices yet — click Calculate pricing.
         </p>
       ) : (
@@ -285,7 +285,7 @@ function TimelineCard({ order }: { order: ImportOrderDetail }) {
   return (
     <Panel title="Activity log" note={`${events.length} event${events.length === 1 ? '' : 's'}`}>
       {events.length === 0 ? (
-        <p className="px-3.5 py-4 text-[11px] text-[var(--text-faint)]">No activity yet.</p>
+        <p className="px-3.5 py-4 text-micro text-[var(--text-faint)]">No activity yet.</p>
       ) : (
         <div className="p-3.5 space-y-0">
           {events.map((ev, i) => (
@@ -293,8 +293,8 @@ function TimelineCard({ order }: { order: ImportOrderDetail }) {
               {i < events.length - 1 && <span className="absolute left-[7px] top-4 bottom-0 w-px bg-[var(--border)]" />}
               <span className={`w-[15px] h-[15px] rounded-full border-2 flex-shrink-0 mt-0.5 ${TIMELINE_TONE_CLS[ev.tone]}`} />
               <span className="min-w-0">
-                <span className="block text-[12.5px] text-[var(--text-primary)] leading-tight">{ev.title}</span>
-                <span className="block text-[11px] text-[var(--text-muted)] mt-0.5 font-mono">{ev.meta}</span>
+                <span className="block text-small text-[var(--text-primary)] leading-tight">{ev.title}</span>
+                <span className="block text-micro text-[var(--text-muted)] mt-0.5 font-mono">{ev.meta}</span>
               </span>
             </div>
           ))}
@@ -308,7 +308,7 @@ type InfoRow = { label: string; value: ReactNode };
 
 function InfoRows({ rows }: { rows: InfoRow[] }) {
   return (
-    <div className="p-3.5 space-y-2 text-[12px]">
+    <div className="p-3.5 space-y-2 text-meta">
       {rows.map(row => (
         <div key={row.label} className="flex justify-between gap-3">
           <span className="text-[var(--text-muted)]">{row.label}</span>
@@ -333,7 +333,7 @@ function SupplierCard({ order }: { order: ImportOrderDetail }) {
     <Panel title="Supplier">
       <InfoRows rows={rows} />
       {order.notes && (
-        <p className="px-3.5 pb-3.5 text-[11.5px] text-[var(--text-secondary)] pt-2 border-t border-[var(--border-sub)] whitespace-pre-wrap">{order.notes}</p>
+        <p className="px-3.5 pb-3.5 text-meta text-[var(--text-secondary)] pt-2 border-t border-[var(--border-sub)] whitespace-pre-wrap">{order.notes}</p>
       )}
     </Panel>
   );
@@ -384,7 +384,7 @@ function AttachmentsPanel({ order, onUploaded }: { order: ImportOrderDetail; onU
     <Panel title="Attachments" note={String(order.attachments.length)}>
       <div className="p-3.5 space-y-2">
         {order.attachments.length === 0 && (
-          <p className="text-[11px] text-[var(--text-faint)]">No attachments yet.</p>
+          <p className="text-micro text-[var(--text-faint)]">No attachments yet.</p>
         )}
         {order.attachments.map(a => (
           <a
@@ -392,14 +392,14 @@ function AttachmentsPanel({ order, onUploaded }: { order: ImportOrderDetail; onU
             href={`/api/v1/imports/${order.id}/attachments/${a.id}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2.5 text-[12px] hover:bg-[var(--bg-hover)] -mx-1.5 px-1.5 py-1.5 rounded-[5px] transition-colors"
+            className="flex items-center gap-2.5 text-meta hover:bg-[var(--bg-hover)] -mx-1.5 px-1.5 py-1.5 rounded-[5px] transition-colors"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
               <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" />
             </svg>
             <span className="min-w-0 flex-1">
               <span className="block text-[var(--text-primary)] truncate">{ATTACHMENT_KIND_LABEL[a.kind]}</span>
-              <span className="block text-[10px] text-[var(--text-faint)]">{fmtStamp(a.uploadedAt)}</span>
+              <span className="block text-micro text-[var(--text-faint)]">{fmtStamp(a.uploadedAt)}</span>
             </span>
           </a>
         ))}
@@ -408,13 +408,13 @@ function AttachmentsPanel({ order, onUploaded }: { order: ImportOrderDetail; onU
         <select
           value={kind}
           onChange={e => setKind(e.target.value as ImportAttachmentKind)}
-          className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[11.5px] text-[var(--text-primary)] outline-none"
+          className="w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none"
         >
           {(Object.keys(ATTACHMENT_KIND_LABEL) as ImportAttachmentKind[]).map(k => (
             <option key={k} value={k}>{ATTACHMENT_KIND_LABEL[k]}</option>
           ))}
         </select>
-        <label className="block text-center text-[12px] px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors cursor-pointer">
+        <label className="block text-center text-meta px-3 py-1.5 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] transition-colors cursor-pointer">
           {uploading ? 'Uploading…' : 'Upload file'}
           <input
             ref={fileRef}
@@ -424,7 +424,7 @@ function AttachmentsPanel({ order, onUploaded }: { order: ImportOrderDetail; onU
             className="hidden"
           />
         </label>
-        {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-micro text-[var(--danger)]">{error}</p>}
       </div>
     </Panel>
   );
@@ -456,18 +456,18 @@ function ActionsCard({
           <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
           {pricing ? 'Calculating…' : 'Calculate pricing'}
         </button>
-        {pricingError && <p className="text-[11px] text-[var(--danger)]">{pricingError}</p>}
+        {pricingError && <p className="text-micro text-[var(--danger)]">{pricingError}</p>}
 
         <button onClick={onMatch} disabled={matching} className={actionBtnOutline}>
           <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           {matching ? 'Matching…' : 'Match'}
         </button>
-        {matchError && <p className="text-[11px] text-[var(--danger)]">{matchError}</p>}
+        {matchError && <p className="text-micro text-[var(--danger)]">{matchError}</p>}
 
         <div className="h-px bg-[var(--border-sub)] my-1" />
 
         {status === 'INVENTORY_UPDATED' ? (
-          <p className="flex items-center justify-center gap-1.5 py-2 text-[12.5px] font-medium text-[var(--success)]">
+          <p className="flex items-center justify-center gap-1.5 py-2 text-small font-medium text-[var(--success)]">
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
             Inventory updated
           </p>
@@ -477,8 +477,8 @@ function ActionsCard({
             {committing ? 'Committing…' : 'Commit to inventory'}
           </button>
         )}
-        {commitError && <p className="text-[11px] text-[var(--danger)]">{commitError}</p>}
-        {commitMessage && <p className="text-[11px] text-[var(--success)]">{commitMessage}</p>}
+        {commitError && <p className="text-micro text-[var(--danger)]">{commitError}</p>}
+        {commitMessage && <p className="text-micro text-[var(--success)]">{commitMessage}</p>}
       </div>
     </Panel>
   );
@@ -579,27 +579,27 @@ export function ImportDetail() {
     }
   };
 
-  if (error) return <p className="text-[12px] text-[var(--danger)]">Import not found.</p>;
-  if (!order) return <p className="text-[12px] text-[var(--text-faint)]">Loading…</p>;
+  if (error) return <p className="text-meta text-[var(--danger)]">Import not found.</p>;
+  if (!order) return <p className="text-meta text-[var(--text-faint)]">Loading…</p>;
 
   return (
     <div className="space-y-4">
       {/* header — number + state on the left, Prev/Next on the right (mirrors mockup-order-detail's order-hdr) */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mb-1.5">
+          <div className="flex items-center gap-2 text-micro text-[var(--text-muted)] mb-1.5">
             <Link to="/purchase-orders?tab=imports" className="hover:text-[var(--text-primary)]">Imports</Link>
             <span className="text-[var(--text-faint)]">/</span>
             <span className="font-mono text-[var(--text-secondary)]">{order.number}</span>
           </div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-[24px] font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{order.number}</h1>
+            <h1 className="text-h1 font-semibold tracking-[-0.04em] leading-8 text-[var(--text-primary)] font-mono">{order.number}</h1>
             <StatusPill value={IMPORT_STATUS_LABEL[order.status]} />
-            <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
+            <span className="inline-flex items-center text-micro px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-secondary)] whitespace-nowrap">
               {ORIGIN_LABEL[order.origin]}
             </span>
           </div>
-          <p className="text-[13px] text-[var(--text-muted)] mt-1">
+          <p className="text-small text-[var(--text-muted)] mt-1">
             {order.vendorName} · {fmtDate(order.orderDate)} · {order.currency}
           </p>
         </div>

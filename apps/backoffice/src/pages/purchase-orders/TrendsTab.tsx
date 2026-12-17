@@ -19,10 +19,10 @@ const STATUS: Record<StockStatus, { label: string; tone: string }> = {
   in_stock: { label: 'In stock', tone: 'success' },
 };
 
-const btnSec = 'flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors';
-const btnPri = 'flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-opacity';
-const th = 'px-4 pt-[11px] pb-[9px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left whitespace-nowrap';
-const td = 'px-4 py-[11px] text-[13px] text-[var(--text-secondary)] align-middle';
+const btnSec = 'flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[var(--border)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors';
+const btnPri = 'flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] text-small font-medium hover:opacity-90 disabled:opacity-50 transition-opacity';
+const th = 'px-4 pt-[11px] pb-[9px] text-micro font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)] text-left whitespace-nowrap';
+const td = 'px-4 py-[11px] text-small text-[var(--text-secondary)] align-middle';
 
 const errText = (e: unknown) =>
   (isAxiosError(e) && (e.response?.data as { message?: string } | undefined)?.message) || 'Something went wrong. Try again.';
@@ -31,7 +31,7 @@ function StatusPill({ status }: { status: StockStatus }) {
   const { label, tone } = STATUS[status];
   return (
     <span
-      className="inline-flex items-center gap-[5px] text-[11px] font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap"
+      className="inline-flex items-center gap-[5px] text-micro font-medium px-[9px] py-0.5 rounded-full whitespace-nowrap"
       style={{ background: `var(--${tone}-t)`, color: `var(--${tone})` }}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current flex-shrink-0" />
@@ -41,7 +41,7 @@ function StatusPill({ status }: { status: StockStatus }) {
 }
 
 function Move({ row }: { row: TrendRow }) {
-  if (row.previousPosition == null) return <span className="text-[11px] text-[var(--text-muted)]">new</span>;
+  if (row.previousPosition == null) return <span className="text-micro text-[var(--text-muted)]">new</span>;
   const d = row.previousPosition - row.bestPosition;
   if (d === 0) return <span className="text-[var(--text-muted)]">=</span>;
   return <span className="font-mono tabular-nums">{d > 0 ? `▲${d}` : `▼${-d}`}</span>;
@@ -100,7 +100,7 @@ export function TrendsTab() {
       {toast && (
         <div
           role="status"
-          className={`text-[13px] px-3 py-2 rounded-[6px] border ${
+          className={`text-small px-3 py-2 rounded-[6px] border ${
             toast.kind === 'ok'
               ? 'border-[var(--success)] bg-[var(--success-t)] text-[var(--success)]'
               : 'border-[var(--danger)] bg-[var(--danger-t)] text-[var(--danger)]'
@@ -120,7 +120,7 @@ export function TrendsTab() {
         ) : undefined}
       >
         {ok && ok.rows.length > 0 && (
-          <p className="px-4 pt-3 text-[12px] text-[var(--text-muted)]">
+          <p className="px-4 pt-3 text-meta text-[var(--text-muted)]">
             <span className="font-mono tabular-nums">{gaps}</span> of <span className="font-mono tabular-nums">{ok.rows.length}</span> charting artists are not carried, out or low.
             {ok.demand.length > 0 && <> Search demand: {ok.demand.slice(0, 6).map(d => `${d.keyword} ${d.interest}`).join(' · ')}.</>}
           </p>
@@ -155,7 +155,7 @@ export function TrendsTab() {
                   <td className={`${td} text-right`}><Move row={r} /></td>
                   <td className={`${td} text-right font-mono tabular-nums`}>{r.searchInterest ?? '—'}</td>
                   <td className={`${td} text-right font-mono tabular-nums text-[var(--text-primary)]`}>{r.status === 'not_carried' ? '—' : r.stock}</td>
-                  <td className={`${td} text-[12px]`}>
+                  <td className={`${td} text-meta`}>
                     {r.releases.length
                       ? r.releases.slice(0, 2).map(x => `${x.title} (${x.format}, ${x.stock})`).join(' · ') +
                         (r.releases.length > 2 ? ` +${r.releases.length - 2}` : '')
@@ -169,7 +169,7 @@ export function TrendsTab() {
         </div>
         {ok && ok.rows.length > SHOWN && (
           <div className="px-4 py-2.5 border-t border-[var(--border-sub)]">
-            <button onClick={() => setShowAll(v => !v)} className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+            <button onClick={() => setShowAll(v => !v)} className="text-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]">
               {showAll ? 'Show top 25' : `Show all ${ok.rows.length}`}
             </button>
           </div>
@@ -201,16 +201,16 @@ export function TrendsTab() {
                   aria-label={`Include ${s.description}`}
                 />
                 <div className="min-w-0">
-                  <p className="text-[13px] text-[var(--text-primary)]">
+                  <p className="text-small text-[var(--text-primary)]">
                     {s.description} <span className="font-mono tabular-nums text-[var(--text-muted)]">× {s.qtyOrdered}</span>
-                    {s.releaseId && <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">restock</span>}
+                    {s.releaseId && <span className="ml-1.5 text-micro text-[var(--text-muted)]">restock</span>}
                   </p>
-                  {s.reason && <p className="text-[12px] text-[var(--text-muted)]">{s.reason}</p>}
+                  {s.reason && <p className="text-meta text-[var(--text-muted)]">{s.reason}</p>}
                 </div>
               </li>
             ))}
           </ul>
-          <p className="px-4 py-2.5 border-t border-[var(--border-sub)] text-[12px] text-[var(--text-muted)]">
+          <p className="px-4 py-2.5 border-t border-[var(--border-sub)] text-meta text-[var(--text-muted)]">
             The draft PO opens with unit cost 0: add the supplier, fill in costs from the supplier's price list, then save.
           </p>
         </Widget>

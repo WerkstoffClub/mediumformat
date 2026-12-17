@@ -29,13 +29,13 @@ export function BarChart({ labels, series, height = 160, labelEvery = 1, format 
       </div>
       <div className="flex gap-[6px] mt-2">
         {labels.map((label, i) => (
-          <span key={i} className="flex-1 min-w-0 text-center font-mono text-[10px] text-[var(--text-muted)] whitespace-nowrap overflow-visible">{i % labelEvery === 0 ? label : ''}</span>
+          <span key={i} className="flex-1 min-w-0 text-center font-mono text-micro text-[var(--text-muted)] whitespace-nowrap overflow-visible">{i % labelEvery === 0 ? label : ''}</span>
         ))}
       </div>
       {series.length > 1 && (
         <div className="flex gap-4 mt-3">
           {series.map((s, si) => (
-            <span key={s.label} className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+            <span key={s.label} className="inline-flex items-center gap-1.5 text-micro text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-[2px]" style={{ background: SHADES[si] ?? SHADES[2] }} />{s.label}
             </span>
           ))}
@@ -49,14 +49,14 @@ export function BarChart({ labels, series, height = 160, labelEvery = 1, format 
 export function ShareList({ rows, empty = 'No data yet.' }: { rows: Array<{ label: string; count: number }>; empty?: string }) {
   const max = Math.max(...rows.map(r => r.count), 1);
   const total = rows.reduce((s, r) => s + r.count, 0);
-  if (total === 0) return <p className="px-4 py-6 text-[11px] text-[var(--text-faint)] text-center">{empty}</p>;
+  if (total === 0) return <p className="px-4 py-6 text-micro text-[var(--text-faint)] text-center">{empty}</p>;
   return (
     <div>
       {rows.map(r => (
         <div key={r.label} className="px-4 py-3 border-t border-[var(--border)] first:border-t-0">
           <div className="flex items-center justify-between mb-1.5 gap-2">
-            <span className="text-[12px] text-[var(--text-secondary)] truncate">{r.label}</span>
-            <span className="font-mono text-[12px] text-[var(--text-primary)] whitespace-nowrap">
+            <span className="text-meta text-[var(--text-secondary)] truncate">{r.label}</span>
+            <span className="font-mono text-meta text-[var(--text-primary)] whitespace-nowrap">
               {r.count.toLocaleString('en-GB')} <span className="text-[var(--text-muted)]">· {Math.round((r.count / total) * 100)}%</span>
             </span>
           </div>

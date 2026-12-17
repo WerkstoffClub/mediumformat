@@ -29,7 +29,7 @@ interface Props {
  *  Inverts per theme via CSS vars — black bar/white text in light, inverted in dark. */
 function PanelHdr({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold uppercase tracking-[0.08em]">
+    <div className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-text)] text-micro font-semibold uppercase tracking-[0.08em]">
       {children}
     </div>
   );
@@ -47,7 +47,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
+      <span className="block text-micro uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1">{label}</span>
       {children}
     </label>
   );
@@ -268,11 +268,11 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
         {/* header */}
         <div className="flex items-start gap-3 px-5 py-3.5 border-b border-[var(--border)] flex-shrink-0 bg-[var(--bg-surface)]">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)]">
               {isNew ? 'New purchase order' : 'Purchase order'}
             </p>
             <div className="flex items-center gap-2 mt-1">
-              <h2 className="font-mono text-[16px] font-semibold text-[var(--text-primary)]">
+              <h2 className="font-mono text-body-lg font-semibold text-[var(--text-primary)]">
                 {po?.poNumber ?? 'NEW'}
               </h2>
               <StatusPill value={STATUS_LABEL[status]} />
@@ -292,14 +292,14 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
 
         {/* body */}
         <div className="flex-1 overflow-y-auto pt-4">
-          {error && <p className="mx-4 mb-4 text-[12px] text-[var(--danger)]">{error}</p>}
-          {!error && !isNew && !po && <p className="mx-4 mb-4 text-[12px] text-[var(--text-faint)]">Loading…</p>}
+          {error && <p className="mx-4 mb-4 text-meta text-[var(--danger)]">{error}</p>}
+          {!error && !isNew && !po && <p className="mx-4 mb-4 text-meta text-[var(--text-faint)]">Loading…</p>}
           {(isNew || po) && !error && (
             <>
               {po?.sourceBillId && (
                 <div className="mx-4 mb-4 p-3 rounded-[6px] border border-[var(--warning)] bg-[var(--warning-t)]">
-                  <p className="text-[12px] font-semibold text-[var(--warning)] mb-0.5">Sourced from DealPOS bill.</p>
-                  <p className="text-[11.5px] text-[var(--text-secondary)]">
+                  <p className="text-meta font-semibold text-[var(--warning)] mb-0.5">Sourced from DealPOS bill.</p>
+                  <p className="text-meta text-[var(--text-secondary)]">
                     Once you move past DRAFT, DealPOS re-syncs will not overwrite this PO. Refresh from DealPOS manually if needed.
                   </p>
                 </div>
@@ -311,7 +311,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                     type="text"
                     value={supplierName}
                     onChange={e => setSupplierName(e.target.value)}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                   />
                 </Field>
                 <Field label="Supplier ID (optional)">
@@ -320,7 +320,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                     value={supplierId}
                     onChange={e => setSupplierId(e.target.value)}
                     placeholder="e.g. dealpos supplier id"
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono placeholder:text-[var(--text-faint)]"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] font-mono placeholder:text-[var(--text-faint)]"
                   />
                 </Field>
               </Section>
@@ -332,7 +332,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                       type="date"
                       value={orderedAt}
                       onChange={e => setOrderedAt(e.target.value)}
-                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                     />
                   </Field>
                   <Field label="ETA">
@@ -340,7 +340,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                       type="date"
                       value={etaAt}
                       onChange={e => setEtaAt(e.target.value)}
-                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
+                      className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
                     />
                   </Field>
                 </div>
@@ -349,19 +349,19 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                     rows={2}
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1.5 text-meta text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)] resize-none"
                   />
                 </Field>
               </Section>
 
               <Section title="Lines">
                 {status === 'CANCELLED' && (
-                  <p className="text-[11px] text-[var(--text-muted)] -mt-1">
+                  <p className="text-micro text-[var(--text-muted)] -mt-1">
                     This PO is cancelled. Reopen it as a draft to change it.
                   </p>
                 )}
                 {status !== 'DRAFT' && status !== 'CANCELLED' && (
-                  <p className="text-[11px] text-[var(--text-muted)] -mt-1">
+                  <p className="text-micro text-[var(--text-muted)] -mt-1">
                     Correct costs and quantities, or add lines, any time. Lines with goods received cannot be removed or go below what arrived; use “Mark received” to record receipts.
                   </p>
                 )}
@@ -371,7 +371,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
               </Section>
 
               <Section title="Totals">
-                <div className="space-y-1.5 text-[12px]">
+                <div className="space-y-1.5 text-meta">
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Subtotal</span>
                     <span className="font-mono">{fmtIdr(subtotal)}</span>
@@ -380,7 +380,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                     <span>Tax</span>
                     <span className="font-mono">{fmtIdr(0)}</span>
                   </div>
-                  <div className="flex justify-between text-[14px] font-semibold text-[var(--text-primary)] pt-1.5 border-t border-[var(--border-sub)]">
+                  <div className="flex justify-between text-body font-semibold text-[var(--text-primary)] pt-1.5 border-t border-[var(--border-sub)]">
                     <span>Total</span>
                     <span className="font-mono">{fmtIdr(total)}</span>
                   </div>
@@ -398,7 +398,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                 type="button"
                 onClick={doCancel}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Cancel PO
               </button>
@@ -408,7 +408,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                 type="button"
                 onClick={doDelete}
                 disabled={saving}
-                className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
+                className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--danger)] hover:border-[var(--danger)] disabled:opacity-50 transition-colors"
               >
                 Delete
               </button>
@@ -419,7 +419,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                 type="button"
                 disabled={saving}
                 onClick={doReopen}
-                className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
               >
                 Reopen as draft
               </button>
@@ -429,7 +429,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                 type="button"
                 disabled={saving}
                 onClick={() => saveExisting()}
-                className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
               >
                 Save changes
               </button>
@@ -440,7 +440,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                   type="button"
                   disabled={saving}
                   onClick={() => saveNew('DRAFT')}
-                  className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                  className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
                 >
                   Save draft
                 </button>
@@ -448,7 +448,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                   type="button"
                   disabled={saving}
                   onClick={() => saveNew('SENT')}
-                  className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                  className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
                 >
                   Send
                 </button>
@@ -460,7 +460,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                   type="button"
                   disabled={saving}
                   onClick={() => saveExisting()}
-                  className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                  className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
                 >
                   Save draft
                 </button>
@@ -468,7 +468,7 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                   type="button"
                   disabled={saving}
                   onClick={() => saveExisting('SENT')}
-                  className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+                  className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
                 >
                   Send
                 </button>
@@ -480,14 +480,14 @@ export function PurchaseOrderDrawer({ poId, onClose, onSaved, onToast, initialLi
                   type="button"
                   disabled={saving}
                   onClick={() => saveExisting()}
-                  className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
+                  className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-50 transition-colors"
                 >
                   Save changes
                 </button>
                 <button
                   type="button"
                   onClick={() => setReceiveOpen(true)}
-                  className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold"
+                  className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold"
                 >
                   Mark received
                 </button>
@@ -553,24 +553,24 @@ function ReceiveModal({
         onClick={e => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-[var(--border)]">
-          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Mark received</h3>
-          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+          <h3 className="text-body font-semibold text-[var(--text-primary)]">Mark received</h3>
+          <p className="text-micro text-[var(--text-muted)] mt-0.5">
             Enter the qty received on this shipment. It is added to stock, and the unit cost becomes the release's cost.
           </p>
         </div>
         <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
           {receivable.length === 0 && (
-            <p className="text-[11px] text-[var(--text-faint)] text-center py-3">No receivable lines.</p>
+            <p className="text-micro text-[var(--text-faint)] text-center py-3">No receivable lines.</p>
           )}
           {receivable.map(l => {
             const remaining = Math.max(0, l.qtyOrdered - l.qtyReceived);
             return (
-              <div key={l.id} className="flex items-center gap-3 text-[12px]">
+              <div key={l.id} className="flex items-center gap-3 text-meta">
                 <span className="flex-1 min-w-0 truncate text-[var(--text-primary)]">
                   {l.description}
-                  {!l.releaseId && <span className="block text-[10px] text-[var(--warning)]">Not linked to a release: stock will not change</span>}
+                  {!l.releaseId && <span className="block text-micro text-[var(--warning)]">Not linked to a release: stock will not change</span>}
                 </span>
-                <span className="font-mono text-[10px] text-[var(--text-faint)] whitespace-nowrap">
+                <span className="font-mono text-micro text-[var(--text-faint)] whitespace-nowrap">
                   {l.qtyReceived}/{l.qtyOrdered}
                 </span>
                 <input
@@ -583,7 +583,7 @@ function ReceiveModal({
                     ...v,
                     [l.id]: Math.max(0, Math.min(remaining, Number(e.target.value))),
                   }))}
-                  className="w-16 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-[12px] outline-none focus:border-[var(--text-muted)]"
+                  className="w-16 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[5px] px-2 py-1 text-right font-mono text-meta outline-none focus:border-[var(--text-muted)]"
                 />
               </div>
             );
@@ -593,7 +593,7 @@ function ReceiveModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-[12px] px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="text-meta px-3 py-2 rounded-[6px] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             Close
           </button>
@@ -602,7 +602,7 @@ function ReceiveModal({
             type="button"
             onClick={submit}
             disabled={submitting || receivable.length === 0}
-            className="text-[12px] px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
+            className="text-meta px-3 py-2 rounded-[6px] bg-[var(--accent)] text-[var(--accent-text)] font-semibold disabled:opacity-50"
           >
             {submitting ? 'Saving…' : 'Confirm receipt'}
           </button>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ImportLineMatchStatus, ImportOrigin, ImportRecordFormat, ImportStatus, PaymentMethod } from '../../api/imports';
 
 export const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-small text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
 
 /* API expects the Prisma enum values; labels follow the prototype (see
    apps/backoffice/src/pages/inventory/release-edit/shared.tsx FORMATS). */
@@ -81,7 +81,7 @@ export function Field({
     <div>
       <label
         htmlFor={htmlFor}
-        className="block text-[12px] font-medium text-[var(--text-muted)] uppercase tracking-[0.04em] mb-1.5"
+        className="block text-meta font-medium text-[var(--text-muted)] uppercase tracking-[0.04em] mb-1.5"
       >
         {label}
         {required && <span className="text-[var(--danger)] ml-0.5">*</span>}
@@ -105,13 +105,13 @@ export function PanelHeader({
     <section className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] overflow-hidden">
       <div className="mf-panel-hdr flex items-center gap-3 px-4 py-2.5 bg-[var(--accent)] text-[var(--accent-text)]">
         <span
-          className="inline-flex items-center justify-center w-5 h-5 text-[11px] font-semibold rounded-full bg-[var(--accent-text)] text-[var(--accent)] [font-variant-numeric:tabular-nums]"
+          className="inline-flex items-center justify-center w-5 h-5 text-micro font-semibold rounded-full bg-[var(--accent-text)] text-[var(--accent)] [font-variant-numeric:tabular-nums]"
           aria-hidden="true"
         >
           {number}
         </span>
-        <h2 className="text-[13px] font-semibold tracking-[0.02em] flex-1">{title}</h2>
-        {note && <span className="text-[11px] font-normal opacity-80 whitespace-nowrap normal-case">{note}</span>}
+        <h2 className="text-small font-semibold tracking-[0.02em] flex-1">{title}</h2>
+        {note && <span className="text-micro font-normal opacity-80 whitespace-nowrap normal-case">{note}</span>}
       </div>
       <div className="p-4">{children}</div>
     </section>

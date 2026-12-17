@@ -240,7 +240,7 @@ function PostTile({ post }: { post: Post }) {
 function EmptyNote({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="text-center text-[13px] py-12 rcard"
+      className="text-center text-small py-12 rcard"
       style={{ color: 'var(--mute)', cursor: 'default' }}
     >
       {children}
@@ -251,7 +251,7 @@ function EmptyNote({ children }: { children: React.ReactNode }) {
 function ErrorNote({ message }: { message: string }) {
   return (
     <div
-      className="text-[13px] py-6 px-4 rcard"
+      className="text-small py-6 px-4 rcard"
       style={{ color: 'var(--danger)', background: 'var(--danger-t)', cursor: 'default' }}
     >
       Could not load: {message}

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ConsolidationStatus } from '../../api/consolidations';
 
 export const inputCls =
-  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
+  'w-full bg-[var(--bg-overlay)] border border-[var(--border)] rounded-[6px] px-3 py-[9px] text-small text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
 
 export const CONSOLIDATION_STATUS_LABEL: Record<ConsolidationStatus, string> = {
   open: 'Open',
@@ -21,7 +21,7 @@ export function Field({
     <div>
       <label
         htmlFor={htmlFor}
-        className="block text-[12px] font-medium text-[var(--text-muted)] uppercase tracking-[0.04em] mb-1.5"
+        className="block text-meta font-medium text-[var(--text-muted)] uppercase tracking-[0.04em] mb-1.5"
       >
         {label}
         {required && <span className="text-[var(--danger)] ml-0.5">*</span>}

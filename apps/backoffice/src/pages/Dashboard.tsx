@@ -41,11 +41,11 @@ function Spark({ values }: { values: number[] }) {
 }
 
 function Delta({ current, previous, format }: { current: number; previous: number; format: (v: number) => string }) {
-  if (previous <= 0) return <span className="text-[12px] text-[var(--text-muted)] font-mono">— vs prev</span>;
+  if (previous <= 0) return <span className="text-meta text-[var(--text-muted)] font-mono">— vs prev</span>;
   const pct = ((current - previous) / previous) * 100;
   const up = pct >= 0;
   return (
-    <span className={`text-[12px] flex items-center gap-1 ${up ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
+    <span className={`text-meta flex items-center gap-1 ${up ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={up ? undefined : { transform: 'rotate(180deg)' }}><path d="M18 15l-6-6-6 6"/></svg>
       <span className="font-mono" title={`prev ${format(previous)}`}>{up ? '+' : ''}{pct.toFixed(1)}%</span>
     </span>
@@ -161,7 +161,7 @@ export default function Dashboard() {
             role="tab"
             aria-selected={to === '/dashboard'}
             onClick={() => to !== '/dashboard' && navigate(to)}
-            className={`text-[13px] font-medium px-3.5 py-1.5 rounded-[6px] transition-colors ${
+            className={`text-small font-medium px-3.5 py-1.5 rounded-[6px] transition-colors ${
               to === '/dashboard' ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
             }`}
           >
@@ -173,11 +173,11 @@ export default function Dashboard() {
       {/* greeting */}
       <div className="flex items-end justify-between gap-4 mb-6 flex-wrap">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-2">
+          <p className="text-micro uppercase tracking-[0.08em] text-[var(--text-muted)] mb-2">
             {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
-          <h1 className="text-[30px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--text-primary)]">{greeting}{firstName ? `, ${firstName}` : ''}</h1>
-          <p className="text-[14px] text-[var(--text-muted)] mt-[7px]">
+          <h1 className="text-kpi font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--text-primary)]">{greeting}{firstName ? `, ${firstName}` : ''}</h1>
+          <p className="text-body text-[var(--text-muted)] mt-[7px]">
             {unpaid.total} awaiting settlement · {lowStock.total} low stock · {alerts.length} item{alerts.length === 1 ? '' : 's'} need attention
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function Dashboard() {
             <button
               key={p.key}
               onClick={() => setPeriod(p.key)}
-              className={`text-[12px] font-medium px-[11px] py-[5px] rounded-[4px] transition-colors ${
+              className={`text-meta font-medium px-[11px] py-[5px] rounded-[4px] transition-colors ${
                 period === p.key ? 'bg-[var(--bg-overlay)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
               }`}
             >
@@ -200,8 +200,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 max-md:gap-2.5 mb-3.5">
         {(kpis || [null, null, null, null]).map((kpi, i) => (
           <div key={kpi?.label ?? i} className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] px-[18px] py-4 min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">{kpi?.label ?? '…'}</p>
-            <p className="text-[27px] font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none [font-variant-numeric:tabular-nums] whitespace-nowrap overflow-hidden text-ellipsis" title={kpi?.value}>
+            <p className="text-micro font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">{kpi?.label ?? '…'}</p>
+            <p className="text-kpi font-medium tracking-[-0.02em] text-[var(--text-primary)] leading-none [font-variant-numeric:tabular-nums] whitespace-nowrap overflow-hidden text-ellipsis" title={kpi?.value}>
               {kpi?.value ?? '—'}
             </p>
             <div className="flex items-end justify-between gap-2 mt-3.5">
@@ -217,8 +217,8 @@ export default function Dashboard() {
         {/* Revenue */}
         <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden flex flex-col">
           <div className="flex items-center justify-between gap-2 px-4 py-3 bg-[var(--bg-overlay)] border-b border-[var(--border)]">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-primary)]">Revenue</span>
-            <div className="flex items-center gap-3.5 text-[11px] text-[var(--text-muted)]">
+            <span className="text-meta font-semibold uppercase tracking-[0.05em] text-[var(--text-primary)]">Revenue</span>
+            <div className="flex items-center gap-3.5 text-micro text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5"><span className="w-3 h-2 rounded-[2px] bg-[var(--text-primary)]" />This period</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-dashed border-[var(--text-muted)]" />Previous</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[var(--success)]" />Latest</span>
@@ -231,21 +231,21 @@ export default function Dashboard() {
                 ['Previous', prevSummary ? fmtIdr(prevSummary.revenue) : '—', ''],
               ].map(([label, value]) => (
                 <div key={label as string}>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5">{label}</p>
-                  <p className="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{value}</p>
+                  <p className="text-micro font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5">{label}</p>
+                  <p className="text-h2 font-medium tracking-[-0.02em] text-[var(--text-primary)] [font-variant-numeric:tabular-nums]">{value}</p>
                 </div>
               ))}
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5">Delta</p>
+                <p className="text-micro font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-1.5">Delta</p>
                 {summary && prevSummary
                   ? <Delta current={summary.revenue} previous={prevSummary.revenue} format={fmtIdr} />
-                  : <p className="text-[18px] text-[var(--text-faint)]">—</p>}
+                  : <p className="text-h2 text-[var(--text-faint)]">—</p>}
               </div>
             </div>
             <RevenueChart current={series} previous={prevSeries} />
             <div className="flex justify-between mt-1.5 px-0.5">
               {series.length > 1 && [series[0], series[Math.floor(series.length / 2)], series[series.length - 1]].map((r, i) => (
-                <span key={i} className="text-[10px] text-[var(--text-muted)] font-mono">{r.period}</span>
+                <span key={i} className="text-micro text-[var(--text-muted)] font-mono">{r.period}</span>
               ))}
             </div>
           </div>
@@ -254,22 +254,22 @@ export default function Dashboard() {
         {/* Needs attention */}
         <section className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-[8px] overflow-hidden flex flex-col">
           <div className="flex items-center justify-between gap-2 px-4 py-3 bg-[var(--bg-overlay)] border-b border-[var(--border)]">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-primary)]">Needs attention</span>
-            <Link to="/orders" className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">All orders →</Link>
+            <span className="text-meta font-semibold uppercase tracking-[0.05em] text-[var(--text-primary)]">Needs attention</span>
+            <Link to="/orders" className="text-meta font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">All orders →</Link>
           </div>
           <div className="px-[18px] py-3 flex-1">
-            <p className="text-[11px] text-[var(--text-muted)] mb-1.5">{alerts.length} item{alerts.length === 1 ? '' : 's'} · unresolved</p>
+            <p className="text-micro text-[var(--text-muted)] mb-1.5">{alerts.length} item{alerts.length === 1 ? '' : 's'} · unresolved</p>
             {alerts.length === 0 && (
-              <p className="text-[12px] text-[var(--text-faint)] py-6 text-center">All clear — nothing needs attention.</p>
+              <p className="text-meta text-[var(--text-faint)] py-6 text-center">All clear — nothing needs attention.</p>
             )}
             {alerts.map(alert => (
               <Link key={alert.title} to={alert.to} className="flex gap-3 py-[13px] border-b border-[var(--border)] last:border-b-0 items-start group">
                 <span className={`w-[3px] self-stretch rounded-full min-h-[32px] flex-shrink-0 ${BAR[alert.severity]}`} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[13px] font-medium text-[var(--text-primary)] leading-[1.4] group-hover:underline">{alert.title}</span>
-                  <span className="block text-[11px] text-[var(--text-muted)] mt-1 leading-[1.5] truncate">{alert.meta}</span>
+                  <span className="block text-small font-medium text-[var(--text-primary)] leading-[1.4] group-hover:underline">{alert.title}</span>
+                  <span className="block text-micro text-[var(--text-muted)] mt-1 leading-[1.5] truncate">{alert.meta}</span>
                 </span>
-                {alert.fig && <span className={`text-[13px] font-medium font-mono whitespace-nowrap ${alert.figClass ?? ''}`}>{alert.fig}</span>}
+                {alert.fig && <span className={`text-small font-medium font-mono whitespace-nowrap ${alert.figClass ?? ''}`}>{alert.fig}</span>}
               </Link>
             ))}
           </div>
