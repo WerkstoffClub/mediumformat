@@ -14,7 +14,7 @@ const SETUP_STEPS = [
   'Create a Meta Business Manager at business.facebook.com and a Facebook Page for Medium Format.',
   'Link your Instagram Business account (@handle below) to that Page.',
   'In Commerce Manager, create a catalogue → add items via Data Feed → paste the feed URL below, then set the refresh schedule.',
-  'Install WhatsApp Business on the shop phone with the number below, then connect the same catalogue to its Catalog.',
+  'Install WhatsApp Business on the shop phone with the number below.',
   'Connect the same catalogue to WhatsApp Business (Commerce Manager → Catalog → WhatsApp).',
 ];
 
