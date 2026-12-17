@@ -142,7 +142,7 @@ export function metaSetFor(r: Pick<Release, 'genre' | 'format' | 'country'>): Me
   const genre = r.genre?.trim().toLowerCase() ?? '';
   if (genre === 'merch' || genre === 'ongkir') return null;
   const base = BASE_BY_FORMAT[r.format];
-  if (genre === 'fam licensing') return base === 'CD' || base === 'Cassette' ? `${base} (Local)` : null;
+  if (genre === 'fam licensing') return base ? `${base} (Local)` : null; // MERCH has no base → stays out
   if (Object.prototype.hasOwnProperty.call(SET_BY_GENRE, genre)) return SET_BY_GENRE[genre];
   if (!base) return null;
   return /^(indonesia|id)$/i.test(r.country?.trim() ?? '') ? `${base} (Local)` : base;
